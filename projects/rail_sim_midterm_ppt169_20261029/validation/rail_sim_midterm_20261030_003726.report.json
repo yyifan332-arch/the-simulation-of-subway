@@ -1,0 +1,244 @@
+{
+  "schema": "ppt-master.pptx-postflight-report.v1",
+  "status": "passed-with-warnings",
+  "output": {
+    "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\exports\\rail_sim_midterm_20261030_003726.pptx",
+    "bytes": 1427240
+  },
+  "source": {
+    "svg_slide_count": 13,
+    "layout_definition_count": 0,
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "188aeb1aa50cbcdfbadbd8437c25fa743d7bf66195a346e2750e16f30ca8e939",
+      "file_count": 13,
+      "files": [
+        {
+          "file": "01_cover.svg",
+          "sha256": "8879ecdbfc36966083263dd6513eccd376c9f70ed06be51045639abae507b7ec"
+        },
+        {
+          "file": "02_midterm_result.svg",
+          "sha256": "ca325b8bc904470ebc93cf77dc4b1e08ee951f968d438e9e0679c0914b4b2df6"
+        },
+        {
+          "file": "03_architecture.svg",
+          "sha256": "f5eb9d174a0f7747d09d0d34cce59f03c9a7f9ce1c1330e3c9c641e19dabfc03"
+        },
+        {
+          "file": "04_core_engine.svg",
+          "sha256": "5ee6e6ffd540ab2a7e381736b60289a868dd39ffc9a1a4b88c899ed3db39e824"
+        },
+        {
+          "file": "05_capability_matrix.svg",
+          "sha256": "8cde90cfd0ac9f4d1dff7258f1000e0160cb917ccb6b9b7f8b2ffc177470838c"
+        },
+        {
+          "file": "06_frontend_tour.svg",
+          "sha256": "8b58a20946d912818692879ff281f721e2e7e63f6d241decc4dda23be0113e7c"
+        },
+        {
+          "file": "07_conflict_loop.svg",
+          "sha256": "9099135b221c25772b93a6bce1b1ca2d13c85d9511495b13c5ebcc49535a3c4d"
+        },
+        {
+          "file": "08_next_stage.svg",
+          "sha256": "1c89f6109e3a8d903afbaf2b72ce7576f06ee7baeb7e3218d343d5a2b28c36b6"
+        },
+        {
+          "file": "09_performance_evidence.svg",
+          "sha256": "15a6dda75780bd1318dd45fa14d017da9dec5498fe1fc82ff4ee4905dcf40ee8"
+        },
+        {
+          "file": "10_full_capability.svg",
+          "sha256": "5a93fe8b3ed10bb3617440a33300addd37cf87aafc87b76365a81cabe0c664c8"
+        },
+        {
+          "file": "11_api_map.svg",
+          "sha256": "a8e38bc59f86833f8151b9d00808ebcc61bd8f596357f4a6b5ed2e8f585d910c"
+        },
+        {
+          "file": "12_team_plan.svg",
+          "sha256": "3b8dc6caea1bfdd4e3ea34e3446df09c94e47a2565fe7fda176b3c85023150cf"
+        },
+        {
+          "file": "13_thanks.svg",
+          "sha256": "45ba180c74a3f3aec4e7a4220b11bad9290a6d7129ef19d7392199c43f28ea2b"
+        }
+      ]
+    },
+    "authoring_roundtrip": null
+  },
+  "package": {
+    "zip_integrity": "passed",
+    "corrupt_member": null,
+    "slides": 13,
+    "notes": 13,
+    "masters": 1,
+    "layouts": 1
+  },
+  "checks": {
+    "zip_integrity": "passed",
+    "slide_count": "passed",
+    "internal_relationships": "enforced-at-build",
+    "structured_package": "not-applicable",
+    "transitions": "enforced-at-build",
+    "animations": "enforced-at-build",
+    "project_svg_contract": "enforced-at-build",
+    "compatibility_normalization": "not-applicable",
+    "authoring_roundtrip": "not-applicable",
+    "quality_gate": "passed",
+    "quality_warnings": "warning",
+    "template_tokens": "passed",
+    "external_images": "passed",
+    "font_portability": "passed"
+  },
+  "quality": {
+    "status": "loaded",
+    "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\validation\\svg_quality_report.json",
+    "schema": "ppt-master.svg-quality-report.v1",
+    "stage": "final",
+    "source_match": "passed",
+    "source_fingerprint": {
+      "algorithm": "sha256",
+      "digest": "188aeb1aa50cbcdfbadbd8437c25fa743d7bf66195a346e2750e16f30ca8e939",
+      "file_count": 13,
+      "files": [
+        {
+          "file": "01_cover.svg",
+          "sha256": "8879ecdbfc36966083263dd6513eccd376c9f70ed06be51045639abae507b7ec"
+        },
+        {
+          "file": "02_midterm_result.svg",
+          "sha256": "ca325b8bc904470ebc93cf77dc4b1e08ee951f968d438e9e0679c0914b4b2df6"
+        },
+        {
+          "file": "03_architecture.svg",
+          "sha256": "f5eb9d174a0f7747d09d0d34cce59f03c9a7f9ce1c1330e3c9c641e19dabfc03"
+        },
+        {
+          "file": "04_core_engine.svg",
+          "sha256": "5ee6e6ffd540ab2a7e381736b60289a868dd39ffc9a1a4b88c899ed3db39e824"
+        },
+        {
+          "file": "05_capability_matrix.svg",
+          "sha256": "8cde90cfd0ac9f4d1dff7258f1000e0160cb917ccb6b9b7f8b2ffc177470838c"
+        },
+        {
+          "file": "06_frontend_tour.svg",
+          "sha256": "8b58a20946d912818692879ff281f721e2e7e63f6d241decc4dda23be0113e7c"
+        },
+        {
+          "file": "07_conflict_loop.svg",
+          "sha256": "9099135b221c25772b93a6bce1b1ca2d13c85d9511495b13c5ebcc49535a3c4d"
+        },
+        {
+          "file": "08_next_stage.svg",
+          "sha256": "1c89f6109e3a8d903afbaf2b72ce7576f06ee7baeb7e3218d343d5a2b28c36b6"
+        },
+        {
+          "file": "09_performance_evidence.svg",
+          "sha256": "15a6dda75780bd1318dd45fa14d017da9dec5498fe1fc82ff4ee4905dcf40ee8"
+        },
+        {
+          "file": "10_full_capability.svg",
+          "sha256": "5a93fe8b3ed10bb3617440a33300addd37cf87aafc87b76365a81cabe0c664c8"
+        },
+        {
+          "file": "11_api_map.svg",
+          "sha256": "a8e38bc59f86833f8151b9d00808ebcc61bd8f596357f4a6b5ed2e8f585d910c"
+        },
+        {
+          "file": "12_team_plan.svg",
+          "sha256": "3b8dc6caea1bfdd4e3ea34e3446df09c94e47a2565fe7fda176b3c85023150cf"
+        },
+        {
+          "file": "13_thanks.svg",
+          "sha256": "45ba180c74a3f3aec4e7a4220b11bad9290a6d7129ef19d7392199c43f28ea2b"
+        }
+      ]
+    },
+    "summary": {
+      "total": 13,
+      "passed": 12,
+      "warnings": 1,
+      "errors": 0
+    },
+    "categories": {
+      "blocking": {
+        "count": 0,
+        "issues": []
+      },
+      "introduced": {
+        "count": 1,
+        "issues": [
+          {
+            "file": "05_capability_matrix.svg",
+            "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (4 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): p05-legend:font-size None -> '20'; text[70]:font-size '20' -> None; text[71]:font-size '20' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+          }
+        ]
+      },
+      "inherited": {
+        "count": 0,
+        "issues": []
+      },
+      "source-import": {
+        "count": 0,
+        "summary": {
+          "warning_count": 0,
+          "by_code": {}
+        }
+      }
+    }
+  },
+  "resources": {
+    "unresolved_template_tokens": [],
+    "fonts": {
+      "stacks": [
+        "Consolas, Microsoft YaHei",
+        "Microsoft YaHei, Segoe UI"
+      ],
+      "generic_only_stacks": [],
+      "unsafe_exported_faces": []
+    },
+    "images": {
+      "data_uri": 0,
+      "local": 17,
+      "external": 0,
+      "external_references": []
+    }
+  },
+  "export_policy": {
+    "project_svg_contract": "strict",
+    "dangerous_normalization_count": 0
+  },
+  "deck_motion": {
+    "transition": {
+      "effect": "fade",
+      "effect_options": {},
+      "duration": 0.4,
+      "auto_advance": null,
+      "sound": null
+    },
+    "animation": {
+      "effect": "none",
+      "effect_request": null,
+      "duration": 0.4,
+      "stagger": 0.5,
+      "trigger": "after-previous"
+    },
+    "cli_overrides": {
+      "transition": false,
+      "transition_duration": false,
+      "auto_advance": false,
+      "transition_sound": false,
+      "animation": false,
+      "animation_duration": false,
+      "animation_stagger": false,
+      "animation_trigger": false
+    },
+    "narration_timings": false
+  },
+  "backup_path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\backup\\20261030_003726\\svg_output",
+  "conversion_trace_path": null
+}

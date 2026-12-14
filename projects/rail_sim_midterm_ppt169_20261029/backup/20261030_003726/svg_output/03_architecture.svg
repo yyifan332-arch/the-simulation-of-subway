@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="24">
+  <defs>
+    <marker id="p03-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8" fill="none" stroke="#2E6697" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="#F5F7FA"/>
+
+  <g id="p03-header" data-pptx-bounds="0 0 1280 56">
+    <text x="64" y="28" font-size="18" fill="#64758A">中期结论</text>
+    <text x="250" y="28" font-size="18" font-weight="bold" fill="#2E6697">02 技术路线</text>
+    <text x="390" y="28" font-size="18" fill="#64758A">能力边界</text>
+    <text x="540" y="28" font-size="18" fill="#64758A">系统演示</text>
+    <text x="690" y="28" font-size="18" fill="#64758A">下一阶段</text>
+    <image href="../images/bjtu_logo.png" x="1066" y="10" width="150" height="32" preserveAspectRatio="xMidYMid meet"/>
+    <line x1="64" y1="54" x2="1216" y2="54" stroke="#2E6697" stroke-width="2"/>
+    <line x1="250" y1="54" x2="356" y2="54" stroke="#1E3453" stroke-width="5"/>
+  </g>
+
+  <g id="p03-title" data-pptx-bounds="64 60 1152 90">
+    <text x="64" y="96" font-size="40" font-weight="bold" fill="#1E3453">双引擎分侧推演 + 字段权威合并<tspan x="64" dy="44" font-size="28" fill="#2E6697">构成当前可验证的一体化工作台</tspan></text>
+  </g>
+
+  <g id="p03-architecture" data-pptx-bounds="64 162 1152 410">
+    <rect x="80" y="246" width="168" height="142" rx="8" fill="#E7EDF4" stroke="#C9D3DF"/>
+    <text x="102" y="330" font-size="26" font-weight="bold" fill="#1E3453">场景输入</text>
+    <text x="102" y="360" font-size="18" fill="#64758A">客流 CSV / 随机生成</text>
+
+    <rect x="306" y="204" width="228" height="104" rx="8" fill="#E7EDF4" stroke="#2B8779"/>
+    <text x="370" y="248" font-size="26" font-weight="bold" fill="#1E3453">test01 乘客侧</text>
+    <text x="328" y="282" font-size="18" fill="#566B84">状态机 · 社会力 · 上下车</text>
+
+    <rect x="306" y="326" width="228" height="104" rx="8" fill="#E7EDF4" stroke="#2E6697"/>
+    <text x="370" y="370" font-size="26" font-weight="bold" fill="#1E3453">yyf 运营侧</text>
+    <text x="328" y="404" font-size="18" fill="#566B84">线路 · 列车 · 时刻表</text>
+
+    <rect x="584" y="246" width="198" height="142" rx="8" fill="#E7EDF4" stroke="#6C5EA7"/>
+    <text x="606" y="330" font-size="26" font-weight="bold" fill="#1E3453">字段权威合并</text>
+    <text x="606" y="360" font-size="18" fill="#64758A">19 键数据集 + 对拍</text>
+
+    <rect x="834" y="246" width="166" height="142" rx="8" fill="#E7EDF4" stroke="#B8781B"/>
+    <text x="856" y="330" font-size="26" font-weight="bold" fill="#1E3453">分析层</text>
+    <text x="856" y="360" font-size="18" fill="#64758A">冲突 / 适应度 / RL</text>
+
+    <rect x="1042" y="246" width="142" height="142" rx="8" fill="#E7EDF4" stroke="#2E6697"/>
+    <text x="1064" y="330" font-size="26" font-weight="bold" fill="#1E3453">ORBIT</text>
+    <text x="1064" y="360" font-size="18" fill="#64758A">10 个透镜</text>
+
+    <line x1="248" y1="316" x2="296" y2="256" stroke="#2E6697" stroke-width="2" marker-end="url(#p03-arrow)"/>
+    <line x1="248" y1="316" x2="296" y2="378" stroke="#2E6697" stroke-width="2" marker-end="url(#p03-arrow)"/>
+    <line x1="534" y1="256" x2="574" y2="300" stroke="#2E6697" stroke-width="2" marker-end="url(#p03-arrow)"/>
+    <line x1="534" y1="378" x2="574" y2="334" stroke="#2E6697" stroke-width="2" marker-end="url(#p03-arrow)"/>
+    <line x1="782" y1="316" x2="824" y2="316" stroke="#2E6697" stroke-width="2" marker-end="url(#p03-arrow)"/>
+    <line x1="1000" y1="316" x2="1032" y2="316" stroke="#2E6697" stroke-width="2" marker-end="url(#p03-arrow)"/>
+
+    <line x1="80" y1="462" x2="1184" y2="462" stroke="#C9D3DF"/>
+    <text x="80" y="502" font-size="20" fill="#566B84">同需求对拍</text>
+    <text x="240" y="502" font-family="Consolas, Microsoft YaHei" font-size="28" fill="#2B8779">40 000 = 40 000</text>
+    <text x="560" y="502" font-size="18" fill="#64758A">完成出站差 -0.59% · 上车记录差 -0.89%</text>
+  </g>
+
+  <g id="p03-caveat" data-pptx-bounds="64 582 1152 54">
+    <rect x="64" y="582" width="1152" height="54" rx="8" fill="#B8781B" fill-opacity="0.08"/>
+    <text x="82" y="607" font-size="20" fill="#8B5B15">系统价值在“统一契约 + 差异可见 + 可重跑”；强耦合事件层是下一阶段，不是当前既成事实。</text>
+  </g>
+
+  </svg>

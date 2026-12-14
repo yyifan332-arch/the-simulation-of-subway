@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="28">
+  <rect width="1280" height="720" fill="#F5F7FA"/>
+
+  <g id="p10-header" data-pptx-bounds="0 0 1280 32">
+    <text x="64" y="22" font-size="18" font-weight="bold" fill="#2E6697">附录 · 能力矩阵</text>
+    <image href="../images/bjtu_mark.png" x="1188" y="6" width="28" height="24" preserveAspectRatio="xMidYMid meet"/>
+    <line x1="64" y1="31" x2="1216" y2="31" stroke="#C9D3DF"/>
+    <line x1="64" y1="30" x2="190" y2="30" stroke="#2E6697" stroke-width="3"/>
+  </g>
+
+  <g id="p10-title" data-pptx-bounds="64 32 1152 114">
+    <text x="64" y="78" font-size="52" font-weight="bold" fill="#1E3453">能力支持矩阵<tspan x="64" dy="49" fill="#2E6697">已生效 · 部分实现 · 待补 · 未建模</tspan></text>
+  </g>
+
+  <g id="full-capability-matrix" data-pptx-replace-with="table" data-pptx-bounds="64 146 1152 496" data-pptx-fallback-sha256="36867ffbab8258a6aea3f4551438a017dd580053bb066eeb6c1f83a2ba702d32">
+    <metadata type="application/json">
+      {
+        "schema": "ppt-master.semantic-table.v2",
+        "name": "full-capability-matrix",
+        "x": 64,
+        "y": 146,
+        "width": 1152,
+        "height": 496,
+        "strict_grid": true,
+        "column_widths": [180, 360, 140, 472],
+        "row_heights": [40, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38],
+        "style": {
+          "font_family": "Microsoft YaHei",
+          "font_size": 16,
+          "header_font_size": 16,
+          "band_row": true,
+          "header_fill": "#DCE5EF",
+          "header_text": "#1E3453",
+          "body_fill": "#E7EDF4",
+          "body_text": "#344C69",
+          "band_fill": "#EAF0F6",
+          "border_color": "#C9D3DF",
+          "border_width": 1,
+          "padding": {"left": 12, "right": 12, "top": 5, "bottom": 5},
+          "valign": "middle"
+        },
+        "columns": [
+          {"text": "域", "bold": true, "align": "l"},
+          {"text": "能力", "bold": true, "align": "l"},
+          {"text": "状态", "bold": true, "align": "ctr"},
+          {"text": "说明", "bold": true, "align": "l"}
+        ],
+        "rows": [
+          [{"text": "仿真控制"}, {"text": "时长 / 阶段 / 轨迹窗口"}, {"text": "已生效", "align": "ctr", "color": "#2B8779", "bold": true}, {"text": "运行参数直接控制", "color": "#64758A"}],
+          [{"text": "拓扑", "fill": "#EAF0F6"}, {"text": "运行期增删车站", "fill": "#EAF0F6"}, {"text": "已生效", "align": "ctr", "color": "#2B8779", "bold": true, "fill": "#EAF0F6"}, {"text": "需求按比例重映射", "fill": "#EAF0F6", "color": "#64758A"}],
+          [{"text": "运营"}, {"text": "发车间隔计划"}, {"text": "已生效", "align": "ctr", "color": "#2B8779", "bold": true}, {"text": "0:200,3600:150", "color": "#64758A"}],
+          [{"text": "运营", "fill": "#EAF0F6"}, {"text": "快车 / 跳站", "fill": "#EAF0F6"}, {"text": "已生效", "align": "ctr", "color": "#2B8779", "bold": true, "fill": "#EAF0F6"}, {"text": "skip-stop 时刻表", "fill": "#EAF0F6", "color": "#64758A"}],
+          [{"text": "运营"}, {"text": "折返 / 股道"}, {"text": "已生效", "align": "ctr", "color": "#2B8779", "bold": true}, {"text": "事件 52/53 + 股道容量", "color": "#64758A"}],
+          [{"text": "运营", "fill": "#EAF0F6"}, {"text": "多编组", "fill": "#EAF0F6"}, {"text": "部分", "align": "ctr", "color": "#B8781B", "bold": true, "fill": "#EAF0F6"}, {"text": "定员/车门容量；门洞固定 8", "fill": "#EAF0F6", "color": "#64758A"}],
+          [{"text": "运营"}, {"text": "小交路 / 跨线"}, {"text": "待补", "align": "ctr", "color": "#B44854", "bold": true}, {"text": "终到站 / 多线路拓扑缺失", "color": "#64758A"}],
+          [{"text": "客流", "fill": "#EAF0F6"}, {"text": "非齐次泊松", "fill": "#EAF0F6"}, {"text": "已生效", "align": "ctr", "color": "#2B8779", "bold": true, "fill": "#EAF0F6"}, {"text": "生成 CSV 后交给引擎", "fill": "#EAF0F6", "color": "#64758A"}],
+          [{"text": "不确定"}, {"text": "走行异质"}, {"text": "部分", "align": "ctr", "color": "#B8781B", "bold": true}, {"text": "test01 编译期；yyf 无 setter", "color": "#64758A"}],
+          [{"text": "扰动", "fill": "#EAF0F6"}, {"text": "跳站 / 疏散 / 掉线", "fill": "#EAF0F6"}, {"text": "已生效", "align": "ctr", "color": "#2B8779", "bold": true, "fill": "#EAF0F6"}, {"text": "事件 40/41/43 调用点", "fill": "#EAF0F6", "color": "#64758A"}],
+          [{"text": "扰动"}, {"text": "到发扰动 / 区间能力"}, {"text": "待补", "align": "ctr", "color": "#B44854", "bold": true}, {"text": "硬时间约束；无闭塞分区", "color": "#64758A"}],
+          [{"text": "分析", "fill": "#EAF0F6"}, {"text": "C1–C7 冲突校核", "fill": "#EAF0F6"}, {"text": "部分", "align": "ctr", "color": "#B8781B", "bold": true, "fill": "#EAF0F6"}, {"text": "C6 无模型；其余为分析层校核", "fill": "#EAF0F6", "color": "#64758A"}]
+        ]
+      }
+    </metadata>
+    <rect x="64" y="146" width="1152" height="496" fill="#E7EDF4" stroke="#C9D3DF"/>
+    <rect x="64" y="146" width="1152" height="40" fill="#DCE5EF"/>
+    <rect x="64" y="224" width="1152" height="38" fill="#EAF0F6"/>
+    <rect x="64" y="300" width="1152" height="38" fill="#EAF0F6"/>
+    <rect x="64" y="376" width="1152" height="38" fill="#EAF0F6"/>
+    <rect x="64" y="452" width="1152" height="38" fill="#EAF0F6"/>
+    <rect x="64" y="528" width="1152" height="38" fill="#EAF0F6"/>
+    <rect x="64" y="604" width="1152" height="38" fill="#EAF0F6"/>
+    <g stroke="#C9D3DF" stroke-width="1">
+      <line x1="244" y1="146" x2="244" y2="642"/>
+      <line x1="604" y1="146" x2="604" y2="642"/>
+      <line x1="744" y1="146" x2="744" y2="642"/>
+      <line x1="64" y1="186" x2="1216" y2="186"/>
+      <line x1="64" y1="224" x2="1216" y2="224"/>
+      <line x1="64" y1="262" x2="1216" y2="262"/>
+      <line x1="64" y1="300" x2="1216" y2="300"/>
+      <line x1="64" y1="338" x2="1216" y2="338"/>
+      <line x1="64" y1="376" x2="1216" y2="376"/>
+      <line x1="64" y1="414" x2="1216" y2="414"/>
+      <line x1="64" y1="452" x2="1216" y2="452"/>
+      <line x1="64" y1="490" x2="1216" y2="490"/>
+      <line x1="64" y1="528" x2="1216" y2="528"/>
+      <line x1="64" y1="566" x2="1216" y2="566"/>
+      <line x1="64" y1="604" x2="1216" y2="604"/>
+      <line x1="64" y1="642" x2="1216" y2="642"/>
+    </g>
+    <g font-size="16" font-weight="bold" fill="#1E3453">
+      <text x="76" y="172">域</text>
+      <text x="256" y="172">能力</text>
+      <text x="674" y="172" text-anchor="middle">状态</text>
+      <text x="756" y="172">说明</text>
+    </g>
+    <g font-size="16" fill="#344C69">
+      <text x="76" y="211">仿真控制</text><text x="256" y="211">时长 / 阶段 / 轨迹窗口</text><text x="674" y="211" text-anchor="middle" font-weight="bold" fill="#2B8779">已生效</text><text x="756" y="211" fill="#64758A">运行参数直接控制</text>
+      <text x="76" y="249">拓扑</text><text x="256" y="249">运行期增删车站</text><text x="674" y="249" text-anchor="middle" font-weight="bold" fill="#2B8779">已生效</text><text x="756" y="249" fill="#64758A">需求按比例重映射</text>
+      <text x="76" y="287">运营</text><text x="256" y="287">发车间隔计划</text><text x="674" y="287" text-anchor="middle" font-weight="bold" fill="#2B8779">已生效</text><text x="756" y="287" fill="#64758A">0:200,3600:150</text>
+      <text x="76" y="325">运营</text><text x="256" y="325">快车 / 跳站</text><text x="674" y="325" text-anchor="middle" font-weight="bold" fill="#2B8779">已生效</text><text x="756" y="325" fill="#64758A">skip-stop 时刻表</text>
+      <text x="76" y="363">运营</text><text x="256" y="363">折返 / 股道</text><text x="674" y="363" text-anchor="middle" font-weight="bold" fill="#2B8779">已生效</text><text x="756" y="363" fill="#64758A">事件 52/53 + 股道容量</text>
+      <text x="76" y="401">运营</text><text x="256" y="401">多编组</text><text x="674" y="401" text-anchor="middle" font-weight="bold" fill="#B8781B">部分</text><text x="756" y="401" fill="#64758A">定员/车门容量；门洞固定 8</text>
+      <text x="76" y="439">运营</text><text x="256" y="439">小交路 / 跨线</text><text x="674" y="439" text-anchor="middle" font-weight="bold" fill="#B44854">待补</text><text x="756" y="439" fill="#64758A">终到站 / 多线路拓扑缺失</text>
+      <text x="76" y="477">客流</text><text x="256" y="477">非齐次泊松</text><text x="674" y="477" text-anchor="middle" font-weight="bold" fill="#2B8779">已生效</text><text x="756" y="477" fill="#64758A">生成 CSV 后交给引擎</text>
+      <text x="76" y="515">不确定</text><text x="256" y="515">走行异质</text><text x="674" y="515" text-anchor="middle" font-weight="bold" fill="#B8781B">部分</text><text x="756" y="515" fill="#64758A">test01 编译期；yyf 无 setter</text>
+      <text x="76" y="553">扰动</text><text x="256" y="553">跳站 / 疏散 / 掉线</text><text x="674" y="553" text-anchor="middle" font-weight="bold" fill="#2B8779">已生效</text><text x="756" y="553" fill="#64758A">事件 40/41/43 调用点</text>
+      <text x="76" y="591">扰动</text><text x="256" y="591">到发扰动 / 区间能力</text><text x="674" y="591" text-anchor="middle" font-weight="bold" fill="#B44854">待补</text><text x="756" y="591" fill="#64758A">硬时间约束；无闭塞分区</text>
+      <text x="76" y="629">分析</text><text x="256" y="629">C1–C7 冲突校核</text><text x="674" y="629" text-anchor="middle" font-weight="bold" fill="#B8781B">部分</text><text x="756" y="629" fill="#64758A">C6 无模型；其余为分析层校核</text>
+    </g>
+  </g>
+
+  <g id="p10-footer" data-pptx-bounds="64 670 1152 30">
+    <text x="1216" y="690" font-size="16" fill="#64758A" text-anchor="end">10 / 12</text>
+  </g>
+</svg>

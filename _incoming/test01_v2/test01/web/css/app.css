@@ -1,0 +1,225 @@
+/* ============================================================================
+ * 站台乘客行为展示 —— 样式（深色主题；无任何第三方依赖）
+ * ========================================================================== */
+:root {
+    --bg: #0e141c;
+    --panel: #151d27;
+    --panel2: #1a232f;
+    --line: #26333f;
+    --text: #d6e2ee;
+    --dim: #8b9bab;
+    --accent: #4aa3ff;
+    --ok: #2ecc71;
+    --warn: #e67e22;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+/* ---------------- 顶部 ---------------- */
+.top {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #131b25, #0e141c);
+}
+.top h1 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: .2px;
+}
+.top h1 .sub {
+    margin-left: 10px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--dim);
+}
+.meta {
+    font-size: 12px;
+    color: var(--dim);
+}
+.meta b { color: var(--text); }
+.meta .dim { color: #62717f; }
+
+/* ---------------- 主区 ---------------- */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 356px;
+    gap: 14px;
+    padding: 14px 18px 6px;
+    align-items: start;
+}
+.stagewrap {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px;
+}
+#stage {
+    display: block;
+    width: 100%;
+    height: clamp(300px, 48vh, 560px);
+    border-radius: 6px;
+    background: #0a0f15;
+}
+.axishint {
+    padding: 6px 4px 2px;
+    font-size: 11.5px;
+    color: var(--dim);
+}
+
+/* ---------------- 右侧信息卡 ---------------- */
+.panel { display: flex; flex-direction: column; gap: 12px; }
+.card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px 12px;
+}
+.card h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #a9bccd;
+    letter-spacing: .3px;
+}
+.stats .kv, .inspector .kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
+    font-size: 12.5px;
+}
+.stats .kv b, .inspector .kv b { color: var(--dim); font-weight: 500; }
+.stats .kv span, .inspector .kv span { text-align: right; }
+.sub {
+    margin: 8px 0 4px;
+    font-size: 11.5px;
+    color: var(--dim);
+    border-top: 1px dashed var(--line);
+    padding-top: 6px;
+}
+.hintline { margin-top: 6px; font-size: 11.5px; color: #7f8f9e; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    color: #c3d2e0;
+}
+.badge i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.badge b { color: #fff; }
+
+.doors { margin: 8px 0 2px; display: flex; flex-direction: column; gap: 4px; }
+.doorstate {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border-left: 3px solid var(--line);
+    background: var(--panel2);
+}
+.doorstate.d0 { border-left-color: #4a6076; color: #9fb0c0; }
+.doorstate.d1 { border-left-color: var(--warn); color: #f0b07a; }
+.doorstate.d2 { border-left-color: var(--ok); color: #86e0aa; }
+
+.doorpair { margin-bottom: 4px; }
+.loadrow { display: grid; grid-template-columns: 108px 1fr 26px; align-items: center; gap: 6px; font-size: 11px; color: var(--dim); }
+.loadrow .lk { white-space: nowrap; }
+.loadrow .lbar { background: #1d2733; height: 7px; border-radius: 4px; overflow: hidden; }
+.loadrow .lbar i { display: block; height: 100%; }
+.loadrow .lv { text-align: right; color: #b9c8d6; }
+
+.legend { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.legend .li { display: flex; align-items: center; gap: 8px; }
+.legend .sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.4); }
+.legend .sw.sq { border-radius: 3px; }
+.legend .note { font-size: 11.5px; color: var(--dim); margin-top: 6px; line-height: 1.45; }
+
+/* ---------------- 曲线 ---------------- */
+.chartwrap {
+    margin: 4px 18px 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px;
+}
+#chart { display: block; width: 100%; height: 108px; border-radius: 6px; background: #0a0f15; cursor: crosshair; }
+
+/* ---------------- 控制条 ---------------- */
+.controls {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px 14px;
+    background: rgba(14, 20, 28, .94);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+}
+.controls button {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 13px;
+    cursor: pointer;
+}
+.controls button:hover { border-color: #3a4d5f; background: #1f2b38; }
+.controls button.primary { background: #1d3c5c; border-color: #2c5d8c; }
+.controls select {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 13px;
+}
+.ctl { font-size: 12.5px; color: var(--dim); display: inline-flex; align-items: center; gap: 6px; }
+.seek { flex: 1 1 240px; min-width: 180px; accent-color: var(--accent); }
+.tick { font: 12.5px/1 ui-monospace, Consolas, monospace; color: #cfe0f0; min-width: 92px; text-align: right; }
+.toggles { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--dim); }
+.toggles label { display: inline-flex; align-items: center; gap: 4px; }
+.keys { font-size: 11.5px; color: #6b7a89; }
+
+/* ---------------- 无数据提示 ---------------- */
+.nodata {
+    margin: 24px auto;
+    max-width: 780px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 22px;
+}
+.nodata h2 { margin: 0 0 8px; font-size: 16px; }
+.nodata p { color: var(--dim); font-size: 13px; }
+.nodata pre {
+    background: #0b1119;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    font: 12.5px/1.6 ui-monospace, Consolas, monospace;
+    color: #cfe0f0;
+}
+.nodata code { color: #9ecbff; }
+
+/* ---------------- 窄屏 ---------------- */
+@media (max-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    #stage { height: clamp(260px, 40vh, 420px); }
+}

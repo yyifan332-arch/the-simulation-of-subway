@@ -1,0 +1,21 @@
+No,Filename,Width,Height,AspectRatio,PixelAspectRatio,SourceDisplayRatio,RatioSource,Format,HasTransparentPixels,UsageCount,DisplayRatioVariants,AssetKind,SvgRenderable,PptxNativeSupported,SizeKB,Category
+1,00_contact_sheet.png,1670,1050,1.59,1.59,,native,PNG,False,1,,bitmap,True,True,668.3,Wide landscape
+2,00_overview.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,250.5,Wide landscape
+3,01_network.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,541.1,Wide landscape
+4,02_demand.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,373.6,Wide landscape
+5,03_platform.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,253.5,Wide landscape
+6,04_params.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,239.1,Wide landscape
+7,05_compare.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,234.5,Wide landscape
+8,06_diagnose.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,269.5,Wide landscape
+9,07_pipeline.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,245.4,Wide landscape
+10,08_assets.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,223.7,Wide landscape
+11,09_api.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,243.7,Wide landscape
+12,10_focus.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,112.9,Wide landscape
+13,11_inspector.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,359.6,Wide landscape
+14,12_palette.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,206.5,Wide landscape
+15,13_1366.png,1366,768,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,224.6,Wide landscape
+16,15_network_focus.png,1600,900,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,509.5,Wide landscape
+17,16_current_verify_1366.png,1366,768,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,227.1,Wide landscape
+18,16_current_verify_1600.png,1570,805,1.95,1.95,,native,PNG,False,1,,bitmap,True,True,242.2,Wide landscape
+19,bjtu_logo.png,1592,348,4.57,4.57,,native,PNG,True,1,,bitmap,True,True,263.8,Ultra-wide
+20,bjtu_mark.png,85,74,1.15,1.15,,native,PNG,True,1,,bitmap,True,True,10.5,Near square

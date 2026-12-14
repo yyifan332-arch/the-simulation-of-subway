@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>站台乘客微观行为动画效果示意</title>
+<style>
+:root{
+  --bg:#070b11;--panel:#0d141e;--panel2:#111a26;--line:rgba(179,199,224,.13);
+  --muted:#8391a6;--faint:#5b687b;--text:#eef4fc;--cyan:#53d8f5;
+  --green:#42d49b;--amber:#f2b15c;--red:#ff7187;--violet:#9b8cff;
+}
+*{box-sizing:border-box}
+html,body{width:1600px;height:900px;margin:0;overflow:hidden;background:var(--bg);color:var(--text);
+font-family:"Segoe UI Variable Text","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+body{background:
+  linear-gradient(90deg,rgba(161,174,194,.018) 1px,transparent 1px),
+  linear-gradient(rgba(161,174,194,.018) 1px,transparent 1px),#070b11;
+  background-size:84px 84px;}
+.app{display:grid;grid-template-columns:64px 1fr;height:900px}
+.rail{border-right:1px solid var(--line);background:#091019;padding-top:12px;display:flex;flex-direction:column;align-items:center}
+.logo{width:38px;height:38px;border:1px solid rgba(83,216,245,.28);border-radius:9px;display:grid;place-items:center;color:var(--cyan);font-size:20px}
+.rail-nav{margin-top:18px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.rail-btn{width:50px;height:56px;border-radius:8px;color:var(--faint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:9px}
+.rail-btn .ic{font-size:20px}.rail-btn.on{background:rgba(83,216,245,.09);color:var(--cyan);border:1px solid rgba(83,216,245,.17)}
+.shell{display:grid;grid-template-rows:54px 48px minmax(0,1fr) 58px;height:900px;min-width:0;min-height:0;overflow:hidden}
+.top{display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid var(--line);background:#0c131d}
+.brand{display:flex;align-items:center;gap:10px;min-width:200px}
+.brand b{font-size:13px;letter-spacing:.16em}.brand small{display:block;font-size:8px;color:var(--faint);letter-spacing:.09em;margin-top:1px}
+.brand-mark{width:29px;height:29px;border-radius:8px;border:1px solid rgba(83,216,245,.25);display:grid;place-items:center;color:var(--cyan)}
+.crumb{font-size:10px;color:var(--faint)}.crumb b{color:var(--text);font-weight:500}.crumb i{font-style:normal;margin:0 7px;opacity:.5}
+.spacer{flex:1}.chip{height:27px;padding:0 9px;border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;gap:6px;font-size:9px;color:#9eacc0;background:#0e1721}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.demo{border-color:rgba(83,216,245,.2);color:#b8e8f2}.run{background:var(--cyan);color:#06131b;font-weight:650;border:0}
+.boardhead{display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:#0a111a}
+.bh-index{font-size:9px;color:var(--faint)}.bh-title{display:flex;align-items:baseline;gap:8px}.bh-title b{font-size:14px}.bh-title em{font-style:normal;font-size:8px;color:var(--faint);letter-spacing:.13em}
+.lenses{display:flex;padding:3px;border:1px solid var(--line);border-radius:7px;background:#0d151f}
+.lens{height:25px;padding:0 11px;display:flex;align-items:center;font-size:10.5px;color:var(--muted);border-radius:5px}
+.lens.on{background:rgba(83,216,245,.11);color:var(--text);box-shadow:inset 0 0 0 1px rgba(83,216,245,.2)}
+.actions{margin-left:auto;display:flex;gap:6px;align-items:center}
+.btn{height:27px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#0d1620;color:var(--muted);font-size:9px;display:flex;align-items:center}
+.select{min-width:126px;justify-content:space-between;color:var(--text)}
+.stage{padding:11px 13px;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:minmax(0,1.48fr) minmax(0,1fr);gap:11px;min-height:0;overflow:hidden}
+.panel{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden;min-height:0;position:relative}
+.panel-head{height:35px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 11px;background:#0b121b}
+.kicker{font-size:7.5px;letter-spacing:.12em;color:var(--faint)}.panel-head b{font-size:11.5px;font-weight:600}
+.panel-head .meta{font-size:8px;color:var(--faint);margin-left:auto}.src{height:17px;border:1px solid rgba(83,216,245,.2);border-radius:4px;padding:0 5px;display:grid;place-items:center;font-size:8px;color:#9ee9f8;background:rgba(83,216,245,.07)}
+.main{grid-column:span 8}.live{grid-column:span 4}.evidence{grid-column:span 4}
+.map{padding:44px 14px 45px;height:100%;position:relative;background:linear-gradient(180deg,rgba(83,216,245,.025),transparent 36%)}
+.hud{position:absolute;left:13px;top:11px;display:flex;gap:13px;font-size:8px;color:var(--faint)}
+.hud b{color:var(--text);font-weight:500;margin-left:3px}
+.platform{position:relative;height:100%;min-height:330px;border:1px solid rgba(83,216,245,.12);border-radius:5px;overflow:hidden;background:
+  linear-gradient(180deg,rgba(83,216,245,.055),rgba(83,216,245,.012) 74%,rgba(83,216,245,.035));
+}
+.track{position:absolute;left:0;right:0;height:39px;background:rgba(255,255,255,.025)}
+.track.up{top:0}.track.down{bottom:0}
+.track:before,.track:after{content:"";position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.08)}
+.track.up:before{top:9px}.track.up:after{top:26px}.track.down:before{top:11px}.track.down:after{top:28px}
+.track-label{position:absolute;left:8px;font-size:7px;color:#657489}.up .track-label{top:14px}.down .track-label{bottom:13px}
+.train{position:absolute;left:90px;right:80px;top:4px;height:29px;border-radius:7px;background:rgba(83,216,245,.12);border:1px solid rgba(83,216,245,.28);box-shadow:0 0 18px rgba(83,216,245,.08)}
+.train:before{content:"TRAIN · 4 CARS · LOAD 73%";position:absolute;left:12px;top:8px;font-size:7px;color:#9ee9f8;letter-spacing:.08em}
+.zone{position:absolute;left:9%;right:9%;height:23%;border:1px dashed rgba(255,255,255,.08);border-radius:9px}
+.zone.a{top:22%}.zone.b{bottom:16%}
+.zone-label{position:absolute;left:10px;top:7px;font-size:7px;color:#6f7d92;letter-spacing:.08em}
+.queue-rail{position:absolute;top:38%;bottom:27%;width:1px;background:rgba(255,255,255,.035)}
+.doors{position:absolute;left:7%;right:7%;display:flex;justify-content:space-between;top:45%;bottom:35%}
+.door{width:1px;background:rgba(83,216,245,.25);position:relative}
+.door:before{content:"";position:absolute;left:-12px;top:4px;width:25px;height:4px;border-radius:2px;background:var(--green);box-shadow:0 0 8px rgba(66,212,155,.25)}
+.door span{position:absolute;top:15px;left:-2px;font-size:6px;color:#6d7b8e}
+.passenger{position:absolute;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:var(--cyan);opacity:.9}
+.passenger.wait{width:4px;height:10px;border-radius:1px;background:var(--amber)}
+.passenger.board{width:7px;height:7px;border-radius:1px;background:var(--green)}
+.passenger.leave{border-radius:50%;background:transparent;border:1px solid #a9b7ca}
+.passenger.walk{background:var(--cyan)}
+.selected{width:9px;height:9px;border:1px solid #fff;background:#fff;box-shadow:0 0 0 5px rgba(83,216,245,.12);z-index:4}
+.trail{position:absolute;height:1px;width:56px;background:linear-gradient(90deg,transparent,rgba(83,216,245,.7));transform:rotate(-18deg);z-index:2}
+.sel-label{position:absolute;left:990px;top:245px;font-size:8px;color:#dce9f5;background:#0b141e;border:1px solid rgba(83,216,245,.2);padding:3px 5px;border-radius:3px;z-index:5}
+.map-legend{position:absolute;left:14px;bottom:9px;display:flex;gap:12px;align-items:center;font-size:7px;color:#718097}
+.lg{display:flex;align-items:center;gap:4px}.lg i{display:block;width:5px;height:5px;border-radius:50%;background:var(--cyan)}
+.lg i.wait{height:9px;width:3px;border-radius:1px;background:var(--amber)}.lg i.board{width:6px;height:6px;border-radius:1px;background:var(--green)}.lg i.leave{background:transparent;border:1px solid #a9b7ca}
+.coverage{position:absolute;left:14px;right:14px;bottom:9px;height:31px;display:grid;grid-template-columns:128px 1fr 90px;gap:8px;align-items:center;background:rgba(7,12,19,.82);border-top:1px solid var(--line);padding:0 8px}
+.coverage .muted{font-size:7px;color:var(--faint);display:flex;flex-direction:column;gap:1px}.coverage .muted b{color:#b5c2d4;font-size:9px;font-weight:500}
+.cover-track{height:16px;background:rgba(255,255,255,.035);position:relative}.cover-track:before{content:"";position:absolute;top:7px;left:0;right:0;height:1px;background:rgba(255,255,255,.12)}
+.window{position:absolute;left:20.7%;width:12.4%;top:3px;height:10px;background:rgba(83,216,245,.24);border-left:1px solid var(--cyan);border-right:1px solid var(--cyan)}
+.cursor{position:absolute;left:37.2%;top:0;height:16px;width:1px;background:#fff}
+.rightbar{position:absolute;right:8px;text-align:right}
+.live-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);padding:11px 13px}
+.metric{background:#0d141e;padding:10px 9px;min-height:70px}.metric span{font-size:8px;color:var(--faint)}.metric b{display:block;font-size:25px;font-weight:300;line-height:1;margin-top:5px;font-variant-numeric:tabular-nums}
+.metric b.small{font-size:15px;padding-top:5px}.metric .sub{font-size:7px;color:#718097;margin-top:5px}
+.live-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 13px;border-top:1px solid var(--line);font-size:7.5px;color:var(--faint)}
+.live-foot span{display:flex;flex-direction:column;gap:3px}.live-foot b{font-size:13px;color:#9aa9bc;font-weight:500}
+.selected-person{padding:12px 13px;border-top:1px solid var(--line);height:calc(100% - 273px)}
+.sp-title{display:flex;align-items:center;gap:8px}.sp-title .avatar{width:28px;height:28px;border:1px solid rgba(83,225,255,.28);border-radius:50%;display:grid;place-items:center;color:var(--cyan);font-size:10px}.sp-title b{font-size:11px}.sp-title span{font-size:8px;color:var(--faint)}
+.sp-kv{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin-top:12px;font-size:8.5px}.sp-kv span{color:var(--faint)}.sp-kv b{font-weight:500}
+.timeline{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.tl-row{position:relative;padding-left:16px;margin:9px 0;font-size:8px;color:#92a0b3}.tl-row:before{content:"";position:absolute;left:3px;top:4px;width:5px;height:5px;border-radius:50%;background:var(--cyan)}.tl-row:after{content:"";position:absolute;left:5px;top:9px;bottom:-10px;width:1px;background:rgba(255,255,255,.08)}.tl-row:last-child:after{display:none}.tl-row b{color:var(--text);font-weight:500;margin-right:5px}
+.chart-body{height:calc(100% - 35px);position:relative;padding:9px 12px}
+.pool-svg,.door-svg{width:100%;height:100%}
+.age{padding:13px 14px;height:100%;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.age-total{display:flex;align-items:baseline;gap:6px}.age-total b{font-size:30px;font-weight:300}.age-total span{font-size:8px;color:var(--faint)}
+.age-row{display:grid;grid-template-columns:60px 1fr 26px;gap:8px;align-items:center;font-size:8px;color:var(--muted)}.age-row b{text-align:right;font-weight:500;color:var(--text)}
+.age-track{height:7px;border-radius:2px;background:rgba(255,255,255,.05);overflow:hidden}.age-track i{display:block;height:100%}
+.age-note{font-size:7.5px;line-height:1.55;color:var(--faint);border-top:1px solid var(--line);padding-top:9px}
+.transport{display:flex;align-items:center;gap:12px;padding:0 16px;border-top:1px solid var(--line);background:#0a1018}
+.play{width:32px;height:32px;border-radius:50%;border:1px solid rgba(83,216,245,.3);background:rgba(83,216,245,.06);display:grid;place-items:center;color:var(--cyan)}
+.time{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.time b{color:var(--text);font-weight:500}
+.scrub{flex:1;height:20px;position:relative}.scrub:before{content:"";position:absolute;top:9px;left:0;right:0;height:2px;background:rgba(255,255,255,.08)}.scrub:after{content:"";position:absolute;top:9px;left:0;width:34%;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet))}.scrub i{position:absolute;left:34%;top:5px;width:10px;height:10px;border-radius:50%;background:#071018;border:1px solid var(--cyan);transform:translateX(-5px)}
+.speed{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:6px}.speed span{padding:3px 8px;font-size:8px;color:var(--faint)}.speed .on{background:rgba(255,255,255,.06);color:var(--text);border-radius:4px}
+.event-note{position:absolute;left:12px;top:41px;font-size:7.5px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="logo">◎</div>
+    <div class="rail-nav">
+      <div class="rail-btn on"><span class="ic">▦</span><span>运行</span></div>
+      <div class="rail-btn"><span class="ic">⇄</span><span>推演</span></div>
+      <div class="rail-btn"><span class="ic">◫</span><span>数据</span></div>
+    </div>
+  </aside>
+  <div class="shell">
+    <header class="top">
+      <div class="brand"><div class="brand-mark">◉</div><div><b>ORBIT</b><small>单线轨道推演中枢</small></div></div>
+      <div class="crumb">运行 <i>/</i> <b>站台</b></div><div class="spacer"></div>
+      <div class="chip"><span class="dot"></span>23 站 · 212 列 · 04:01</div>
+      <div class="chip">引擎就绪</div>
+      <div class="chip demo">▷ 演示</div><div class="chip run">ϟ 运行推演</div>
+    </header>
+    <div class="boardhead">
+      <span class="bh-index">01</span><span class="bh-title"><b>运行</b><em>OPERATIONS</em></span>
+      <div class="lenses"><div class="lens">总览墙</div><div class="lens">线网</div><div class="lens">客流</div><div class="lens on">站台</div></div>
+      <div class="actions"><div class="btn select">站台 05 · 轨迹 <span>⌄</span></div><div class="btn">上一事件</div><div class="btn">下一事件</div></div>
+    </div>
+    <main class="stage">
+      <section class="panel main">
+        <div class="panel-head"><span class="kicker">MICRO</span><b>站台 05 · 45 × 12 m 空间回放</b><span class="src">乘客</span><span class="meta">AUTO FOLLOW OFF</span></div>
+        <div class="map">
+          <div class="hud"><span>当前<b>01:28:11</b></span><span>可见乘客<b>29</b></span><span>窗口<b>01:00–01:30</b></span></div>
+          <div class="platform">
+            <div class="track up"><span class="track-label">上行轨道</span><div class="train"></div></div>
+            <div class="track down"><span class="track-label">下行轨道</span></div>
+            <div class="zone a"><span class="zone-label">候车区 A · QUEUE A</span></div>
+            <div class="zone b"><span class="zone-label">候车区 B · QUEUE B</span></div>
+            <div class="queue-rail" style="left:20%"></div><div class="queue-rail" style="left:40%"></div><div class="queue-rail" style="left:60%"></div><div class="queue-rail" style="left:80%"></div>
+            <div class="doors">
+              <div class="door"><span>01</span></div><div class="door"><span>02</span></div><div class="door"><span>03</span></div><div class="door"><span>04</span></div>
+              <div class="door"><span>05</span></div><div class="door"><span>06</span></div><div class="door"><span>07</span></div><div class="door"><span>08</span></div>
+            </div>
+            <div id="people"></div>
+            <div class="trail" style="left:62.5%;top:47%"></div>
+            <div class="selected" id="selected"></div>
+            <div class="sel-label">#18726 · 上车中 · 等待 142s</div>
+            <div class="map-legend"><span class="lg"><i></i>行走</span><span class="lg"><i class="wait"></i>候车</span><span class="lg"><i class="board"></i>上车</span><span class="lg"><i class="leave"></i>离站</span><span style="color:#8b99ac">点击乘客查看状态时间线 · 双击进入局部跟随</span></div>
+          </div>
+          <div class="coverage">
+            <div class="muted"><span>全程 04:01</span><b>轨迹窗口 01:00–01:30</b></div>
+            <div class="cover-track"><i class="window"></i><i class="cursor"></i></div>
+            <div class="muted" style="text-align:right"><b>01:28:11</b><span>当前回放</span></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel live">
+        <div class="panel-head"><span class="kicker">LIVE</span><b>实时读数</b><span class="src">乘客</span></div>
+        <div class="live-grid">
+          <div class="metric"><span>在场人数</span><b>29</b><div class="sub">PLATFORM</div></div>
+          <div class="metric"><span>候车人数</span><b>13</b><div class="sub">QUEUE</div></div>
+          <div class="metric"><span>行走人数</span><b>10</b><div class="sub">WALK</div></div>
+          <div class="metric"><span>上车中</span><b>6</b><div class="sub">BOARD</div></div>
+          <div class="metric"><span>离站中</span><b>4</b><div class="sub">LEAVE</div></div>
+          <div class="metric"><span>车门状态</span><b class="small">处理上车</b><div class="sub">DOOR 2 / 6 OPEN</div></div>
+        </div>
+        <div class="live-foot"><span>轨迹乘客<b>393</b></span><span>窗口峰值<b>29</b></span><span>全程阶段峰值<b>78</b></span></div>
+        <div class="selected-person">
+          <div class="sp-title"><div class="avatar">◉</div><div><b>乘客 #18726</b><br><span>站点 05 · 01:24:08 进入窗口</span></div></div>
+          <div class="sp-kv">
+            <span>当前状态</span><b style="color:#42d49b">上车中</b>
+            <span>起点 → 终点</span><b>05 → 12</b>
+            <span>当前速度</span><b>1.42 m/s</b>
+            <span>目标类型</span><b>车门目标 D03</b>
+            <span>窗口内持续</span><b>04:03</b>
+          </div>
+          <div class="timeline">
+            <div class="tl-row"><b>01:24:08</b>进入站台</div>
+            <div class="tl-row"><b>01:24:29</b>进入候车区 A</div>
+            <div class="tl-row"><b>01:26:12</b>向门洞 D03 行走</div>
+            <div class="tl-row"><b>01:27:56</b>到达上车判达线</div>
+            <div class="tl-row"><b>01:28:11</b>上车中</div>
+          </div>
+        </div>
+      </section>
+      <section class="panel evidence">
+        <div class="panel-head"><span class="kicker">POOL</span><b>全程在场曲线 · 轨迹窗口高亮</b><span class="src">乘客</span></div>
+        <div class="chart-body">
+          <div class="event-note">紫色标记：左侧车门开启 / 关闭</div>
+          <svg class="pool-svg" viewBox="0 0 390 185">
+            <defs><linearGradient id="poolFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#53d8f5" stop-opacity=".28"/><stop offset="1" stop-color="#53d8f5" stop-opacity="0"/></linearGradient></defs>
+            <rect x="82" y="20" width="55" height="130" fill="rgba(83,216,245,.06)" stroke="rgba(83,216,245,.16)"/>
+            <g stroke="rgba(255,255,255,.05)"><line x1="25" y1="40" x2="375" y2="40"/><line x1="25" y1="80" x2="375" y2="80"/><line x1="25" y1="120" x2="375" y2="120"/><line x1="25" y1="150" x2="375" y2="150"/></g>
+            <path d="M25 147 L45 145 L60 120 L75 108 L90 75 L105 60 L120 78 L135 97 L150 130 L165 139 L180 137 L195 146 L220 143 L250 141 L280 142 L310 138 L340 137 L370 135 L375 141 L375 150 L25 150Z" fill="url(#poolFill)"/>
+            <path d="M25 147 L45 145 L60 120 L75 108 L90 75 L105 60 L120 78 L135 97 L150 130 L165 139 L180 137 L195 146 L220 143 L250 141 L280 142 L310 138 L340 137 L370 135 L375 141" fill="none" stroke="#53d8f5" stroke-width="1.4"/>
+            <line x1="128" y1="18" x2="128" y2="151" stroke="rgba(255,255,255,.55)" stroke-dasharray="2 3"/>
+            <g fill="#9b8cff"><circle cx="98" cy="16" r="2"/><circle cx="118" cy="16" r="2"/><circle cx="153" cy="16" r="2"/></g>
+            <g font-size="7" fill="#708096"><text x="20" y="165">00:00</text><text x="88" y="165">01:00</text><text x="150" y="165">01:30</text><text x="200" y="165">02:00</text><text x="285" y="165">03:00</text><text x="360" y="165">04:00</text></g>
+            <text x="28" y="29" fill="#7f8fa4" font-size="7">全程峰值 78</text><text x="92" y="29" fill="#53d8f5" font-size="7">窗口峰值 29</text>
+          </svg>
+        </div>
+      </section>
+      <section class="panel evidence">
+        <div class="panel-head"><span class="kicker">DOORS</span><b>左右侧门状态泳道</b><span class="src">乘客</span></div>
+        <div class="chart-body">
+          <svg class="door-svg" viewBox="0 0 390 185">
+            <g font-size="7" fill="#718197"><text x="5" y="63">上行侧</text><text x="5" y="135">下行侧</text></g>
+            <g fill="rgba(66,212,155,.56)"><rect x="47" y="36" width="28" height="22"/><rect x="82" y="36" width="31" height="22"/><rect x="122" y="36" width="40" height="22"/><rect x="170" y="36" width="42" height="22"/><rect x="222" y="36" width="34" height="22"/><rect x="267" y="36" width="43" height="22"/><rect x="320" y="36" width="50" height="22"/></g>
+            <g fill="rgba(66,212,155,.5)"><rect x="47" y="110" width="52" height="22"/><rect x="110" y="110" width="35" height="22"/><rect x="154" y="110" width="52" height="22"/><rect x="218" y="110" width="36" height="22"/><rect x="264" y="110" width="45" height="22"/><rect x="319" y="110" width="51" height="22"/></g>
+            <g fill="rgba(242,177,92,.5)"><rect x="172" y="110" width="32" height="22"/><rect x="321" y="36" width="13" height="22"/></g>
+            <line x1="160" y1="16" x2="160" y2="152" stroke="#53d8f5" stroke-width="1"/>
+            <g font-size="7" fill="#708096"><text x="37" y="167">01:00</text><text x="130" y="167">01:15</text><text x="282" y="167">01:30</text></g>
+            <text x="284" y="19" fill="#718197" font-size="7">橙=下车 · 绿=上车</text>
+          </svg>
+        </div>
+      </section>
+      <section class="panel evidence">
+        <div class="panel-head"><span class="kicker">AGE</span><b>当前候车年龄分段</b><span class="src">乘客</span></div>
+        <div class="age">
+          <div class="age-total"><b>13</b><span>当前候车 / 人</span></div>
+          <div class="age-row"><span>&lt; 1 min</span><div class="age-track"><i style="width:62%;background:#42d49b"></i></div><b>8</b></div>
+          <div class="age-row"><span>1–3 min</span><div class="age-track"><i style="width:31%;background:#53d8f5"></i></div><b>4</b></div>
+          <div class="age-row"><span>&gt; 3 min</span><div class="age-track"><i style="width:8%;background:#f2b15c"></i></div><b>1</b></div>
+          <div class="age-note">由当前轨迹窗口内乘客状态与进入时刻推导，不代表完整 14,500 秒仿真的候车分布。</div>
+        </div>
+      </section>
+    </main>
+    <footer class="transport">
+      <div class="play">▶</div><div class="time">T+ <b>01:28:11</b> / 04:01:40</div><div class="scrub"><i></i></div>
+      <span style="font-size:8px;color:#5b687b">回放时钟</span><div class="speed"><span>1×</span><span>10×</span><span class="on">20×</span><span>60×</span></div>
+      <div class="chip" style="font-size:8px">快照回放</div>
+    </footer>
+  </div>
+</div>
+<script>
+(function(){
+  var host=document.getElementById('people');
+  var people=[
+    [12,30,'wait'],[9,35,'wait'],[15,38,'walk'],[24,21,'walk'],[27,26,'wait'],[31,33,'walk'],
+    [35,28,'leave'],[38,25,'walk'],[43,31,'wait'],[47,29,'walk'],[51,20,'walk'],[55,35,'wait'],
+    [59,25,'board'],[63,23,'board'],[67,29,'walk'],[71,26,'wait'],[75,33,'board'],[79,24,'walk'],
+    [83,30,'wait'],[88,28,'walk'],[91,33,'leave'],[24,62,'walk'],[29,66,'wait'],[34,61,'walk'],
+    [39,69,'wait'],[44,65,'walk'],[48,72,'leave'],[53,68,'walk'],[58,64,'walk'],[62,71,'wait'],
+    [68,66,'walk'],[73,72,'wait'],[78,67,'board'],[84,63,'walk'],[89,70,'wait'],[93,66,'walk']
+  ];
+  people.forEach(function(p,i){
+    var d=document.createElement('i'); d.className='passenger '+p[2];
+    d.style.left=p[0]+'%'; d.style.top=p[1]+'%'; d.title='乘客 #'+(18000+i);
+    host.appendChild(d);
+  });
+  var sel=document.getElementById('selected');
+  sel.style.left='63%'; sel.style.top='47%';
+})();
+</script>
+</body>
+</html>

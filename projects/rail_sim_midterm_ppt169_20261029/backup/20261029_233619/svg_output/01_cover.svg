@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="cover"
+     font-family="Microsoft YaHei, Segoe UI" font-size="28">
+  <defs>
+    <linearGradient id="p01-scrim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#05070C" stop-opacity="0.98"/>
+      <stop offset="54%" stop-color="#05070C" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#05070C" stop-opacity="0.10"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="#05070C"/>
+  <image id="p01-bg-image" data-pptx-role="background" href="../images/15_network_focus.png"
+         x="0" y="0" width="1280" height="720" preserveAspectRatio="xMidYMid meet"/>
+  <rect id="p01-bg-scrim" data-pptx-role="decoration" width="1280" height="720" fill="url(#p01-scrim)"/>
+
+  <g id="p01-title" data-pptx-bounds="64 52 780 250">
+    <use data-icon="tabler-outline/bolt" x="64" y="60" width="34" height="34" fill="#5CE1FF" stroke-width="2"/>
+    <text x="112" y="86" font-size="20" fill="#5CE1FF" letter-spacing="2">MIDTERM / WORKING PROTOTYPE</text>
+    <text x="64" y="160" font-size="52" font-weight="bold" fill="#E8EDF7">城轨客流—车流<tspan x="64" dy="64">超实时推演与冲突疏解平台</tspan></text>
+    <text x="64" y="282" font-size="32" fill="#AEB9CC">大创中期答辩 · 项目组</text>
+  </g>
+
+  <g id="p01-metric" data-pptx-bounds="64 338 540 228">
+    <line x1="64" y1="338" x2="560" y2="338" stroke="#1C2635" stroke-width="1"/>
+    <text x="64" y="380" font-size="20" fill="#8A94AB">单侧墙钟实测</text>
+    <text x="64" y="484" font-family="Consolas, Microsoft YaHei" font-size="96" font-weight="bold" fill="#5CE1FF">2 146:1</text>
+    <text x="64" y="528" font-size="28" fill="#E8EDF7">11 000 秒仿真 → 5.1 秒完成</text>
+    <text x="64" y="556" font-size="16" fill="#8A94AB">双后端完整合并一次约 10 秒，仍大于 1 000:1</text>
+  </g>
+
+  <g id="p01-context" data-pptx-bounds="64 594 760 54">
+    <rect x="64" y="594" width="760" height="1" fill="#1C2635"/>
+    <text x="64" y="628" font-size="20" fill="#AEB9CC">当前场景 · 20 站 / 40 000 乘客 / 112 列车 / 427 691 事件</text>
+  </g>
+
+  <g id="p01-footer" data-pptx-bounds="64 670 1152 30">
+    <text x="64" y="690" font-size="16" fill="#8A94AB">ORBIT · 单线轨道推演中枢</text>
+    <text x="1216" y="690" font-size="16" fill="#8A94AB" text-anchor="end">01 / 12</text>
+  </g>
+</svg>

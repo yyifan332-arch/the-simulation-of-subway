@@ -1,0 +1,97 @@
+/* ============================================================================
+   tokens.css —— 设计令牌唯一真源（颜色 / 字号 / 间距 / 圆角 / 阴影 / 拥挤度色带）
+   加载顺序：orbit*.css（历史样式）→ tokens.css → layout.css → components.css
+   ========================================================================== */
+:root{
+  /* 底色与面板（沿用 orbit-v3 的识别度） */
+  --bg:#040910;
+  --panel:#08121d;
+  --panel-2:#0b1825;
+  --panel-3:#0e1c2c;
+  --line:rgba(152,190,210,.15);
+  --line-2:rgba(152,190,210,.09);
+  --line-3:rgba(152,190,210,.055);
+
+  /* 文字三级 */
+  --tx1:#eef6fb;
+  --tx2:#9aafbd;
+  --tx3:#617787;
+
+  /* 语义色 */
+  --accent:#53d7f2;
+  --accent-2:#8f86ff;
+  --ok:#3fd6a2;
+  --warn:#f5b65f;
+  --danger:#ff7185;
+  --info:#7dd3fc;
+
+  /* 拥挤度 5 级（色盲友好：颜色+图案+数字三重冗余） */
+  --crowd-1:#1f6f8b;
+  --crowd-2:#3fa7a0;
+  --crowd-3:#e0a33e;
+  --crowd-4:#d9622b;
+  --crowd-5:#c02b45;
+  --crowd-1-a:rgba(31,111,139,.26);
+  --crowd-2-a:rgba(63,167,160,.28);
+  --crowd-3-a:rgba(224,163,62,.30);
+  --crowd-4-a:rgba(217,98,43,.34);
+  --crowd-5-a:rgba(192,43,69,.38);
+
+  /* 字号阶梯（正文 ≥12px） */
+  --fs-xs:12px;
+  --fs-sm:13px;
+  --fs-md:15px;
+  --fs-lg:19px;
+  --fs-kpi:24px;
+
+  /* 间距（4/8 网格） */
+  --sp-1:4px;
+  --sp-2:8px;
+  --sp-3:12px;
+  --sp-4:16px;
+  --sp-5:24px;
+
+  /* 圆角与阴影 */
+  --r-lg:10px;
+  --r-md:8px;
+  --r-sm:6px;
+  --shadow-pop:0 18px 60px rgba(0,0,0,.48);
+
+  /* 外壳尺寸 */
+  --h-top:56px;
+  --h-board:40px;
+  --h-bar:64px;
+  --w-rail:64px;
+  --w-rail-wide:208px;
+  --w-insp:320px;
+}
+
+/* 外壳行高按设计口径覆盖（56 / 40 / 内容 / 64） */
+.shell{grid-template-rows:var(--h-top) var(--h-board) minmax(0,1fr) var(--h-bar)}
+
+/* 页头字号提升到可读下限 */
+.page-intro h1{font-size:var(--fs-lg)}
+.page-intro-side span{font-size:var(--fs-xs)}
+.page-intro-side b{font-size:var(--fs-md)}
+.page-intro-side em{font-size:var(--fs-xs)}
+
+/* 基础字号：旧组件里 8–10px 的说明文字统一抬到 12px */
+body{font-size:var(--fs-sm)}
+.chip{font-size:var(--fs-xs)}
+.tile-k,.tile-hl h3{font-size:var(--fs-xs)}
+.tile-k{font-size:10px;letter-spacing:.14em}
+.nav span{font-size:var(--fs-xs)}
+.lens{font-size:var(--fs-xs)}
+.tcode,.tlabel{font-size:var(--fs-xs)}
+.prov{font-size:11px}
+
+/* 滚动条（暗色细条） */
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:rgba(152,190,210,.18);border-radius:6px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(152,190,210,.3)}
+*::-webkit-scrollbar-track{background:transparent}
+
+/* 减少动画 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}

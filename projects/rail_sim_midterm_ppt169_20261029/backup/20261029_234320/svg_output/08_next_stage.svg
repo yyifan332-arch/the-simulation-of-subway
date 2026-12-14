@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="ending"
+     font-family="Microsoft YaHei, Segoe UI" font-size="28">
+  <rect width="1280" height="720" fill="#F5F7FA"/>
+
+  <g id="p08-title" data-pptx-bounds="64 32 1152 118">
+    <text x="64" y="78" font-size="52" font-weight="bold" fill="#1E3453">已从功能清单走到闭环原型<tspan x="64" dy="52" fill="#2E6697">下一阶段聚焦强耦合与复杂运营</tspan></text>
+  </g>
+
+  <g id="p08-completed" data-pptx-bounds="64 158 540 360">
+    <use data-icon="tabler-outline/circle-check" x="64" y="174" width="34" height="34" fill="#2B8779" stroke-width="2"/>
+    <text x="112" y="202" font-size="32" font-weight="bold" fill="#1E3453">中期已完成</text>
+    <line x1="64" y1="230" x2="604" y2="230" stroke="#C9D3DF"/>
+    <text x="64" y="274" font-size="26" fill="#1E3453">高速 DES 内核</text>
+    <text x="604" y="274" font-family="Consolas, Microsoft YaHei" font-size="26" fill="#2B8779" text-anchor="end">2 146:1</text>
+    <text x="64" y="318" font-size="26" fill="#1E3453">双源数据面</text>
+    <text x="604" y="318" font-size="20" fill="#566B84" text-anchor="end">19 键 · 同一场景对拍</text>
+    <text x="64" y="362" font-size="26" fill="#1E3453">ORBIT 工作台</text>
+    <text x="604" y="362" font-size="20" fill="#566B84" text-anchor="end">10 透镜 · 3 站微观轨迹</text>
+    <text x="64" y="406" font-size="26" fill="#1E3453">规则式冲突闭环</text>
+    <text x="604" y="406" font-size="20" fill="#566B84" text-anchor="end">C1–C7 · 下发重跑复核</text>
+    <text x="64" y="462" font-size="20" fill="#64758A">已验证：33 / 33 REST · 10 / 10 视图 · 0 JS 异常</text>
+  </g>
+
+  <g id="p08-next" data-pptx-bounds="636 158 580 360">
+    <use data-icon="tabler-outline/route" x="636" y="174" width="34" height="34" fill="#2E6697" stroke-width="2"/>
+    <text x="684" y="202" font-size="32" font-weight="bold" fill="#1E3453">下一阶段四个工作包</text>
+    <line x1="636" y1="230" x2="1216" y2="230" stroke="#C9D3DF"/>
+    <text x="636" y="274" font-size="26" fill="#1E3453">01 客流—车流强耦合</text>
+    <text x="636" y="302" font-size="18" fill="#64758A">统一事件层与共享状态，替代双源并行</text>
+    <text x="636" y="344" font-size="26" fill="#1E3453">02 小交路 / 跨线 / 编组</text>
+    <text x="636" y="372" font-size="18" fill="#64758A">终到站、多线路拓扑、物理门洞布局</text>
+    <text x="636" y="414" font-size="26" fill="#1E3453">03 扰动与安全约束</text>
+    <text x="636" y="442" font-size="18" fill="#64758A">到发扰动、区间能力、约束进入调度</text>
+    <text x="636" y="484" font-size="26" fill="#1E3453">04 算法基准与数据</text>
+    <text x="636" y="512" font-size="18" fill="#64758A">GA / RL / 微调数据集统一评测</text>
+  </g>
+
+  <g id="p08-closing" data-pptx-bounds="64 548 1152 96">
+    <rect x="64" y="548" width="1152" height="96" rx="8" fill="#2E6697" fill-opacity="0.07" stroke="#C9D3DF"/>
+    <text x="88" y="586" font-size="32" font-weight="bold" fill="#1E3453">从双源并行原型，走向统一耦合、可优化的运营实验平台</text>
+    <text x="88" y="620" font-size="18" fill="#64758A">分工：A 列车运行内核 · B 乘客行为与客流 · C 接口、前端与自动化测试</text>
+  </g>
+
+  <g id="p08-footer" data-pptx-bounds="64 670 1152 30">
+    <text x="64" y="690" font-size="16" fill="#64758A">中期目标：可运行 · 可复核 · 可持续迭代</text>
+    <text x="1216" y="690" font-size="16" fill="#64758A" text-anchor="end">08 / 12</text>
+  </g>
+</svg>

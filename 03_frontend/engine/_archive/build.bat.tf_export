@@ -1,0 +1,51 @@
+@echo off
+rem ============================================================
+rem  编译 test01 引擎主机（新前端唯一的引擎适配层）
+rem    tf_export.cpp 以 #include 方式复用 test01 的引擎头文件，
+rem    自己驱动主循环并把引擎状态导出为 JSON；test01 全程只读。
+rem
+rem  用法: build.bat            自动探测编译器
+rem        build.bat <g++路径>  指定编译器
+rem  产物: tf_export.exe
+rem ============================================================
+setlocal
+set "HERE=%~dp0"
+set "TEST01=%HERE%..\..\01_backend_test01"
+set "GPP=%~1"
+
+if "%GPP%"=="" (
+    for %%P in (
+        "D:\MinGW64\bin\g++.exe"
+        "C:\MinGW64\bin\g++.exe"
+        "D:\dev-c++\Dev-Cpp\MinGW64\bin\g++.exe"
+        "C:\msys64\mingw64\bin\g++.exe"
+        "C:\MinGW\bin\g++.exe"
+        "C:\TDM-GCC-64\bin\g++.exe"
+    ) do (
+        if exist %%P set "GPP=%%~P"
+    )
+)
+
+if "%GPP%"=="" (
+    echo [build] 未找到 g++。请安装 MinGW-w64，或用 build.bat ^<g++完整路径^> 指定。
+    endlocal
+    exit /b 1
+)
+
+if not exist "%TEST01%\include\Simulation.h" (
+    echo [build] 未找到 test01 引擎头文件：%TEST01%\include\Simulation.h
+    endlocal
+    exit /b 1
+)
+
+echo [build] 编译器  : %GPP%
+echo [build] 引擎头文件: %TEST01%\include
+echo [build] 优化选项: -O2
+"%GPP%" -O2 -std=c++11 -w -I "%TEST01%\include" "%HERE%tf_export.cpp" -o "%HERE%tf_export.exe"
+if errorlevel 1 (
+    echo [build] 失败
+    endlocal
+    exit /b 1
+)
+echo [build] 成功 -^> tf_export.exe
+endlocal

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="cover"
+     font-family="Microsoft YaHei, Segoe UI" font-size="24">
+  <rect width="1280" height="720" fill="#F5F7FA"/>
+
+  <g id="p01-title" data-pptx-bounds="64 52 580 240">
+    <image href="../images/bjtu_logo.png" x="64" y="42" width="320" height="69"
+           preserveAspectRatio="xMidYMid meet"/>
+    <text x="64" y="158" font-size="52" font-weight="bold" fill="#1E3453">城轨超实时推演<tspan x="64" dy="62">与冲突疏解平台</tspan></text>
+    <text x="64" y="268" font-size="28" fill="#566B84">客流—车流一体化仿真 · 大创中期答辩</text>
+  </g>
+
+  <g id="p01-metric" data-pptx-bounds="64 340 580 236">
+    <line x1="64" y1="340" x2="644" y2="340" stroke="#C9D3DF"/>
+    <text x="64" y="386" font-size="20" fill="#64758A">单侧墙钟实测</text>
+    <text x="64" y="493" font-family="Consolas, Microsoft YaHei" font-size="96" font-weight="bold" fill="#2E6697">2 146:1</text>
+    <text x="64" y="540" font-size="28" fill="#1E3453">11 000 秒仿真 → 5.1 秒完成</text>
+    <text x="64" y="568" font-size="18" fill="#64758A">双后端完整合并约 10 秒，仍大于 1 000:1</text>
+  </g>
+
+  <g id="p01-context" data-pptx-bounds="64 612 580 44">
+    <line x1="64" y1="612" x2="644" y2="612" stroke="#C9D3DF"/>
+    <text x="64" y="644" font-size="20" fill="#566B84">20 站 / 40 000 乘客 / 112 列车 / 427 691 事件</text>
+  </g>
+
+  <g id="p01-footer" data-pptx-bounds="64 670 580 30">
+    <text x="64" y="690" font-size="16" fill="#64758A">ORBIT · 单线轨道推演中枢</text>
+  </g>
+
+  <g id="p01-evidence" data-pptx-bounds="704 0 576 720">
+    <rect x="704" y="0" width="576" height="720" fill="#1E3453"/>
+    <text x="1216" y="642" font-family="Consolas, Microsoft YaHei" font-size="220" fill="#F5F7FA" fill-opacity="0.055" text-anchor="end">01</text>
+    <text x="728" y="94" font-size="20" font-weight="bold" fill="#E7EDF4" letter-spacing="2">LIVE SYSTEM / ORBIT</text>
+    <line x1="728" y1="114" x2="1256" y2="114" stroke="#566B84"/>
+    <text x="728" y="164" font-size="28" font-weight="bold" fill="#F5F7FA">列车网络运行证据</text>
+
+    <image href="../images/15_network_focus.png" x="728" y="198" width="528" height="297"
+           preserveAspectRatio="xMidYMid meet"/>
+    <rect x="728" y="198" width="528" height="297" fill="none" stroke="#8FA4BA" stroke-width="1.5"/>
+
+    <line x1="728" y1="536" x2="1256" y2="536" stroke="#566B84"/>
+    <text x="728" y="582" font-size="28" font-weight="bold" fill="#F5F7FA">20 站 · 112 列车</text>
+    <text x="728" y="616" font-size="20" fill="#B8C6D6">计划与实际运行图同屏对照</text>
+    <text x="1256" y="690" font-size="16" fill="#B8C6D6" text-anchor="end">01 / 12</text>
+  </g>
+</svg>

@@ -1,0 +1,2736 @@
+{
+ "version": 1,
+ "meta": {
+  "name": "示例线路·20站·每方向12班",
+  "source": "example",
+  "note": "由 tools/make_line_example.py 生成。line 只提供站名/里程（展示口径）；站数必须与当前线路拓扑一致（否则导入会被硬拒）；trains 里逐站给到发时刻。注意：这是**格式示例**，班次规模不等于真实服务水平 —— 只有 24 列车时大量乘客会因等不到车而弃乘；要贴近真实请用 --trains 55（11000s / 200s 间隔）。"
+ },
+ "defaults": {
+  "capacity": 2000,
+  "cars": 4
+ },
+ "line": {
+  "id": "L1",
+  "name": "单线 20 站示例线",
+  "stations": [
+   {
+    "id": 1,
+    "name": "站1",
+    "km": 0.0
+   },
+   {
+    "id": 2,
+    "name": "站2",
+    "km": 2.0
+   },
+   {
+    "id": 3,
+    "name": "站3",
+    "km": 4.0
+   },
+   {
+    "id": 4,
+    "name": "站4",
+    "km": 6.0
+   },
+   {
+    "id": 5,
+    "name": "站5",
+    "km": 8.0
+   },
+   {
+    "id": 6,
+    "name": "站6",
+    "km": 10.0
+   },
+   {
+    "id": 7,
+    "name": "站7",
+    "km": 12.0
+   },
+   {
+    "id": 8,
+    "name": "站8",
+    "km": 14.0
+   },
+   {
+    "id": 9,
+    "name": "站9",
+    "km": 16.0
+   },
+   {
+    "id": 10,
+    "name": "站10",
+    "km": 18.0
+   },
+   {
+    "id": 11,
+    "name": "站11",
+    "km": 20.0
+   },
+   {
+    "id": 12,
+    "name": "站12",
+    "km": 22.0
+   },
+   {
+    "id": 13,
+    "name": "站13",
+    "km": 24.0
+   },
+   {
+    "id": 14,
+    "name": "站14",
+    "km": 26.0
+   },
+   {
+    "id": 15,
+    "name": "站15",
+    "km": 28.0
+   },
+   {
+    "id": 16,
+    "name": "站16",
+    "km": 30.0
+   },
+   {
+    "id": 17,
+    "name": "站17",
+    "km": 32.0
+   },
+   {
+    "id": 18,
+    "name": "站18",
+    "km": 34.0
+   },
+   {
+    "id": 19,
+    "name": "站19",
+    "km": 36.0
+   },
+   {
+    "id": 20,
+    "name": "站20",
+    "km": 38.0
+   }
+  ]
+ },
+ "trains": [
+  {
+   "trainID": 1,
+   "service": "1001",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 0,
+     "depart": 30
+    },
+    {
+     "station": 2,
+     "arrive": 130,
+     "depart": 160
+    },
+    {
+     "station": 3,
+     "arrive": 260,
+     "depart": 290
+    },
+    {
+     "station": 4,
+     "arrive": 390,
+     "depart": 420
+    },
+    {
+     "station": 5,
+     "arrive": 520,
+     "depart": 550
+    },
+    {
+     "station": 6,
+     "arrive": 650,
+     "depart": 680
+    },
+    {
+     "station": 7,
+     "arrive": 780,
+     "depart": 810
+    },
+    {
+     "station": 8,
+     "arrive": 910,
+     "depart": 940
+    },
+    {
+     "station": 9,
+     "arrive": 1040,
+     "depart": 1070
+    },
+    {
+     "station": 10,
+     "arrive": 1170,
+     "depart": 1200
+    },
+    {
+     "station": 11,
+     "arrive": 1300,
+     "depart": 1330
+    },
+    {
+     "station": 12,
+     "arrive": 1430,
+     "depart": 1460
+    },
+    {
+     "station": 13,
+     "arrive": 1560,
+     "depart": 1590
+    },
+    {
+     "station": 14,
+     "arrive": 1690,
+     "depart": 1720
+    },
+    {
+     "station": 15,
+     "arrive": 1820,
+     "depart": 1850
+    },
+    {
+     "station": 16,
+     "arrive": 1950,
+     "depart": 1980
+    },
+    {
+     "station": 17,
+     "arrive": 2080,
+     "depart": 2110
+    },
+    {
+     "station": 18,
+     "arrive": 2210,
+     "depart": 2240
+    },
+    {
+     "station": 19,
+     "arrive": 2340,
+     "depart": 2370
+    },
+    {
+     "station": 20,
+     "arrive": 2470,
+     "depart": 2500
+    }
+   ]
+  },
+  {
+   "trainID": 2,
+   "service": "2001",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 0,
+     "depart": 30
+    },
+    {
+     "station": 19,
+     "arrive": 130,
+     "depart": 160
+    },
+    {
+     "station": 18,
+     "arrive": 260,
+     "depart": 290
+    },
+    {
+     "station": 17,
+     "arrive": 390,
+     "depart": 420
+    },
+    {
+     "station": 16,
+     "arrive": 520,
+     "depart": 550
+    },
+    {
+     "station": 15,
+     "arrive": 650,
+     "depart": 680
+    },
+    {
+     "station": 14,
+     "arrive": 780,
+     "depart": 810
+    },
+    {
+     "station": 13,
+     "arrive": 910,
+     "depart": 940
+    },
+    {
+     "station": 12,
+     "arrive": 1040,
+     "depart": 1070
+    },
+    {
+     "station": 11,
+     "arrive": 1170,
+     "depart": 1200
+    },
+    {
+     "station": 10,
+     "arrive": 1300,
+     "depart": 1330
+    },
+    {
+     "station": 9,
+     "arrive": 1430,
+     "depart": 1460
+    },
+    {
+     "station": 8,
+     "arrive": 1560,
+     "depart": 1590
+    },
+    {
+     "station": 7,
+     "arrive": 1690,
+     "depart": 1720
+    },
+    {
+     "station": 6,
+     "arrive": 1820,
+     "depart": 1850
+    },
+    {
+     "station": 5,
+     "arrive": 1950,
+     "depart": 1980
+    },
+    {
+     "station": 4,
+     "arrive": 2080,
+     "depart": 2110
+    },
+    {
+     "station": 3,
+     "arrive": 2210,
+     "depart": 2240
+    },
+    {
+     "station": 2,
+     "arrive": 2340,
+     "depart": 2370
+    },
+    {
+     "station": 1,
+     "arrive": 2470,
+     "depart": 2500
+    }
+   ]
+  },
+  {
+   "trainID": 3,
+   "service": "1002",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 200,
+     "depart": 230
+    },
+    {
+     "station": 2,
+     "arrive": 330,
+     "depart": 360
+    },
+    {
+     "station": 3,
+     "arrive": 460,
+     "depart": 490
+    },
+    {
+     "station": 4,
+     "arrive": 590,
+     "depart": 620
+    },
+    {
+     "station": 5,
+     "arrive": 720,
+     "depart": 750
+    },
+    {
+     "station": 6,
+     "arrive": 850,
+     "depart": 880
+    },
+    {
+     "station": 7,
+     "arrive": 980,
+     "depart": 1010
+    },
+    {
+     "station": 8,
+     "arrive": 1110,
+     "depart": 1140
+    },
+    {
+     "station": 9,
+     "arrive": 1240,
+     "depart": 1270
+    },
+    {
+     "station": 10,
+     "arrive": 1370,
+     "depart": 1400
+    },
+    {
+     "station": 11,
+     "arrive": 1500,
+     "depart": 1530
+    },
+    {
+     "station": 12,
+     "arrive": 1630,
+     "depart": 1660
+    },
+    {
+     "station": 13,
+     "arrive": 1760,
+     "depart": 1790
+    },
+    {
+     "station": 14,
+     "arrive": 1890,
+     "depart": 1920
+    },
+    {
+     "station": 15,
+     "arrive": 2020,
+     "depart": 2050
+    },
+    {
+     "station": 16,
+     "arrive": 2150,
+     "depart": 2180
+    },
+    {
+     "station": 17,
+     "arrive": 2280,
+     "depart": 2310
+    },
+    {
+     "station": 18,
+     "arrive": 2410,
+     "depart": 2440
+    },
+    {
+     "station": 19,
+     "arrive": 2540,
+     "depart": 2570
+    },
+    {
+     "station": 20,
+     "arrive": 2670,
+     "depart": 2700
+    }
+   ]
+  },
+  {
+   "trainID": 4,
+   "service": "2002",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 200,
+     "depart": 230
+    },
+    {
+     "station": 19,
+     "arrive": 330,
+     "depart": 360
+    },
+    {
+     "station": 18,
+     "arrive": 460,
+     "depart": 490
+    },
+    {
+     "station": 17,
+     "arrive": 590,
+     "depart": 620
+    },
+    {
+     "station": 16,
+     "arrive": 720,
+     "depart": 750
+    },
+    {
+     "station": 15,
+     "arrive": 850,
+     "depart": 880
+    },
+    {
+     "station": 14,
+     "arrive": 980,
+     "depart": 1010
+    },
+    {
+     "station": 13,
+     "arrive": 1110,
+     "depart": 1140
+    },
+    {
+     "station": 12,
+     "arrive": 1240,
+     "depart": 1270
+    },
+    {
+     "station": 11,
+     "arrive": 1370,
+     "depart": 1400
+    },
+    {
+     "station": 10,
+     "arrive": 1500,
+     "depart": 1530
+    },
+    {
+     "station": 9,
+     "arrive": 1630,
+     "depart": 1660
+    },
+    {
+     "station": 8,
+     "arrive": 1760,
+     "depart": 1790
+    },
+    {
+     "station": 7,
+     "arrive": 1890,
+     "depart": 1920
+    },
+    {
+     "station": 6,
+     "arrive": 2020,
+     "depart": 2050
+    },
+    {
+     "station": 5,
+     "arrive": 2150,
+     "depart": 2180
+    },
+    {
+     "station": 4,
+     "arrive": 2280,
+     "depart": 2310
+    },
+    {
+     "station": 3,
+     "arrive": 2410,
+     "depart": 2440
+    },
+    {
+     "station": 2,
+     "arrive": 2540,
+     "depart": 2570
+    },
+    {
+     "station": 1,
+     "arrive": 2670,
+     "depart": 2700
+    }
+   ]
+  },
+  {
+   "trainID": 5,
+   "service": "1003",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 400,
+     "depart": 430
+    },
+    {
+     "station": 2,
+     "arrive": 530,
+     "depart": 560
+    },
+    {
+     "station": 3,
+     "arrive": 660,
+     "depart": 690
+    },
+    {
+     "station": 4,
+     "arrive": 790,
+     "depart": 820
+    },
+    {
+     "station": 5,
+     "arrive": 920,
+     "depart": 950
+    },
+    {
+     "station": 6,
+     "arrive": 1050,
+     "depart": 1080
+    },
+    {
+     "station": 7,
+     "arrive": 1180,
+     "depart": 1210
+    },
+    {
+     "station": 8,
+     "arrive": 1310,
+     "depart": 1340
+    },
+    {
+     "station": 9,
+     "arrive": 1440,
+     "depart": 1470
+    },
+    {
+     "station": 10,
+     "arrive": 1570,
+     "depart": 1600
+    },
+    {
+     "station": 11,
+     "arrive": 1700,
+     "depart": 1730
+    },
+    {
+     "station": 12,
+     "arrive": 1830,
+     "depart": 1860
+    },
+    {
+     "station": 13,
+     "arrive": 1960,
+     "depart": 1990
+    },
+    {
+     "station": 14,
+     "arrive": 2090,
+     "depart": 2120
+    },
+    {
+     "station": 15,
+     "arrive": 2220,
+     "depart": 2250
+    },
+    {
+     "station": 16,
+     "arrive": 2350,
+     "depart": 2380
+    },
+    {
+     "station": 17,
+     "arrive": 2480,
+     "depart": 2510
+    },
+    {
+     "station": 18,
+     "arrive": 2610,
+     "depart": 2640
+    },
+    {
+     "station": 19,
+     "arrive": 2740,
+     "depart": 2770
+    },
+    {
+     "station": 20,
+     "arrive": 2870,
+     "depart": 2900
+    }
+   ]
+  },
+  {
+   "trainID": 6,
+   "service": "2003",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 400,
+     "depart": 430
+    },
+    {
+     "station": 19,
+     "arrive": 530,
+     "depart": 560
+    },
+    {
+     "station": 18,
+     "arrive": 660,
+     "depart": 690
+    },
+    {
+     "station": 17,
+     "arrive": 790,
+     "depart": 820
+    },
+    {
+     "station": 16,
+     "arrive": 920,
+     "depart": 950
+    },
+    {
+     "station": 15,
+     "arrive": 1050,
+     "depart": 1080
+    },
+    {
+     "station": 14,
+     "arrive": 1180,
+     "depart": 1210
+    },
+    {
+     "station": 13,
+     "arrive": 1310,
+     "depart": 1340
+    },
+    {
+     "station": 12,
+     "arrive": 1440,
+     "depart": 1470
+    },
+    {
+     "station": 11,
+     "arrive": 1570,
+     "depart": 1600
+    },
+    {
+     "station": 10,
+     "arrive": 1700,
+     "depart": 1730
+    },
+    {
+     "station": 9,
+     "arrive": 1830,
+     "depart": 1860
+    },
+    {
+     "station": 8,
+     "arrive": 1960,
+     "depart": 1990
+    },
+    {
+     "station": 7,
+     "arrive": 2090,
+     "depart": 2120
+    },
+    {
+     "station": 6,
+     "arrive": 2220,
+     "depart": 2250
+    },
+    {
+     "station": 5,
+     "arrive": 2350,
+     "depart": 2380
+    },
+    {
+     "station": 4,
+     "arrive": 2480,
+     "depart": 2510
+    },
+    {
+     "station": 3,
+     "arrive": 2610,
+     "depart": 2640
+    },
+    {
+     "station": 2,
+     "arrive": 2740,
+     "depart": 2770
+    },
+    {
+     "station": 1,
+     "arrive": 2870,
+     "depart": 2900
+    }
+   ]
+  },
+  {
+   "trainID": 7,
+   "service": "1004",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 600,
+     "depart": 630
+    },
+    {
+     "station": 2,
+     "arrive": 730,
+     "depart": 760
+    },
+    {
+     "station": 3,
+     "arrive": 860,
+     "depart": 890
+    },
+    {
+     "station": 4,
+     "arrive": 990,
+     "depart": 1020
+    },
+    {
+     "station": 5,
+     "arrive": 1120,
+     "depart": 1150
+    },
+    {
+     "station": 6,
+     "arrive": 1250,
+     "depart": 1280
+    },
+    {
+     "station": 7,
+     "arrive": 1380,
+     "depart": 1410
+    },
+    {
+     "station": 8,
+     "arrive": 1510,
+     "depart": 1540
+    },
+    {
+     "station": 9,
+     "arrive": 1640,
+     "depart": 1670
+    },
+    {
+     "station": 10,
+     "arrive": 1770,
+     "depart": 1800
+    },
+    {
+     "station": 11,
+     "arrive": 1900,
+     "depart": 1930
+    },
+    {
+     "station": 12,
+     "arrive": 2030,
+     "depart": 2060
+    },
+    {
+     "station": 13,
+     "arrive": 2160,
+     "depart": 2190
+    },
+    {
+     "station": 14,
+     "arrive": 2290,
+     "depart": 2320
+    },
+    {
+     "station": 15,
+     "arrive": 2420,
+     "depart": 2450
+    },
+    {
+     "station": 16,
+     "arrive": 2550,
+     "depart": 2580
+    },
+    {
+     "station": 17,
+     "arrive": 2680,
+     "depart": 2710
+    },
+    {
+     "station": 18,
+     "arrive": 2810,
+     "depart": 2840
+    },
+    {
+     "station": 19,
+     "arrive": 2940,
+     "depart": 2970
+    },
+    {
+     "station": 20,
+     "arrive": 3070,
+     "depart": 3100
+    }
+   ]
+  },
+  {
+   "trainID": 8,
+   "service": "2004",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 600,
+     "depart": 630
+    },
+    {
+     "station": 19,
+     "arrive": 730,
+     "depart": 760
+    },
+    {
+     "station": 18,
+     "arrive": 860,
+     "depart": 890
+    },
+    {
+     "station": 17,
+     "arrive": 990,
+     "depart": 1020
+    },
+    {
+     "station": 16,
+     "arrive": 1120,
+     "depart": 1150
+    },
+    {
+     "station": 15,
+     "arrive": 1250,
+     "depart": 1280
+    },
+    {
+     "station": 14,
+     "arrive": 1380,
+     "depart": 1410
+    },
+    {
+     "station": 13,
+     "arrive": 1510,
+     "depart": 1540
+    },
+    {
+     "station": 12,
+     "arrive": 1640,
+     "depart": 1670
+    },
+    {
+     "station": 11,
+     "arrive": 1770,
+     "depart": 1800
+    },
+    {
+     "station": 10,
+     "arrive": 1900,
+     "depart": 1930
+    },
+    {
+     "station": 9,
+     "arrive": 2030,
+     "depart": 2060
+    },
+    {
+     "station": 8,
+     "arrive": 2160,
+     "depart": 2190
+    },
+    {
+     "station": 7,
+     "arrive": 2290,
+     "depart": 2320
+    },
+    {
+     "station": 6,
+     "arrive": 2420,
+     "depart": 2450
+    },
+    {
+     "station": 5,
+     "arrive": 2550,
+     "depart": 2580
+    },
+    {
+     "station": 4,
+     "arrive": 2680,
+     "depart": 2710
+    },
+    {
+     "station": 3,
+     "arrive": 2810,
+     "depart": 2840
+    },
+    {
+     "station": 2,
+     "arrive": 2940,
+     "depart": 2970
+    },
+    {
+     "station": 1,
+     "arrive": 3070,
+     "depart": 3100
+    }
+   ]
+  },
+  {
+   "trainID": 9,
+   "service": "1005",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 800,
+     "depart": 830
+    },
+    {
+     "station": 2,
+     "arrive": 930,
+     "depart": 960
+    },
+    {
+     "station": 3,
+     "arrive": 1060,
+     "depart": 1090
+    },
+    {
+     "station": 4,
+     "arrive": 1190,
+     "depart": 1220
+    },
+    {
+     "station": 5,
+     "arrive": 1320,
+     "depart": 1350
+    },
+    {
+     "station": 6,
+     "arrive": 1450,
+     "depart": 1480
+    },
+    {
+     "station": 7,
+     "arrive": 1580,
+     "depart": 1610
+    },
+    {
+     "station": 8,
+     "arrive": 1710,
+     "depart": 1740
+    },
+    {
+     "station": 9,
+     "arrive": 1840,
+     "depart": 1870
+    },
+    {
+     "station": 10,
+     "arrive": 1970,
+     "depart": 2000
+    },
+    {
+     "station": 11,
+     "arrive": 2100,
+     "depart": 2130
+    },
+    {
+     "station": 12,
+     "arrive": 2230,
+     "depart": 2260
+    },
+    {
+     "station": 13,
+     "arrive": 2360,
+     "depart": 2390
+    },
+    {
+     "station": 14,
+     "arrive": 2490,
+     "depart": 2520
+    },
+    {
+     "station": 15,
+     "arrive": 2620,
+     "depart": 2650
+    },
+    {
+     "station": 16,
+     "arrive": 2750,
+     "depart": 2780
+    },
+    {
+     "station": 17,
+     "arrive": 2880,
+     "depart": 2910
+    },
+    {
+     "station": 18,
+     "arrive": 3010,
+     "depart": 3040
+    },
+    {
+     "station": 19,
+     "arrive": 3140,
+     "depart": 3170
+    },
+    {
+     "station": 20,
+     "arrive": 3270,
+     "depart": 3300
+    }
+   ]
+  },
+  {
+   "trainID": 10,
+   "service": "2005",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 800,
+     "depart": 830
+    },
+    {
+     "station": 19,
+     "arrive": 930,
+     "depart": 960
+    },
+    {
+     "station": 18,
+     "arrive": 1060,
+     "depart": 1090
+    },
+    {
+     "station": 17,
+     "arrive": 1190,
+     "depart": 1220
+    },
+    {
+     "station": 16,
+     "arrive": 1320,
+     "depart": 1350
+    },
+    {
+     "station": 15,
+     "arrive": 1450,
+     "depart": 1480
+    },
+    {
+     "station": 14,
+     "arrive": 1580,
+     "depart": 1610
+    },
+    {
+     "station": 13,
+     "arrive": 1710,
+     "depart": 1740
+    },
+    {
+     "station": 12,
+     "arrive": 1840,
+     "depart": 1870
+    },
+    {
+     "station": 11,
+     "arrive": 1970,
+     "depart": 2000
+    },
+    {
+     "station": 10,
+     "arrive": 2100,
+     "depart": 2130
+    },
+    {
+     "station": 9,
+     "arrive": 2230,
+     "depart": 2260
+    },
+    {
+     "station": 8,
+     "arrive": 2360,
+     "depart": 2390
+    },
+    {
+     "station": 7,
+     "arrive": 2490,
+     "depart": 2520
+    },
+    {
+     "station": 6,
+     "arrive": 2620,
+     "depart": 2650
+    },
+    {
+     "station": 5,
+     "arrive": 2750,
+     "depart": 2780
+    },
+    {
+     "station": 4,
+     "arrive": 2880,
+     "depart": 2910
+    },
+    {
+     "station": 3,
+     "arrive": 3010,
+     "depart": 3040
+    },
+    {
+     "station": 2,
+     "arrive": 3140,
+     "depart": 3170
+    },
+    {
+     "station": 1,
+     "arrive": 3270,
+     "depart": 3300
+    }
+   ]
+  },
+  {
+   "trainID": 11,
+   "service": "1006",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 1000,
+     "depart": 1030
+    },
+    {
+     "station": 2,
+     "arrive": 1130,
+     "depart": 1160
+    },
+    {
+     "station": 3,
+     "arrive": 1260,
+     "depart": 1290
+    },
+    {
+     "station": 4,
+     "arrive": 1390,
+     "depart": 1420
+    },
+    {
+     "station": 5,
+     "arrive": 1520,
+     "depart": 1550
+    },
+    {
+     "station": 6,
+     "arrive": 1650,
+     "depart": 1680
+    },
+    {
+     "station": 7,
+     "arrive": 1780,
+     "depart": 1810
+    },
+    {
+     "station": 8,
+     "arrive": 1910,
+     "depart": 1940
+    },
+    {
+     "station": 9,
+     "arrive": 2040,
+     "depart": 2070
+    },
+    {
+     "station": 10,
+     "arrive": 2170,
+     "depart": 2200
+    },
+    {
+     "station": 11,
+     "arrive": 2300,
+     "depart": 2330
+    },
+    {
+     "station": 12,
+     "arrive": 2430,
+     "depart": 2460
+    },
+    {
+     "station": 13,
+     "arrive": 2560,
+     "depart": 2590
+    },
+    {
+     "station": 14,
+     "arrive": 2690,
+     "depart": 2720
+    },
+    {
+     "station": 15,
+     "arrive": 2820,
+     "depart": 2850
+    },
+    {
+     "station": 16,
+     "arrive": 2950,
+     "depart": 2980
+    },
+    {
+     "station": 17,
+     "arrive": 3080,
+     "depart": 3110
+    },
+    {
+     "station": 18,
+     "arrive": 3210,
+     "depart": 3240
+    },
+    {
+     "station": 19,
+     "arrive": 3340,
+     "depart": 3370
+    },
+    {
+     "station": 20,
+     "arrive": 3470,
+     "depart": 3500
+    }
+   ]
+  },
+  {
+   "trainID": 12,
+   "service": "2006",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 1000,
+     "depart": 1030
+    },
+    {
+     "station": 19,
+     "arrive": 1130,
+     "depart": 1160
+    },
+    {
+     "station": 18,
+     "arrive": 1260,
+     "depart": 1290
+    },
+    {
+     "station": 17,
+     "arrive": 1390,
+     "depart": 1420
+    },
+    {
+     "station": 16,
+     "arrive": 1520,
+     "depart": 1550
+    },
+    {
+     "station": 15,
+     "arrive": 1650,
+     "depart": 1680
+    },
+    {
+     "station": 14,
+     "arrive": 1780,
+     "depart": 1810
+    },
+    {
+     "station": 13,
+     "arrive": 1910,
+     "depart": 1940
+    },
+    {
+     "station": 12,
+     "arrive": 2040,
+     "depart": 2070
+    },
+    {
+     "station": 11,
+     "arrive": 2170,
+     "depart": 2200
+    },
+    {
+     "station": 10,
+     "arrive": 2300,
+     "depart": 2330
+    },
+    {
+     "station": 9,
+     "arrive": 2430,
+     "depart": 2460
+    },
+    {
+     "station": 8,
+     "arrive": 2560,
+     "depart": 2590
+    },
+    {
+     "station": 7,
+     "arrive": 2690,
+     "depart": 2720
+    },
+    {
+     "station": 6,
+     "arrive": 2820,
+     "depart": 2850
+    },
+    {
+     "station": 5,
+     "arrive": 2950,
+     "depart": 2980
+    },
+    {
+     "station": 4,
+     "arrive": 3080,
+     "depart": 3110
+    },
+    {
+     "station": 3,
+     "arrive": 3210,
+     "depart": 3240
+    },
+    {
+     "station": 2,
+     "arrive": 3340,
+     "depart": 3370
+    },
+    {
+     "station": 1,
+     "arrive": 3470,
+     "depart": 3500
+    }
+   ]
+  },
+  {
+   "trainID": 13,
+   "service": "1007",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 1200,
+     "depart": 1230
+    },
+    {
+     "station": 2,
+     "arrive": 1330,
+     "depart": 1360
+    },
+    {
+     "station": 3,
+     "arrive": 1460,
+     "depart": 1490
+    },
+    {
+     "station": 4,
+     "arrive": 1590,
+     "depart": 1620
+    },
+    {
+     "station": 5,
+     "arrive": 1720,
+     "depart": 1750
+    },
+    {
+     "station": 6,
+     "arrive": 1850,
+     "depart": 1880
+    },
+    {
+     "station": 7,
+     "arrive": 1980,
+     "depart": 2010
+    },
+    {
+     "station": 8,
+     "arrive": 2110,
+     "depart": 2140
+    },
+    {
+     "station": 9,
+     "arrive": 2240,
+     "depart": 2270
+    },
+    {
+     "station": 10,
+     "arrive": 2370,
+     "depart": 2400
+    },
+    {
+     "station": 11,
+     "arrive": 2500,
+     "depart": 2530
+    },
+    {
+     "station": 12,
+     "arrive": 2630,
+     "depart": 2660
+    },
+    {
+     "station": 13,
+     "arrive": 2760,
+     "depart": 2790
+    },
+    {
+     "station": 14,
+     "arrive": 2890,
+     "depart": 2920
+    },
+    {
+     "station": 15,
+     "arrive": 3020,
+     "depart": 3050
+    },
+    {
+     "station": 16,
+     "arrive": 3150,
+     "depart": 3180
+    },
+    {
+     "station": 17,
+     "arrive": 3280,
+     "depart": 3310
+    },
+    {
+     "station": 18,
+     "arrive": 3410,
+     "depart": 3440
+    },
+    {
+     "station": 19,
+     "arrive": 3540,
+     "depart": 3570
+    },
+    {
+     "station": 20,
+     "arrive": 3670,
+     "depart": 3700
+    }
+   ]
+  },
+  {
+   "trainID": 14,
+   "service": "2007",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 1200,
+     "depart": 1230
+    },
+    {
+     "station": 19,
+     "arrive": 1330,
+     "depart": 1360
+    },
+    {
+     "station": 18,
+     "arrive": 1460,
+     "depart": 1490
+    },
+    {
+     "station": 17,
+     "arrive": 1590,
+     "depart": 1620
+    },
+    {
+     "station": 16,
+     "arrive": 1720,
+     "depart": 1750
+    },
+    {
+     "station": 15,
+     "arrive": 1850,
+     "depart": 1880
+    },
+    {
+     "station": 14,
+     "arrive": 1980,
+     "depart": 2010
+    },
+    {
+     "station": 13,
+     "arrive": 2110,
+     "depart": 2140
+    },
+    {
+     "station": 12,
+     "arrive": 2240,
+     "depart": 2270
+    },
+    {
+     "station": 11,
+     "arrive": 2370,
+     "depart": 2400
+    },
+    {
+     "station": 10,
+     "arrive": 2500,
+     "depart": 2530
+    },
+    {
+     "station": 9,
+     "arrive": 2630,
+     "depart": 2660
+    },
+    {
+     "station": 8,
+     "arrive": 2760,
+     "depart": 2790
+    },
+    {
+     "station": 7,
+     "arrive": 2890,
+     "depart": 2920
+    },
+    {
+     "station": 6,
+     "arrive": 3020,
+     "depart": 3050
+    },
+    {
+     "station": 5,
+     "arrive": 3150,
+     "depart": 3180
+    },
+    {
+     "station": 4,
+     "arrive": 3280,
+     "depart": 3310
+    },
+    {
+     "station": 3,
+     "arrive": 3410,
+     "depart": 3440
+    },
+    {
+     "station": 2,
+     "arrive": 3540,
+     "depart": 3570
+    },
+    {
+     "station": 1,
+     "arrive": 3670,
+     "depart": 3700
+    }
+   ]
+  },
+  {
+   "trainID": 15,
+   "service": "1008",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 1400,
+     "depart": 1430
+    },
+    {
+     "station": 2,
+     "arrive": 1530,
+     "depart": 1560
+    },
+    {
+     "station": 3,
+     "arrive": 1660,
+     "depart": 1690
+    },
+    {
+     "station": 4,
+     "arrive": 1790,
+     "depart": 1820
+    },
+    {
+     "station": 5,
+     "arrive": 1920,
+     "depart": 1950
+    },
+    {
+     "station": 6,
+     "arrive": 2050,
+     "depart": 2080
+    },
+    {
+     "station": 7,
+     "arrive": 2180,
+     "depart": 2210
+    },
+    {
+     "station": 8,
+     "arrive": 2310,
+     "depart": 2340
+    },
+    {
+     "station": 9,
+     "arrive": 2440,
+     "depart": 2470
+    },
+    {
+     "station": 10,
+     "arrive": 2570,
+     "depart": 2600
+    },
+    {
+     "station": 11,
+     "arrive": 2700,
+     "depart": 2730
+    },
+    {
+     "station": 12,
+     "arrive": 2830,
+     "depart": 2860
+    },
+    {
+     "station": 13,
+     "arrive": 2960,
+     "depart": 2990
+    },
+    {
+     "station": 14,
+     "arrive": 3090,
+     "depart": 3120
+    },
+    {
+     "station": 15,
+     "arrive": 3220,
+     "depart": 3250
+    },
+    {
+     "station": 16,
+     "arrive": 3350,
+     "depart": 3380
+    },
+    {
+     "station": 17,
+     "arrive": 3480,
+     "depart": 3510
+    },
+    {
+     "station": 18,
+     "arrive": 3610,
+     "depart": 3640
+    },
+    {
+     "station": 19,
+     "arrive": 3740,
+     "depart": 3770
+    },
+    {
+     "station": 20,
+     "arrive": 3870,
+     "depart": 3900
+    }
+   ]
+  },
+  {
+   "trainID": 16,
+   "service": "2008",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 1400,
+     "depart": 1430
+    },
+    {
+     "station": 19,
+     "arrive": 1530,
+     "depart": 1560
+    },
+    {
+     "station": 18,
+     "arrive": 1660,
+     "depart": 1690
+    },
+    {
+     "station": 17,
+     "arrive": 1790,
+     "depart": 1820
+    },
+    {
+     "station": 16,
+     "arrive": 1920,
+     "depart": 1950
+    },
+    {
+     "station": 15,
+     "arrive": 2050,
+     "depart": 2080
+    },
+    {
+     "station": 14,
+     "arrive": 2180,
+     "depart": 2210
+    },
+    {
+     "station": 13,
+     "arrive": 2310,
+     "depart": 2340
+    },
+    {
+     "station": 12,
+     "arrive": 2440,
+     "depart": 2470
+    },
+    {
+     "station": 11,
+     "arrive": 2570,
+     "depart": 2600
+    },
+    {
+     "station": 10,
+     "arrive": 2700,
+     "depart": 2730
+    },
+    {
+     "station": 9,
+     "arrive": 2830,
+     "depart": 2860
+    },
+    {
+     "station": 8,
+     "arrive": 2960,
+     "depart": 2990
+    },
+    {
+     "station": 7,
+     "arrive": 3090,
+     "depart": 3120
+    },
+    {
+     "station": 6,
+     "arrive": 3220,
+     "depart": 3250
+    },
+    {
+     "station": 5,
+     "arrive": 3350,
+     "depart": 3380
+    },
+    {
+     "station": 4,
+     "arrive": 3480,
+     "depart": 3510
+    },
+    {
+     "station": 3,
+     "arrive": 3610,
+     "depart": 3640
+    },
+    {
+     "station": 2,
+     "arrive": 3740,
+     "depart": 3770
+    },
+    {
+     "station": 1,
+     "arrive": 3870,
+     "depart": 3900
+    }
+   ]
+  },
+  {
+   "trainID": 17,
+   "service": "1009",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 1600,
+     "depart": 1630
+    },
+    {
+     "station": 2,
+     "arrive": 1730,
+     "depart": 1760
+    },
+    {
+     "station": 3,
+     "arrive": 1860,
+     "depart": 1890
+    },
+    {
+     "station": 4,
+     "arrive": 1990,
+     "depart": 2020
+    },
+    {
+     "station": 5,
+     "arrive": 2120,
+     "depart": 2150
+    },
+    {
+     "station": 6,
+     "arrive": 2250,
+     "depart": 2280
+    },
+    {
+     "station": 7,
+     "arrive": 2380,
+     "depart": 2410
+    },
+    {
+     "station": 8,
+     "arrive": 2510,
+     "depart": 2540
+    },
+    {
+     "station": 9,
+     "arrive": 2640,
+     "depart": 2670
+    },
+    {
+     "station": 10,
+     "arrive": 2770,
+     "depart": 2800
+    },
+    {
+     "station": 11,
+     "arrive": 2900,
+     "depart": 2930
+    },
+    {
+     "station": 12,
+     "arrive": 3030,
+     "depart": 3060
+    },
+    {
+     "station": 13,
+     "arrive": 3160,
+     "depart": 3190
+    },
+    {
+     "station": 14,
+     "arrive": 3290,
+     "depart": 3320
+    },
+    {
+     "station": 15,
+     "arrive": 3420,
+     "depart": 3450
+    },
+    {
+     "station": 16,
+     "arrive": 3550,
+     "depart": 3580
+    },
+    {
+     "station": 17,
+     "arrive": 3680,
+     "depart": 3710
+    },
+    {
+     "station": 18,
+     "arrive": 3810,
+     "depart": 3840
+    },
+    {
+     "station": 19,
+     "arrive": 3940,
+     "depart": 3970
+    },
+    {
+     "station": 20,
+     "arrive": 4070,
+     "depart": 4100
+    }
+   ]
+  },
+  {
+   "trainID": 18,
+   "service": "2009",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 1600,
+     "depart": 1630
+    },
+    {
+     "station": 19,
+     "arrive": 1730,
+     "depart": 1760
+    },
+    {
+     "station": 18,
+     "arrive": 1860,
+     "depart": 1890
+    },
+    {
+     "station": 17,
+     "arrive": 1990,
+     "depart": 2020
+    },
+    {
+     "station": 16,
+     "arrive": 2120,
+     "depart": 2150
+    },
+    {
+     "station": 15,
+     "arrive": 2250,
+     "depart": 2280
+    },
+    {
+     "station": 14,
+     "arrive": 2380,
+     "depart": 2410
+    },
+    {
+     "station": 13,
+     "arrive": 2510,
+     "depart": 2540
+    },
+    {
+     "station": 12,
+     "arrive": 2640,
+     "depart": 2670
+    },
+    {
+     "station": 11,
+     "arrive": 2770,
+     "depart": 2800
+    },
+    {
+     "station": 10,
+     "arrive": 2900,
+     "depart": 2930
+    },
+    {
+     "station": 9,
+     "arrive": 3030,
+     "depart": 3060
+    },
+    {
+     "station": 8,
+     "arrive": 3160,
+     "depart": 3190
+    },
+    {
+     "station": 7,
+     "arrive": 3290,
+     "depart": 3320
+    },
+    {
+     "station": 6,
+     "arrive": 3420,
+     "depart": 3450
+    },
+    {
+     "station": 5,
+     "arrive": 3550,
+     "depart": 3580
+    },
+    {
+     "station": 4,
+     "arrive": 3680,
+     "depart": 3710
+    },
+    {
+     "station": 3,
+     "arrive": 3810,
+     "depart": 3840
+    },
+    {
+     "station": 2,
+     "arrive": 3940,
+     "depart": 3970
+    },
+    {
+     "station": 1,
+     "arrive": 4070,
+     "depart": 4100
+    }
+   ]
+  },
+  {
+   "trainID": 19,
+   "service": "1010",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 1800,
+     "depart": 1830
+    },
+    {
+     "station": 2,
+     "arrive": 1930,
+     "depart": 1960
+    },
+    {
+     "station": 3,
+     "arrive": 2060,
+     "depart": 2090
+    },
+    {
+     "station": 4,
+     "arrive": 2190,
+     "depart": 2220
+    },
+    {
+     "station": 5,
+     "arrive": 2320,
+     "depart": 2350
+    },
+    {
+     "station": 6,
+     "arrive": 2450,
+     "depart": 2480
+    },
+    {
+     "station": 7,
+     "arrive": 2580,
+     "depart": 2610
+    },
+    {
+     "station": 8,
+     "arrive": 2710,
+     "depart": 2740
+    },
+    {
+     "station": 9,
+     "arrive": 2840,
+     "depart": 2870
+    },
+    {
+     "station": 10,
+     "arrive": 2970,
+     "depart": 3000
+    },
+    {
+     "station": 11,
+     "arrive": 3100,
+     "depart": 3130
+    },
+    {
+     "station": 12,
+     "arrive": 3230,
+     "depart": 3260
+    },
+    {
+     "station": 13,
+     "arrive": 3360,
+     "depart": 3390
+    },
+    {
+     "station": 14,
+     "arrive": 3490,
+     "depart": 3520
+    },
+    {
+     "station": 15,
+     "arrive": 3620,
+     "depart": 3650
+    },
+    {
+     "station": 16,
+     "arrive": 3750,
+     "depart": 3780
+    },
+    {
+     "station": 17,
+     "arrive": 3880,
+     "depart": 3910
+    },
+    {
+     "station": 18,
+     "arrive": 4010,
+     "depart": 4040
+    },
+    {
+     "station": 19,
+     "arrive": 4140,
+     "depart": 4170
+    },
+    {
+     "station": 20,
+     "arrive": 4270,
+     "depart": 4300
+    }
+   ]
+  },
+  {
+   "trainID": 20,
+   "service": "2010",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 1800,
+     "depart": 1830
+    },
+    {
+     "station": 19,
+     "arrive": 1930,
+     "depart": 1960
+    },
+    {
+     "station": 18,
+     "arrive": 2060,
+     "depart": 2090
+    },
+    {
+     "station": 17,
+     "arrive": 2190,
+     "depart": 2220
+    },
+    {
+     "station": 16,
+     "arrive": 2320,
+     "depart": 2350
+    },
+    {
+     "station": 15,
+     "arrive": 2450,
+     "depart": 2480
+    },
+    {
+     "station": 14,
+     "arrive": 2580,
+     "depart": 2610
+    },
+    {
+     "station": 13,
+     "arrive": 2710,
+     "depart": 2740
+    },
+    {
+     "station": 12,
+     "arrive": 2840,
+     "depart": 2870
+    },
+    {
+     "station": 11,
+     "arrive": 2970,
+     "depart": 3000
+    },
+    {
+     "station": 10,
+     "arrive": 3100,
+     "depart": 3130
+    },
+    {
+     "station": 9,
+     "arrive": 3230,
+     "depart": 3260
+    },
+    {
+     "station": 8,
+     "arrive": 3360,
+     "depart": 3390
+    },
+    {
+     "station": 7,
+     "arrive": 3490,
+     "depart": 3520
+    },
+    {
+     "station": 6,
+     "arrive": 3620,
+     "depart": 3650
+    },
+    {
+     "station": 5,
+     "arrive": 3750,
+     "depart": 3780
+    },
+    {
+     "station": 4,
+     "arrive": 3880,
+     "depart": 3910
+    },
+    {
+     "station": 3,
+     "arrive": 4010,
+     "depart": 4040
+    },
+    {
+     "station": 2,
+     "arrive": 4140,
+     "depart": 4170
+    },
+    {
+     "station": 1,
+     "arrive": 4270,
+     "depart": 4300
+    }
+   ]
+  },
+  {
+   "trainID": 21,
+   "service": "1011",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 2000,
+     "depart": 2030
+    },
+    {
+     "station": 2,
+     "arrive": 2130,
+     "depart": 2160
+    },
+    {
+     "station": 3,
+     "arrive": 2260,
+     "depart": 2290
+    },
+    {
+     "station": 4,
+     "arrive": 2390,
+     "depart": 2420
+    },
+    {
+     "station": 5,
+     "arrive": 2520,
+     "depart": 2550
+    },
+    {
+     "station": 6,
+     "arrive": 2650,
+     "depart": 2680
+    },
+    {
+     "station": 7,
+     "arrive": 2780,
+     "depart": 2810
+    },
+    {
+     "station": 8,
+     "arrive": 2910,
+     "depart": 2940
+    },
+    {
+     "station": 9,
+     "arrive": 3040,
+     "depart": 3070
+    },
+    {
+     "station": 10,
+     "arrive": 3170,
+     "depart": 3200
+    },
+    {
+     "station": 11,
+     "arrive": 3300,
+     "depart": 3330
+    },
+    {
+     "station": 12,
+     "arrive": 3430,
+     "depart": 3460
+    },
+    {
+     "station": 13,
+     "arrive": 3560,
+     "depart": 3590
+    },
+    {
+     "station": 14,
+     "arrive": 3690,
+     "depart": 3720
+    },
+    {
+     "station": 15,
+     "arrive": 3820,
+     "depart": 3850
+    },
+    {
+     "station": 16,
+     "arrive": 3950,
+     "depart": 3980
+    },
+    {
+     "station": 17,
+     "arrive": 4080,
+     "depart": 4110
+    },
+    {
+     "station": 18,
+     "arrive": 4210,
+     "depart": 4240
+    },
+    {
+     "station": 19,
+     "arrive": 4340,
+     "depart": 4370
+    },
+    {
+     "station": 20,
+     "arrive": 4470,
+     "depart": 4500
+    }
+   ]
+  },
+  {
+   "trainID": 22,
+   "service": "2011",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 2000,
+     "depart": 2030
+    },
+    {
+     "station": 19,
+     "arrive": 2130,
+     "depart": 2160
+    },
+    {
+     "station": 18,
+     "arrive": 2260,
+     "depart": 2290
+    },
+    {
+     "station": 17,
+     "arrive": 2390,
+     "depart": 2420
+    },
+    {
+     "station": 16,
+     "arrive": 2520,
+     "depart": 2550
+    },
+    {
+     "station": 15,
+     "arrive": 2650,
+     "depart": 2680
+    },
+    {
+     "station": 14,
+     "arrive": 2780,
+     "depart": 2810
+    },
+    {
+     "station": 13,
+     "arrive": 2910,
+     "depart": 2940
+    },
+    {
+     "station": 12,
+     "arrive": 3040,
+     "depart": 3070
+    },
+    {
+     "station": 11,
+     "arrive": 3170,
+     "depart": 3200
+    },
+    {
+     "station": 10,
+     "arrive": 3300,
+     "depart": 3330
+    },
+    {
+     "station": 9,
+     "arrive": 3430,
+     "depart": 3460
+    },
+    {
+     "station": 8,
+     "arrive": 3560,
+     "depart": 3590
+    },
+    {
+     "station": 7,
+     "arrive": 3690,
+     "depart": 3720
+    },
+    {
+     "station": 6,
+     "arrive": 3820,
+     "depart": 3850
+    },
+    {
+     "station": 5,
+     "arrive": 3950,
+     "depart": 3980
+    },
+    {
+     "station": 4,
+     "arrive": 4080,
+     "depart": 4110
+    },
+    {
+     "station": 3,
+     "arrive": 4210,
+     "depart": 4240
+    },
+    {
+     "station": 2,
+     "arrive": 4340,
+     "depart": 4370
+    },
+    {
+     "station": 1,
+     "arrive": 4470,
+     "depart": 4500
+    }
+   ]
+  },
+  {
+   "trainID": 23,
+   "service": "1012",
+   "direction": 1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 1,
+     "arrive": 2200,
+     "depart": 2230
+    },
+    {
+     "station": 2,
+     "arrive": 2330,
+     "depart": 2360
+    },
+    {
+     "station": 3,
+     "arrive": 2460,
+     "depart": 2490
+    },
+    {
+     "station": 4,
+     "arrive": 2590,
+     "depart": 2620
+    },
+    {
+     "station": 5,
+     "arrive": 2720,
+     "depart": 2750
+    },
+    {
+     "station": 6,
+     "arrive": 2850,
+     "depart": 2880
+    },
+    {
+     "station": 7,
+     "arrive": 2980,
+     "depart": 3010
+    },
+    {
+     "station": 8,
+     "arrive": 3110,
+     "depart": 3140
+    },
+    {
+     "station": 9,
+     "arrive": 3240,
+     "depart": 3270
+    },
+    {
+     "station": 10,
+     "arrive": 3370,
+     "depart": 3400
+    },
+    {
+     "station": 11,
+     "arrive": 3500,
+     "depart": 3530
+    },
+    {
+     "station": 12,
+     "arrive": 3630,
+     "depart": 3660
+    },
+    {
+     "station": 13,
+     "arrive": 3760,
+     "depart": 3790
+    },
+    {
+     "station": 14,
+     "arrive": 3890,
+     "depart": 3920
+    },
+    {
+     "station": 15,
+     "arrive": 4020,
+     "depart": 4050
+    },
+    {
+     "station": 16,
+     "arrive": 4150,
+     "depart": 4180
+    },
+    {
+     "station": 17,
+     "arrive": 4280,
+     "depart": 4310
+    },
+    {
+     "station": 18,
+     "arrive": 4410,
+     "depart": 4440
+    },
+    {
+     "station": 19,
+     "arrive": 4540,
+     "depart": 4570
+    },
+    {
+     "station": 20,
+     "arrive": 4670,
+     "depart": 4700
+    }
+   ]
+  },
+  {
+   "trainID": 24,
+   "service": "2012",
+   "direction": -1,
+   "capacity": 2000,
+   "cars": 4,
+   "stops": [
+    {
+     "station": 20,
+     "arrive": 2200,
+     "depart": 2230
+    },
+    {
+     "station": 19,
+     "arrive": 2330,
+     "depart": 2360
+    },
+    {
+     "station": 18,
+     "arrive": 2460,
+     "depart": 2490
+    },
+    {
+     "station": 17,
+     "arrive": 2590,
+     "depart": 2620
+    },
+    {
+     "station": 16,
+     "arrive": 2720,
+     "depart": 2750
+    },
+    {
+     "station": 15,
+     "arrive": 2850,
+     "depart": 2880
+    },
+    {
+     "station": 14,
+     "arrive": 2980,
+     "depart": 3010
+    },
+    {
+     "station": 13,
+     "arrive": 3110,
+     "depart": 3140
+    },
+    {
+     "station": 12,
+     "arrive": 3240,
+     "depart": 3270
+    },
+    {
+     "station": 11,
+     "arrive": 3370,
+     "depart": 3400
+    },
+    {
+     "station": 10,
+     "arrive": 3500,
+     "depart": 3530
+    },
+    {
+     "station": 9,
+     "arrive": 3630,
+     "depart": 3660
+    },
+    {
+     "station": 8,
+     "arrive": 3760,
+     "depart": 3790
+    },
+    {
+     "station": 7,
+     "arrive": 3890,
+     "depart": 3920
+    },
+    {
+     "station": 6,
+     "arrive": 4020,
+     "depart": 4050
+    },
+    {
+     "station": 5,
+     "arrive": 4150,
+     "depart": 4180
+    },
+    {
+     "station": 4,
+     "arrive": 4280,
+     "depart": 4310
+    },
+    {
+     "station": 3,
+     "arrive": 4410,
+     "depart": 4440
+    },
+    {
+     "station": 2,
+     "arrive": 4540,
+     "depart": 4570
+    },
+    {
+     "station": 1,
+     "arrive": 4670,
+     "depart": 4700
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<base href="/next__preview_113819/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBIT · 单线轨道推演中枢</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/orbit.css">
+<link rel="stylesheet" href="css/orbit-v2.css">
+<link rel="stylesheet" href="css/orbit-v3.css">
+</head>
+<body>
+
+<!-- 氛围层：渐变网格 / 颗粒 / 3D 粒子。pointer-events:none，永不参与业务。 -->
+<div class="bg" id="bg" aria-hidden="true">
+  <canvas id="bgCanvas"></canvas>
+  <div class="bg-mesh"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-grain"></div>
+</div>
+
+<div class="app" id="app">
+  <aside class="rail" id="rail" aria-label="工作区导航"></aside>
+  <div class="shell">
+    <header class="topbar" id="topbar"></header>
+    <div class="boardhead" id="boardhead"></div>
+    <main class="stage" id="stage">
+      <div class="canvas" id="canvas"></div>
+    </main>
+    <footer class="transport" id="transport"></footer>
+  </div>
+</div>
+
+<!-- 浮出式检视器：选中车站 / 列车 / 乘客 / 约束 / 文件时从右侧滑出 -->
+<aside class="inspector" id="inspector" aria-hidden="true" aria-label="检视器"></aside>
+<div class="time-popover" id="timePopover" role="dialog" aria-label="时间指挥台"></div>
+
+<!-- 聚焦层：任何格子的放大视图，Esc 关闭；页面本身不滚动 -->
+<div class="focus-mask" id="focusMask" aria-hidden="true">
+  <div class="focus-panel" id="focusPanel" role="dialog" aria-modal="true"></div>
+</div>
+
+<!-- 命令面板：⌘K / Ctrl+K -->
+<div class="palette-mask" id="paletteMask" aria-hidden="true">
+  <div class="palette" id="palette" role="dialog" aria-modal="true"></div>
+</div>
+
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- 启动遮罩：数据集解析完成即淡出 -->
+<div class="boot" id="boot">
+  <div class="boot-mark">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
+      <circle cx="24" cy="24" r="9" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="24" cy="24" r="2.2" fill="currentColor"/>
+      <path d="M7 24h12M29 24h12" stroke="currentColor" stroke-width="1.2" opacity=".7"/>
+    </svg>
+  </div>
+  <div class="boot-name">ORBIT</div>
+  <div class="boot-sub">单线轨道推演中枢 · 装载数据集</div>
+  <div class="boot-bar"><i></i></div>
+</div>
+
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/echarts.min.js"></script>
+<script src="../vendor/d3.v7.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/app/frame.js"></script>
+<script src="js/app/router.js"></script>
+<script src="js/app/interventions.js"></script>
+<script src="js/app/time.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app/moment.js"></script>
+<script src="js/app/ops-stage.js"></script>
+<script src="js/bg.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/boards/run.js"></script>
+<script src="js/boards/sim.js"></script>
+<script src="js/boards/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

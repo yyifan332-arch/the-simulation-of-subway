@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="28">
+  <rect width="1280" height="720" fill="#05070C"/>
+
+  <g id="p12-title" data-pptx-bounds="64 32 1152 96">
+    <text x="64" y="78" font-size="52" font-weight="bold" fill="#E8EDF7">团队分工与下一阶段工作包</text>
+  </g>
+
+  <g id="p12-roles" data-pptx-bounds="64 150 1152 170">
+    <text x="64" y="174" font-size="16" fill="#8A94AB" letter-spacing="2">TEAM OWNERSHIP</text>
+    <line x1="64" y1="190" x2="1216" y2="190" stroke="#1C2635"/>
+
+    <text x="64" y="238" font-family="Consolas, Microsoft YaHei" font-size="52" font-weight="bold" fill="#5CE1FF">A</text>
+    <text x="122" y="232" font-size="26" font-weight="bold" fill="#E8EDF7">列车运行与事件内核</text>
+    <text x="122" y="262" font-size="18" fill="#8A94AB">时刻表 · 折返 · 事件调度</text>
+
+    <line x1="448" y1="206" x2="448" y2="304" stroke="#1C2635"/>
+    <text x="480" y="238" font-family="Consolas, Microsoft YaHei" font-size="52" font-weight="bold" fill="#3DDC97">B</text>
+    <text x="538" y="232" font-size="26" font-weight="bold" fill="#E8EDF7">乘客行为与客流</text>
+    <text x="538" y="262" font-size="18" fill="#8A94AB">状态机 · 社会力 · 随机到达</text>
+
+    <line x1="864" y1="206" x2="864" y2="304" stroke="#1C2635"/>
+    <text x="896" y="238" font-family="Consolas, Microsoft YaHei" font-size="52" font-weight="bold" fill="#FFB86B">C</text>
+    <text x="954" y="232" font-size="26" font-weight="bold" fill="#E8EDF7">接口、前端与测试</text>
+    <text x="954" y="262" font-size="18" fill="#8A94AB">REST · ORBIT · 自动验收</text>
+  </g>
+
+  <g id="p12-workpackages" data-pptx-bounds="64 344 1152 250">
+    <text x="64" y="368" font-size="16" fill="#8A94AB" letter-spacing="2">NEXT WORKPACKAGES</text>
+    <line x1="64" y1="384" x2="1216" y2="384" stroke="#1C2635"/>
+
+    <line x1="164" y1="428" x2="164" y2="548" stroke="#5CE1FF" stroke-width="2"/>
+    <circle cx="164" cy="428" r="18" fill="#0B111B" stroke="#5CE1FF" stroke-width="2"/>
+    <text x="164" y="434" font-family="Consolas, Microsoft YaHei" font-size="16" fill="#5CE1FF" text-anchor="middle">01</text>
+    <text x="120" y="486" font-size="26" font-weight="bold" fill="#E8EDF7">强耦合事件层</text>
+    <text x="164" y="520" font-size="16" fill="#8A94AB" text-anchor="middle">统一乘客—列车状态</text>
+
+    <line x1="442" y1="428" x2="442" y2="548" stroke="#5CE1FF" stroke-width="2"/>
+    <circle cx="442" cy="428" r="18" fill="#0B111B" stroke="#5CE1FF" stroke-width="2"/>
+    <text x="442" y="434" font-family="Consolas, Microsoft YaHei" font-size="16" fill="#5CE1FF" text-anchor="middle">02</text>
+    <text x="392" y="486" font-size="26" font-weight="bold" fill="#E8EDF7">复杂运营</text>
+    <text x="358" y="520" font-size="16" fill="#8A94AB" text-anchor="middle">小交路 / 跨线 / 门洞</text>
+
+    <line x1="720" y1="428" x2="720" y2="548" stroke="#5CE1FF" stroke-width="2"/>
+    <circle cx="720" cy="428" r="18" fill="#0B111B" stroke="#5CE1FF" stroke-width="2"/>
+    <text x="720" y="434" font-family="Consolas, Microsoft YaHei" font-size="16" fill="#5CE1FF" text-anchor="middle">03</text>
+    <text x="674" y="486" font-size="26" font-weight="bold" fill="#E8EDF7">扰动与安全</text>
+    <text x="636" y="520" font-size="16" fill="#8A94AB" text-anchor="middle">到发扰动 / 区间能力</text>
+
+    <line x1="998" y1="428" x2="998" y2="548" stroke="#5CE1FF" stroke-width="2"/>
+    <circle cx="998" cy="428" r="18" fill="#0B111B" stroke="#5CE1FF" stroke-width="2"/>
+    <text x="998" y="434" font-family="Consolas, Microsoft YaHei" font-size="16" fill="#5CE1FF" text-anchor="middle">04</text>
+    <text x="948" y="486" font-size="26" font-weight="bold" fill="#E8EDF7">算法评估</text>
+    <text x="914" y="520" font-size="16" fill="#8A94AB" text-anchor="middle">GA / RL / 微调数据</text>
+
+    <line x1="164" y1="562" x2="998" y2="562" stroke="#1C2635"/>
+    <text x="64" y="582" font-size="16" fill="#8A94AB">统一场景契约 · 统一指标口径 · 每次迭代保留可复现实验</text>
+  </g>
+
+  <g id="p12-close" data-pptx-bounds="64 612 1152 40">
+    <text x="64" y="638" font-size="20" fill="#3DDC97">下一阶段关键判据：一次运行同时回答“怎么走、怎么调、是否安全”。</text>
+  </g>
+
+  <g id="p12-footer" data-pptx-bounds="64 670 1152 30">
+    <text x="64" y="690" font-size="16" fill="#8A94AB">备用页 · 团队分工与阶段计划</text>
+    <text x="1216" y="690" font-size="16" fill="#8A94AB" text-anchor="end">12 / 12</text>
+  </g>
+</svg>

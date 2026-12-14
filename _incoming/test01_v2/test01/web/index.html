@@ -1,0 +1,93 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>站台乘客行为展示 —— 社会力模型 + 连续坐标地图</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="top">
+    <h1>站台乘客行为展示
+        <span class="sub">社会力模型（Social Force Model）+ 连续坐标地图</span>
+    </h1>
+    <div id="meta" class="meta">正在加载数据…</div>
+</header>
+
+<div id="noData" class="nodata" hidden>
+    <h2>未找到数据文件</h2>
+    <p>本页面需要 <code>web/data/platform_trace.js</code>（由本工程的仿真导出，浏览器以 <code>file://</code>
+       直接打开时无法 fetch 本地 JSON，故数据以 &lt;script&gt; 形式加载）。</p>
+    <p>请在工程根目录执行：</p>
+    <pre>g++ -std=c++11 -O2 web/tools/sf_trace_export.cpp -o web/tools/sf_trace_export.exe
+web/tools/sf_trace_export.exe 10 1100 1400 web/data/platform_trace.js</pre>
+    <p>命令说明：<code>站台ID 起始tick 结束tick 输出路径 --step 采样间隔</code>；
+       然后刷新本页即可。详见 <code>web/README.md</code>。</p>
+</div>
+
+<main class="layout">
+    <section class="stagewrap">
+        <canvas id="stage"></canvas>
+        <div class="axishint">
+            横轴 = 站台纵向 y（0 上端 → 45m 下端）；纵轴 = 站台横向 x（0 上行侧 → 12m 下行侧）。
+            圆点 = 乘客（颜色 = 状态；半透明绿 = 候车·门旁队列内，土黄+白心点 = 上车中·已预约），
+            方块 = 门洞槽位（绿=上车开放 / 橙=下客中 / 深=无车封堵），黄点 = 车门目标点（列车侧一层）。
+        </div>
+    </section>
+
+    <aside class="panel">
+        <div class="card">
+            <h3>当前时刻</h3>
+            <div id="statsCard" class="stats">—</div>
+        </div>
+        <div class="card">
+            <h3>乘客详情</h3>
+            <div id="inspectorCard" class="inspector">—</div>
+        </div>
+        <div class="card">
+            <h3>图例</h3>
+            <div id="legendCard" class="legend"></div>
+        </div>
+    </aside>
+</main>
+
+<div class="chartwrap">
+    <canvas id="chart"></canvas>
+    <div class="axishint">人数曲线（点击可跳转时刻）；绿色底纹 = 门洞开放（列车停站窗口）。
+        土黄「上车中·已预约」⊆ 绿「候车（门旁队列/3m 圆）」之后——先从候车转为上车中（已扣车厢容量），再走进门洞到车厢侧完成上车。</div>
+</div>
+
+<footer class="controls">
+    <button id="btnPlay" class="primary">⏸ 暂停</button>
+    <button id="btnPrev">◀ 上一刻</button>
+    <button id="btnNext">下一刻 ▶</button>
+    <button id="btnEvent">⏭ 跳到门洞变化</button>
+    <label class="ctl">速度
+        <select id="speed">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1">1×</option>
+            <option value="2" selected>2×</option>
+            <option value="4">4×</option>
+            <option value="8">8×</option>
+        </select>
+    </label>
+    <input id="seek" type="range" min="0" max="1" value="0" step="1" class="seek">
+    <span id="tickLabel" class="tick">T = 0 s</span>
+    <span class="toggles">
+        <label><input type="checkbox" id="tgTrail" checked> 选中者拖尾</label>
+        <label><input type="checkbox" id="tgWalls" checked> 墙段</label>
+        <label><input type="checkbox" id="tgTargets" checked> 目标点</label>
+        <label><input type="checkbox" id="tgRadius"> 区域 / 判据(3m圆·队列列)</label>
+        <label><input type="checkbox" id="tgArrows"> 速度箭头</label>
+        <label><input type="checkbox" id="tgQueued"> 只看上车等待</label>
+    </span>
+    <span class="keys">快捷键：空格 播放/暂停 · ←/→ 逐刻 · Home/End 首尾 · +/− 速度</span>
+</footer>
+
+<script src="data/platform_trace.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

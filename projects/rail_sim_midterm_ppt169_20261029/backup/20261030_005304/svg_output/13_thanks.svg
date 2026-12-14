@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="ending"
+     font-family="Microsoft YaHei, Segoe UI" font-size="24">
+  <rect width="1280" height="720" fill="#F5F7FA"/>
+
+  <g id="p13-logo" data-pptx-bounds="48 24 390 86">
+    <image href="../images/bjtu_logo.png" x="48" y="24" width="390" height="85"
+           preserveAspectRatio="xMidYMid meet"/>
+  </g>
+
+  <g id="p13-message" data-pptx-bounds="0 286 1280 248">
+    <rect x="0" y="286" width="1280" height="248" fill="#1E3453"/>
+    <text x="640" y="390" font-size="52" font-weight="bold" fill="#F5F7FA" text-anchor="middle">感谢您的聆听 · 敬请指正</text>
+    <text x="640" y="442" font-size="28" fill="#DCE5EF" text-anchor="middle">城轨客流—车流超实时推演与冲突疏解平台</text>
+    <text x="640" y="490" font-size="20" fill="#B8C6D6" text-anchor="middle">ORBIT · 单线轨道推演中枢</text>
+  </g>
+</svg>

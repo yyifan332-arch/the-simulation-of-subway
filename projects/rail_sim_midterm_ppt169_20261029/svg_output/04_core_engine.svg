@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="24">
+  <rect width="1280" height="720" fill="#F5F7FA"/>
+
+  <g id="p04-header" data-pptx-bounds="0 0 1280 64">
+    <text x="64" y="34" font-size="18" fill="#64758A">中期结论</text>
+    <text x="250" y="34" font-size="18" font-weight="bold" fill="#2E6697">02 技术路线</text>
+    <text x="390" y="34" font-size="18" fill="#64758A">能力边界</text>
+    <text x="540" y="34" font-size="18" fill="#64758A">系统演示</text>
+    <text x="690" y="34" font-size="18" fill="#64758A">下一阶段</text>
+    <image href="../images/bjtu_logo.png" x="966" y="4" width="250" height="55" preserveAspectRatio="xMidYMid meet"/>
+    <line x1="64" y1="62" x2="1216" y2="62" stroke="#2E6697" stroke-width="2"/>
+    <line x1="250" y1="62" x2="356" y2="62" stroke="#1E3453" stroke-width="5"/>
+  </g>
+
+  <g id="p04-title" data-pptx-bounds="64 64 1152 86">
+    <text x="64" y="100" font-size="40" font-weight="bold" fill="#1E3453">最小堆事件队列 + 条件占用时刻表<tspan x="64" dy="40" font-size="28" fill="#2E6697">把 11 000 秒压缩到约 5 秒</tspan></text>
+  </g>
+
+  <g id="p04-pipeline" data-pptx-bounds="64 162 560 404">
+    <text x="64" y="236" font-family="Consolas, Microsoft YaHei" font-size="28" font-weight="bold" fill="#2E6697">01</text>
+    <text x="112" y="236" font-size="26" font-weight="bold" fill="#1E3453">最小堆优先队列</text>
+    <text x="112" y="264" font-size="18" fill="#64758A">Timestamp 升序 · 同刻 Priority 降序</text>
+
+    <text x="64" y="306" font-family="Consolas, Microsoft YaHei" font-size="28" font-weight="bold" fill="#2E6697">02</text>
+    <text x="112" y="306" font-size="26" font-weight="bold" fill="#1E3453">同刻事件批量排空</text>
+    <text x="112" y="334" font-size="18" fill="#64758A">先处理当前 tick，再统一推进时钟</text>
+
+    <text x="64" y="376" font-family="Consolas, Microsoft YaHei" font-size="28" font-weight="bold" fill="#2E6697">03</text>
+    <text x="112" y="376" font-size="26" font-weight="bold" fill="#1E3453">条件占用时刻表</text>
+    <text x="112" y="404" font-size="18" fill="#64758A">二分定位资源变化点，减少重复扫描</text>
+
+    <text x="64" y="446" font-family="Consolas, Microsoft YaHei" font-size="28" font-weight="bold" fill="#2B8779">04</text>
+    <text x="112" y="446" font-size="26" font-weight="bold" fill="#1E3453">乘客 / 列车状态更新</text>
+    <text x="112" y="474" font-size="18" fill="#64758A">在同一事件循环内推进并采样</text>
+
+    <rect x="64" y="514" width="560" height="52" rx="8" fill="#2B8779" fill-opacity="0.07"/>
+    <text x="82" y="546" font-size="20" fill="#39786B">关键不是“跳过时间”，而是减少无效扫描。</text>
+  </g>
+
+  <g id="p04-performance" data-pptx-bounds="660 152 556 416">
+    <text x="660" y="180" font-size="20" fill="#64758A">时间转换</text>
+    <text x="660" y="232" font-family="Consolas, Microsoft YaHei" font-size="28" fill="#1E3453">03:03:20</text>
+    <text x="826" y="232" font-size="28" fill="#2E6697">→</text>
+    <text x="884" y="232" font-family="Consolas, Microsoft YaHei" font-size="28" fill="#1E3453">00:00:05.125</text>
+    <text x="660" y="280" font-size="20" fill="#64758A">单侧墙钟速度比</text>
+    <text x="660" y="372" font-family="Consolas, Microsoft YaHei" font-size="96" font-weight="bold" fill="#2E6697">2 146:1</text>
+    <text x="660" y="414" font-size="20" fill="#2B8779">目标 &gt;1 000:1 · 已达成</text>
+
+    <g id="speedup-bullet">
+      <g id="speedup-bullet-chartArea">
+        <line id="speedup-axis" x1="700" y1="538" x2="1160" y2="538" stroke="#A9B7C7" stroke-width="1.5"/>
+        <!-- chart-plot-area: object=speedup-bullet | 700,480,1160,538 -->
+        <rect x="700" y="488" width="460" height="22" rx="4" fill="#C9D3DF"/>
+        <rect x="700" y="488" width="184" height="22" rx="4" fill="#BAC8D8"/>
+        <rect x="700" y="508" width="395" height="18" rx="3" fill="#2E6697"/>
+        <line id="speedup-target" x1="884" y1="476" x2="884" y2="534" stroke="#B8781B" stroke-width="4"/>
+        <text x="884" y="466" font-size="16" fill="#B8781B" text-anchor="middle">目标 1 000</text>
+        <text x="1096" y="466" font-size="16" fill="#2E6697" text-anchor="end">实测 2 146</text>
+        <text x="700" y="560" font-size="16" fill="#64758A">0</text>
+        <text x="1160" y="560" font-size="16" fill="#64758A" text-anchor="end">2 500×</text>
+      </g>
+    </g>
+  </g>
+
+  <g id="p04-footnote" data-pptx-bounds="64 590 1152 62">
+    <line x1="64" y1="590" x2="1216" y2="590" stroke="#C9D3DF"/>
+    <text x="64" y="620" font-size="20" fill="#566B84">11 000 秒 · 427 691 事件 · 5.125 秒墙钟 · 约 10 秒完成双后端合并</text>
+  </g>
+
+  </svg>

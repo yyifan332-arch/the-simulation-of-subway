@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<!-- ============================================================================
+     index.html —— 单线轨道交通仿真工作台（静态外壳 · 第二代）
+     ----------------------------------------------------------------------------
+     五个区域：顶栏（品牌 / 工作区 Tab / 流水线状态）、菜单栏、工具栏、工作区
+     （左侧 rail + 左栏 + 中栏 + 右栏 + 底栏线网）、状态栏。
+     内容由 js/ 下的脚本在运行时填充：
+       main.js 负责 rail、左右栏、线网、状态栏；21 个 view*.js 各自负责对应面板。
+
+     【第二代改动】（依据 2026-10-18 与指导老师沟通）
+       · 顶栏从「品牌 + 当前视图名」改成「品牌 + 工作区 Tab + 流水线状态 chip」，
+         当前视图不再用文字重复，靠左侧 rail 的高亮表达；
+       · 新增左侧 rail（全部视图的一级导航），旧的分组按钮改成工作区 Tab；
+       · 新增宏观/微观分段控件（.seg）：一键在"全线节点"与"单站台社会力"之间切换；
+       · 左栏与底栏线网默认收起（用户可从工具栏勾选打开），首屏让给主画布；
+       · 图表层新增 ECharts（vendor/echarts.min.js），d3 仍负责站台逐帧画布。
+
+     脚本加载顺序不可调换：util → api → layout → tableFit → viewFactory
+       → rsd3 → chart → echarts2 → macroData → main（main 最后，按注册表异步注入视图脚本）。
+     ?v=__ASSET_V__ 由 Flask 在返回本页时替换为构建版本串，用于缓存击穿。
+     ============================================================================ -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>单线轨道交通仿真工作台 · 宏观/微观两阶段推演</title>
+<link rel="stylesheet" href="css/railsys.css?v=__ASSET_V__">
+<link rel="stylesheet" href="css/theme.css?v=__ASSET_V__">
+<link rel="stylesheet" href="css/theme-dark.css?v=__ASSET_V__">
+<link rel="stylesheet" href="css/theme-light.css?v=__ASSET_V__">
+<link rel="stylesheet" href="css/legacy-v2.css?v=__ASSET_V__">
+</head>
+<body class="theme-light">
+
+<!-- 3D 氛围背景层：渐变网格与颗粒纹理由 CSS 画（.rs-bg::before/::after），
+     粒子场与漂浮几何体由 threeBg.js 用 Three.js 画进这一层。
+     它 pointer-events:none、z-index:0，永远不吃鼠标、不参与业务。 -->
+<div class="rs-bg" id="rs-bg" aria-hidden="true"></div>
+
+<!-- ===================== 顶栏 ===================== -->
+<!-- #rs-title-text 保留（main.js 仍会写入，仅在新版里视觉隐藏）；
+     #rs-badge-state / #rs-tl-dataset / #rs-tl-clock 由 updateStatus() 写入；
+     #rs-view-groups 由 renderViewNav() 生成"工作区 Tab"；
+     #rs-pipe 由 updateStatus() 写成三枚流水线 chip。 -->
+<header class="appbar" id="rs-titlebar">
+  <div class="appbar-brand">
+    <div class="appbar-mark">轨</div>
+    <div class="appbar-names">
+      <div class="appbar-title">单线轨道交通仿真工作台</div>
+      <div class="appbar-sub">宏观推演 · 站台微观 · 两阶段参数交接</div>
+    </div>
+  </div>
+  <div class="appbar-view" id="rs-title-text">宏观推演</div>
+  <div class="ws-tabs tl-groups" id="rs-view-groups"></div>
+  <div class="appbar-meta">
+    <span class="chip ghost" id="rs-badge-state">未加载</span>
+    <span class="chip ghost" id="rs-pipe">—</span>
+  </div>
+</header>
+
+<!-- ===================== 菜单栏 ===================== -->
+<!-- 下拉由 CSS .menu:hover .dropdown 展开；菜单项统一带 data-act，由 main.js 全局委托派发。 -->
+<nav class="menubar" id="rs-menubar">
+  <div class="menu" data-menu="file">文件
+    <div class="dropdown">
+      <a data-act="reload">重新加载数据集</a>
+      <a data-act="goto-trainline">导入线路与列车班次…</a>
+      <a data-act="run-engine">运行引擎导出…</a>
+      <a data-act="build-engine">编译引擎主机</a>
+      <a class="sep" data-act="export-dataset">导出 dataset.json</a>
+    </div>
+  </div>
+  <div class="menu" data-menu="view">视图
+    <div class="dropdown" id="rs-menu-views"></div>
+  </div>
+  <div class="menu" data-menu="layout">布局
+    <div class="dropdown">
+      <a data-act="layout-all">全部显示</a>
+      <a data-act="layout-lite">简洁模式（隐藏左右栏）</a>
+      <a data-act="toggle-expert-layout">专家模式（可拖动面板）</a>
+      <a data-act="goto-orbit">返回 ORBIT 总览</a>
+      <a class="sep" data-act="reset-panels">面板比例复位</a>
+      <a data-act="layout-reset">恢复默认布局</a>
+      <a class="sep" data-act="help-resize">调整窗口大小</a>
+    </div>
+  </div>
+  <div class="menu" data-menu="help">帮助
+    <div class="dropdown">
+      <a data-act="help-capability">引擎能力边界</a>
+      <a data-act="help-structure">站台结构与模型口径</a>
+      <a data-act="help-perf">仿真速度比口径</a>
+      <a class="sep" data-act="help-about">关于</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== 工具栏 ===================== -->
+<!-- 工具栏只放三类东西，**不再放视图跳转**（那是左侧导航的职责，重复入口只会让人多按错）：
+       ① 全局上下文：站台选择 + 轨迹窗口（②⑦⑨ 都要用）
+       ② 运行态：宏观/微观力度开关、重载、运行引擎、导出
+       ③ 本页动作：由当前视图通过 view.toolbar 注册（例如"下钻选中站台"），
+          只放"在当前页面里找不到或不方便找"的命令，避免与页面内控件重复。
+     唯一例外是下面「课题」那 5 个直达按钮：它们对应课题验收点名的三类核心可视化 +
+     参数配置 + 算法接口，属于对外承诺的入口（见《前端改造说明》§2.6），故保留。 -->
+<div class="toolbar" id="rs-toolbar">
+  <div class="tl-group">
+    <label class="tl-label" for="rs-station-sel">站台</label>
+    <select id="rs-station-sel" class="tl-select"></select>
+    <span class="tl-text" id="rs-tl-trace">—</span>
+  </div>
+  <div class="tl-group">
+    <span class="tl-label">仿真力度</span>
+    <div class="seg" id="rs-mode">
+      <button data-mode="macro" class="on">宏观 · 全线</button>
+      <button data-mode="micro">微观 · 单站</button>
+    </div>
+  </div>
+  <div class="tl-group">
+    <button class="tlb" data-act="reload" title="重新加载引擎导出的数据">重载</button>
+    <button class="tlb primary" data-act="run-engine" title="运行仿真引擎并重新导出数据">运行引擎</button>
+    <button class="tlb" data-act="export-menu" title="导出当前数据">导出</button>
+  </div>
+  <!-- 课题直达（5 个）：三类核心可视化 + 参数配置 + 算法接口。
+       这五个入口是课题验收口径的一部分（见《前端改造说明（对齐课题要求）》§2.6），
+       tools/probe_frontend_changes.py 的「工具栏直达按钮」断言直接检查它们；
+       其余"跳视图"入口一律留在左侧导航，不在工具栏重复。 -->
+  <div class="tl-group">
+    <span class="tl-label">课题</span>
+    <button class="tlb" data-act="goto-timetable" title="⑧ 列车运行图（课题可视化 ①）">运行图</button>
+    <button class="tlb" data-act="goto-congestion" title="③ 拥挤度叠加运行图（课题可视化 ②）">拥挤度</button>
+    <button class="tlb" data-act="goto-stationanim" title="⑦ 车站上下车动画（课题可视化 ③）">上下车</button>
+    <button class="tlb" data-act="goto-scenario" title="⑩ 仿真配置与扰动（参数配置）">参数</button>
+    <button class="tlb" data-act="goto-algo" title="⑮ 算法接口与数据集">算法</button>
+  </div>
+  <!-- 本页动作：由 main.js 的 renderCtxActions() 按当前视图填充，空时不占位 -->
+  <div class="tl-group tl-ctx" id="rs-tl-ctx"></div>
+  <div class="tl-group tl-end">
+    <!-- 主题切换：深色（默认）/ 浅色。状态存在 RSLayout，刷新后保持 -->
+    <button class="rs-theme-btn" id="rs-theme-toggle" type="button" title="切换深色 / 浅色主题">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+      </svg>
+      <span id="rs-theme-label">深色</span>
+    </button>
+    <span class="tl-sep"></span>
+    <button class="tlb" data-act="board" title="全屏看板">看板</button>
+    <span class="tl-sep"></span>
+    <label class="tl-chk"><input type="checkbox" id="rs-chk-left"> 左栏</label>
+    <label class="tl-chk"><input type="checkbox" id="rs-chk-right" checked> 右栏</label>
+    <label class="tl-chk"><input type="checkbox" id="rs-chk-net"> 线网</label>
+  </div>
+</div>
+
+<!-- ===================== 主工作区 ===================== -->
+<div class="workspace" id="rs-workspace">
+
+  <!-- 左侧导航栏：全部视图的一级入口（由 main.js 的 renderSidenav 生成）
+       图标来自 web/js/navIcons.js（Lucide 线性图标，离线固化）；展开时显示全名，
+       收起后只剩图标（悬停出原生提示）。折叠状态持久化在 RSLayout 里。
+       搜索框：输入"拥挤""方案"等关键词即时过滤，Enter 跳到第一条，Esc 清空。 -->
+  <nav class="sidenav" id="rs-nav" aria-label="视图导航"></nav>
+
+  <!-- 左栏：数据集与车站概览（默认收起，可从工具栏勾选）
+       注意：初始就带 .hidden —— 布局引擎（layout.js）会在 apply() 里按持久化状态决定显隐，
+       这里先写死"收起"可以避免首帧闪一下左栏（第二代默认不显示左栏）。 -->
+  <div class="side-panel hidden" id="rs-left" data-rgroup="left" data-rdir="col"
+       data-rmin="96,120" data-rdefault="34,66">
+    <div class="win-panel">
+      <div class="win-title"><span class="wt">数据集与场景</span><span class="win-badge" id="rs-left-badge">—</span></div>
+      <div class="win-body" id="rs-left-source">
+        <div class="empty">正在加载…</div>
+      </div>
+    </div>
+    <div class="win-panel">
+      <div class="win-title"><span class="wt">车站概览</span><span class="win-badge" id="rs-left-stbadge">—</span></div>
+      <div class="win-body scroll" id="rs-left-stations">
+        <div class="empty">正在加载…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gutter" id="rs-gutter-left" title="拖动调整左栏宽度 · 双击复位 · 聚焦后用左右方向键"></div>
+
+  <!-- 中栏：视图说明 + 视图面板（MDI 页签行已隐藏，导航由顶栏 Tab + rail 承担） -->
+  <div class="center-panel" id="rs-center">
+    <div class="mdi-tabs" id="rs-mdi-tabs"></div>
+    <div class="mdi-head">
+      <span class="mdi-desc" id="rs-mdi-desc">—</span>
+      <button class="tlb small" data-act="fit" title="按当前尺寸重新适配视图">适配</button>
+      <button class="tlb small" data-act="reset-panels" title="恢复所有面板的默认比例">面板复位</button>
+    </div>
+    <div class="mdi" id="rs-mdi"></div>
+  </div>
+
+  <div class="gutter" id="rs-gutter-right" title="拖动调整右栏宽度 · 双击复位 · 聚焦后用左右方向键"></div>
+
+  <!-- 右栏：引擎状态 / KPI / 日志 -->
+  <div class="side-panel" id="rs-right" data-rgroup="right" data-rdir="col"
+       data-rmin="92,120,90" data-rdefault="26,30,44">
+    <div class="win-panel">
+      <div class="win-title"><span class="wt">引擎与数据集</span><span class="win-badge" id="rs-right-badge">—</span></div>
+      <div class="win-body" id="rs-right-engine">
+        <div class="empty">正在加载…</div>
+      </div>
+    </div>
+    <div class="win-panel">
+      <div class="win-title"><span class="wt">关键读数</span><span class="win-badge" id="rs-right-kpibadge">—</span></div>
+      <div class="win-body" id="rs-right-kpi"></div>
+    </div>
+    <div class="win-panel">
+      <div class="win-title"><span class="wt">加载与错误日志</span><span class="win-badge" id="rs-right-logbadge">0</span></div>
+      <div class="win-body scroll" id="rs-right-log"><div class="empty">暂无日志</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 底栏（默认收起） ===================== -->
+<div class="gutter gutter-h" id="rs-gutter-net" title="拖动调整线网高度 · 双击复位 · 聚焦后用上下方向键"></div>
+<div class="network-bar hidden" id="rs-netbar">
+  <div class="net-title">线路概览 · 20 站单线 · 点击站点切换</div>
+  <div class="net-scroll" id="rs-net-scroll"></div>
+</div>
+
+<!-- 状态栏：9 个格，内容全部由 main.js 写入 -->
+<div class="statusbar" id="rs-statusbar">
+  <span class="sb-cell sb-state" id="rs-sb-state">就绪</span>
+  <span class="sb-cell" id="rs-sb-data">数据：—</span>
+  <span class="sb-cell" id="rs-sb-sim">仿真：—</span>
+  <span class="sb-cell" id="rs-sb-people">乘客：—</span>
+  <span class="sb-cell" id="rs-sb-trace">轨迹：—</span>
+  <span class="sb-cell sb-nav" id="rs-sb-nav" title="当前视图">视图 —</span>
+  <span class="sb-cell sb-err" id="rs-sb-err" title="HTTP 层错误累计（点击查看最近一次）">错误 0</span>
+  <span class="sb-cell sb-grow" id="rs-sb-msg">—</span>
+  <span class="sb-cell" id="rs-sb-clock">—</span>
+</div>
+
+<div class="modal-mask" id="rs-modal-mask"><div class="modal" id="rs-modal"></div></div>
+<div class="board" id="rs-board"></div>
+<div class="toast-wrap" id="rs-toast"></div>
+<!-- 顶栏里的数据集/时钟摘要：新版把它们并入流水线 chip，保留节点以免 main.js 写空 -->
+<span id="rs-tl-dataset" style="display:none"></span>
+<span id="rs-tl-clock" style="display:none"></span>
+
+<!-- ===================== 脚本加载顺序（不可调换） ===================== -->
+<script src="vendor/d3.v7.min.js?v=__ASSET_V__"></script>
+<script src="vendor/echarts.min.js?v=__ASSET_V__"></script>
+<script src="vendor/three.min.js?v=__ASSET_V__"></script>
+<script src="js/util.js?v=__ASSET_V__"></script>
+<script src="js/api.js?v=__ASSET_V__"></script>
+<script src="js/layout.js?v=__ASSET_V__"></script>
+<script src="js/tableFit.js?v=__ASSET_V__"></script>
+<script src="js/viewFactory.js?v=__ASSET_V__"></script>
+<script src="js/rsd3.js?v=__ASSET_V__"></script>
+<script src="js/chart.js?v=__ASSET_V__"></script>
+<script src="js/echarts2.js?v=__ASSET_V__"></script>
+<script src="js/navIcons.js?v=__ASSET_V__"></script>
+<script src="js/macroData.js?v=__ASSET_V__"></script>
+<script src="js/threeBg.js?v=__ASSET_V__"></script>
+<script src="js/pager.js?v=__ASSET_V__"></script>
+<!-- 统一时钟总线（RSPlay）+ 右下「实时调控」面板：必须在 util.js 之后、main.js 之前，
+     因为 main.js 的 init 要调用 RSPlay.mountHud()，而各视图的播放按钮只是它的薄代理。
+     这是全前端唯一持有回放 requestAnimationFrame 的地方（②⑦⑧⑱ 的 loop() 已删除）；
+     原「回放控制台」的播放器 UI 已于 2026-10-28 移除，总线现在充当**调控时钟**。 -->
+<script src="js/playback.js?v=__ASSET_V__"></script>
+<script src="js/main.js?v=__ASSET_V__"></script>
+</body>
+</html>

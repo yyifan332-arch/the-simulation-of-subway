@@ -1,0 +1,94 @@
+{
+  "roles": {
+    "body": {
+      "family": "Microsoft YaHei, Segoe UI",
+      "size": 28.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 3.4,
+      "latin_chars_per_100px": 6.9,
+      "caps_chars_per_100px": 6.4,
+      "digits_chars_per_100px": 6.1,
+      "citation_chars_per_100px": 6.4,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": {
+        "px": 1614.1,
+        "slide": "P10",
+        "text": "覆盖仿真控制、站数与拓扑、时刻表、发车间隔、快车跳站、折返、多编组、随机客流、…"
+      }
+    },
+    "title": {
+      "family": "Microsoft YaHei, Segoe UI",
+      "size": 52.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 1.8,
+      "latin_chars_per_100px": 3.7,
+      "caps_chars_per_100px": 3.5,
+      "digits_chars_per_100px": 3.3,
+      "citation_chars_per_100px": 3.5,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": {
+        "px": 1708.7,
+        "slide": "P08",
+        "text": "中期交付已从功能清单走到闭环原型，下一阶段聚焦强耦合与复杂运营"
+      }
+    },
+    "subtitle": {
+      "family": "Microsoft YaHei, Segoe UI",
+      "size": 32.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 2.9,
+      "latin_chars_per_100px": 6.1,
+      "caps_chars_per_100px": 5.6,
+      "digits_chars_per_100px": 5.4,
+      "citation_chars_per_100px": 5.6,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": {
+        "px": 1628.2,
+        "slide": "P05",
+        "text": "发车间隔、快车跳站、折返、随机客流和异常注入已可运行，但小交路、跨线、到发扰动…"
+      }
+    },
+    "annotation": {
+      "family": "Microsoft YaHei, Segoe UI",
+      "size": 20.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 4.7,
+      "latin_chars_per_100px": 9.7,
+      "caps_chars_per_100px": 9.0,
+      "digits_chars_per_100px": 8.6,
+      "citation_chars_per_100px": 9.0,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    },
+    "data": {
+      "family": "Consolas, Microsoft YaHei",
+      "size": 96.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 1.0,
+      "latin_chars_per_100px": 1.8,
+      "caps_chars_per_100px": 1.7,
+      "digits_chars_per_100px": 1.8,
+      "citation_chars_per_100px": 1.8,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    },
+    "footnote": {
+      "family": "Microsoft YaHei, Segoe UI",
+      "size": 16.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 5.9,
+      "latin_chars_per_100px": 12.1,
+      "caps_chars_per_100px": 11.2,
+      "digits_chars_per_100px": 10.7,
+      "citation_chars_per_100px": 11.3,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    }
+  },
+  "script_samples": {},
+  "source": "spec_lock.md",
+  "generated_at": "2026-10-29T15:29:43Z",
+  "notes": [
+    "every role is measured at normal weight; recalibrate a role realized as bold deck-wide with --role NAME:FAMILY:SIZE:bold: bold widens Latin and digits about 7%, while the bundled advance table gives CJK one width for both weights"
+  ]
+}

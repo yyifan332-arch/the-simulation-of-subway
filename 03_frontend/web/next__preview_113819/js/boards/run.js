@@ -1,0 +1,1259 @@
+/* ============================================================================
+   boards/run.js —— 运行板：总览墙 / 线网 / 客流 / 站台
+   ========================================================================== */
+(function () {
+  'use strict';
+  var OR = window.OR, U = OR.U, S = OR.S;
+  var R = OR.boardDefs.run = {};
+
+  function T(o, body) {
+    var id = o.id || '';
+    return '<section class="tile ' + (o.cls || '') + '" style="--i:' + (o.i || 0) + '">' +
+      '<header class="tile-h"><div class="tile-hl">' +
+        (o.k ? '<span class="tile-k">' + o.k + '</span>' : '') +
+        '<h3>' + U.esc(o.title) + '</h3></div>' +
+      '<div class="tile-ha">' +
+        (o.src ? '<span class="src ' + o.src.toLowerCase() + '" data-tip="' + U.esc(OR.sourceTip(o.src)) + '">' + OR.sourceText(o.src) + '</span>' : '') +
+        (id ? '<button class="icon-btn" data-focus="' + id + '" title="放大">' + OR.icon('expand') + '</button>' : '') +
+      '</div></header>' +
+      '<div class="tile-b ' + (o.pad ? 'pad' : '') + '" id="' + (o.body || '') + '">' + (body || '') + '</div>' +
+    '</section>';
+  }
+  function kpi(o) {
+    return '<section class="tile kpi" style="--i:' + o.i + '" data-focus="' + o.id + '" title="点击放大">' +
+      '<div class="kpi-top"><span class="kpi-lab">' + U.esc(o.label) + '</span>' +
+        '<span class="src ' + o.src.toLowerCase() + '" data-tip="' + U.esc(OR.sourceTip(o.src)) + '">' + OR.sourceText(o.src) + '</span></div>' +
+      '<div class="kpi-num"><b id="' + o.id + '-n">0</b><span class="u">' + o.unit + '</span></div>' +
+      '<div class="kpi-sub">' + o.sub + '</div>' +
+      '<div class="kpi-viz" id="' + o.id + '-v"></div>' +
+    '</section>';
+  }
+  function fz(id, title, sub, fn, foot) {
+    OR.registerFocus(id, function () {
+      return {
+        title: title, sub: sub, foot: foot,
+        render: function (body) {
+          body.innerHTML = '<div id="fz-' + id + '" style="position:absolute;inset:12px"></div>';
+          fn(U.$('#fz-' + id));
+        }
+      };
+    });
+  }
+  function st2(id) { return String(id).padStart(2, '0'); }
+  function stationName(id) {
+    var line = S.ds && S.ds.config && S.ds.config.line;
+    var arr = (line && line.stations) || [];
+    for (var i = 0; i < arr.length; i++) {
+      if (+arr[i].id === +id) return arr[i].name || ('站 ' + id);
+    }
+    return '站 ' + st2(id);
+  }
+  function pickActiveTrain(t) {
+    var best = null, bestLoad = -1;
+    S.trains.forEach(function (tr) {
+      var p = S.actualById[tr.trainID];
+      if (!p || !p.stops) return;
+      var st = p.stops;
+      if (t < st[0].arrive || t > st[st.length - 1].depart) return;
+      var load = 0;
+      for (var k = 0; k < st.length; k++) {
+        if (t >= st[k].arrive && t <= st[k].depart) { load = st[k].onboard || 0; break; }
+        if (k < st.length - 1 && t > st[k].depart && t < st[k + 1].arrive) { load = st[k].onboard || 0; break; }
+      }
+      if (load > bestLoad) { bestLoad = load; best = tr; }
+    });
+    return best;
+  }
+  function opsStatsText(snap) {
+    if (!snap) return S.n + ' 站 · 实时运营';
+    return S.n + ' 站 · ' + snap.active.length + ' 列 · ' +
+      snap.running + ' 运行 / ' + snap.dwell + ' 停 / ' + snap.turnback + ' 折';
+  }
+  function opsStatus(detail) {
+    if (!detail || !detail.pos) return '未在运行';
+    if (detail.pos.state === 'turnback') return '折返';
+    if (detail.pos.state === 'dwell') return '停站';
+    return '区间运行';
+  }
+  function opsClock(t) {
+    return 'T+' + U.clock(Math.max(0, t || 0)).slice(0, 8);
+  }
+  function opsDelta(t) {
+    var d = Math.round((t || 0) - S.t);
+    var a = Math.abs(d);
+    var m = Math.floor(a / 60), s = a % 60;
+    return (d < 0 ? '-' : '+') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+  function opsDetailHTML(detail) {
+    if (!detail) {
+      return '<div class="ops-side-empty"><span>TRAIN CHAIN</span><b>选择一列车</b></div>';
+    }
+    var tr = detail.train, route = detail.route, pos = detail.pos, next = detail.next;
+    var station = pos ? Math.round(pos.station) : (detail.stop && detail.stop.station);
+    var loadPct = U.clamp(detail.lf * 100, 0, 100);
+    var currentLabel = pos && pos.state === 'run' ? '上一站' : '当前站';
+    return '<div class="ops-detail-head">' +
+        '<span class="ops-kicker">TRAIN SERVICE</span>' +
+        '<div><b>#' + tr.trainID + '</b><em class="st-' + (pos ? pos.state : 'off') + '">' + opsStatus(detail) + '</em></div>' +
+      '</div>' +
+      '<div class="ops-route-card">' +
+        '<div class="ops-route-line"><span>' + String(route.start).padStart(2, '0') + '</span><i></i><span>' +
+          String(route.end).padStart(2, '0') + '</span></div>' +
+        '<div class="ops-route-meta"><span>' + (route.direction === 1 ? '上行' : '下行') + '</span>' +
+          '<em class="' + (route.short ? 'warn' : '') + '">' + (route.short ? '短交路' : '全程') + '</em></div>' +
+      '</div>' +
+      '<div class="ops-load"><div><span>当前负载</span><b>' + U.pct(loadPct, 0) + '</b></div>' +
+        '<i><b style="width:' + loadPct + '%;background:' + U.loadColor(detail.lf) + '"></b></i>' +
+        '<p>' + U.int(detail.load) + ' / ' + U.int(tr.capacity) + ' 人</p></div>' +
+      '<div class="ops-kv">' +
+        '<span>' + currentLabel + '</span><b>' + (station ? String(station).padStart(2, '0') + ' · ' + U.esc(stationName(station)) : '—') + '</b>' +
+        '<span>下一站</span><b>' + (next ? String(next.station).padStart(2, '0') + ' · ' + (next.arrive ? opsClock(next.arrive) : '—') : '终到') + '</b>' +
+      '</div>' +
+      '<div class="ops-events"><div class="ops-sec"><span>临近事件</span><em>自动筛选</em></div>' +
+        (detail.eventRows.length ? detail.eventRows.slice(0, 3).map(function (e) {
+          return '<button data-ops-event="' + e.trainID + '"><i class="' + e.type + '"></i>' +
+            '<span>' + U.esc(e.label) + '</span><b>' + opsDelta(e.t) + '</b></button>';
+        }).join('') : '<div class="ops-side-empty small"><b>当前窗口无事件</b></div>') +
+      '</div>' +
+      '<div class="ops-chain"><div class="ops-sec"><span>运行链</span><em>车次服务</em></div>' +
+        '<div class="ops-chain-row on"><i></i><b>#' + tr.trainID + '</b><span>' + route.start + '→' + route.end + '</span>' +
+          '<em>' + (route.short ? '短' : '全程') + '</em></div>' +
+        (detail.link ? '<div class="ops-chain-row"><i></i><b>#' + detail.link.trainID + '</b><span>折返接续</span><em>下一车次</em></div>' : '') +
+      '</div>';
+  }
+  function stageSeries(metric) {
+    var out = [];
+    for (var i = 0; i < S.stageCount; i++) {
+      var sum = 0;
+      S.stationStats.forEach(function (s) { sum += (s.stages[i] && s.stages[i][metric]) || 0; });
+      out.push(sum);
+    }
+    return out;
+  }
+  function stageTimes() {
+    var out = [];
+    for (var i = 0; i < S.stageCount; i++) out.push(U.clock(i * S.stageSec).slice(0, 5));
+    return out;
+  }
+  function topAbandon(n) {
+    var ar = (S.ds.flow && S.ds.flow.abandonReasons) || {};
+    return Object.keys(ar).map(function (k) {
+      var label = k.replace(/^等待超时（最大等待时间(\d+)秒）$/, '等待上限 $1s');
+      return { name: label, value: ar[k] };
+    }).sort(function (a, b) { return b.value - a.value; }).slice(0, n || 6);
+  }
+
+  function odMatrix(host) {
+    var mat = S.od;
+    if (!host || !mat || !mat.length || !window.d3) {
+      if (host) host.innerHTML = '<div class="empty"><b>OD 矩阵不可用</b></div>';
+      return null;
+    }
+    var n = mat.length;
+    var max = 0;
+    mat.forEach(function (r) { r.forEach(function (v) { if (v > max) max = v; }); });
+    var top = [];
+    mat.forEach(function (row, y) {
+      row.forEach(function (v, x) { if (v) top.push({ from: x + 1, to: y + 1, v: v }); });
+    });
+    top.sort(function (a, b) { return b.v - a.v; });
+    host.innerHTML = '<div class="od-layout"><div class="od-canvas"></div><div class="od-side">' +
+      '<div class="insp-sec">最大 OD 通道</div>' +
+      top.slice(0, 8).map(function (d, i) {
+        return '<button class="od-channel" data-from="' + d.from + '" data-to="' + d.to +
+          '" data-value="' + d.v + '"><span>' + String(i + 1).padStart(2, '0') +
+          '</span><b>' + d.from + ' → ' + d.to + '</b><em>' + U.int(d.v) + '</em></button>';
+      }).join('') +
+      '<div class="data-note" style="margin-top:auto">矩阵表示需求表 OD，不是引擎实际完成的乘客路径。</div></div></div>';
+    var canvas = U.$('.od-canvas', host);
+    var w = canvas.clientWidth || 620, h = canvas.clientHeight || 390;
+    var pad = 32;
+    var side = Math.max(40, Math.min(w - 150, h - 42));
+    var cell = side / n;
+    var svg = d3.select(canvas).append('svg')
+      .attr('viewBox', '0 0 ' + (side + 48) + ' ' + (side + 44))
+      .attr('class', 'matrix-svg')
+      .attr('preserveAspectRatio', 'xMidYMid meet');
+    var g = svg.append('g').attr('transform', 'translate(28,6)');
+    g.selectAll('rect').data(function () {
+      var out = [];
+      mat.forEach(function (row, y) { row.forEach(function (v, x) { if (v) out.push({ x: x, y: y, v: v }); }); });
+      return out;
+    }).enter().append('rect')
+      .attr('class', 'matrix-cell')
+      .attr('x', function (d) { return d.x * cell; })
+      .attr('y', function (d) { return d.y * cell; })
+      .attr('width', Math.max(1, cell - .6))
+      .attr('height', Math.max(1, cell - .6))
+      .attr('fill', function (d) { return U.heat(d.v, max); })
+      .on('click', function (event, d) {
+        OR.inspect('od', { from: d.x + 1, to: d.y + 1, value: d.v, total: S.stats.totalPassengers });
+      })
+      .append('title').text(function (d) {
+        return '站 ' + (d.x + 1) + ' → 站 ' + (d.y + 1) + ' · ' + U.int(d.v) + ' 人';
+      });
+    for (var i = 0; i < n; i += Math.max(1, Math.ceil(n / 12))) {
+      g.append('text').attr('class', 'matrix-lab').attr('x', i * cell + cell / 2)
+        .attr('y', side + 14).attr('text-anchor', 'middle').text(i + 1);
+      g.append('text').attr('class', 'matrix-lab').attr('x', -5)
+        .attr('y', i * cell + cell * .7).attr('text-anchor', 'end').text(i + 1);
+    }
+    svg.append('text').attr('class', 'matrix-axis').attr('x', 28 + side / 2)
+      .attr('y', side + 34).attr('text-anchor', 'middle').text('终点站 →');
+    svg.append('text').attr('class', 'matrix-axis').attr('transform', 'translate(8,10)')
+      .text('起点站 ↓');
+    U.on(host, 'click', '.od-channel', function (e, el) {
+      OR.inspect('od', { from: +el.getAttribute('data-from'), to: +el.getAttribute('data-to'),
+        value: +el.getAttribute('data-value'), total: S.stats.totalPassengers });
+    });
+    return null;
+  }
+
+  /* ========================================================================
+     总览墙
+     ===================================================================== */
+  R.wallLegacy = {
+    render: function (root) {
+      var stats = S.stats;
+      var board = stageSeries('boardings');
+      var arr = stageSeries('arrivals');
+      var cum = [], acc = 0;
+      board.forEach(function (v) { acc += v; cum.push(acc); });
+
+      var waitMeanIdx = 0, best = 1e9;
+      S.waitHist.forEach(function (r, i) { var d = Math.abs(r.k - (stats.averageWaitTime || 0)); if (d < best) { best = d; waitMeanIdx = i; } });
+      var trainPeaks = S.trains.map(function (t) { return t.peak; }).sort(function (a, b) { return a - b; });
+      var cons = OR.conflictGroups((S.conflicts && S.conflicts.items) || []);
+      var cc = (S.conflicts && S.conflicts.counts) || {};
+      var heatLabels = [1, Math.round(S.n * 0.25), Math.round(S.n * 0.5), Math.round(S.n * 0.75), S.n].map(function (v) {
+        return 'S' + String(v).padStart(2, '0');
+      });
+
+      function kpiCell(o) {
+        return '<div class="wk-cell" data-focus="' + o.id + '" title="点击放大">' +
+          '<div class="wk-top"><span class="wk-label">' + o.label + '</span>' +
+          '<span class="src ' + o.src.toLowerCase() + '" data-tip="' + U.esc(OR.sourceTip(o.src)) + '">' + OR.sourceText(o.src) + '</span></div>' +
+          '<div class="wk-num"><b id="' + o.id + '-n">0</b><span class="u">' + o.unit + '</span>' +
+          (o.em ? '<em>' + o.em + '</em>' : '') + '</div>' +
+          '<div class="wk-spark" id="' + o.id + '-v"></div>' +
+        '</div>';
+      }
+
+      root.innerHTML = '<div class="wall">' +
+        '<section class="tile wall-kpi" style="--i:0">' +
+          kpiCell({ id: 'kpi-completion', label: '完成出站', src: 'P', unit: '人', em: U.pct(S.completion) }) +
+          kpiCell({ id: 'kpi-abandon', label: '弃乘', src: 'P', unit: '人', em: U.pct(S.abandonRate) }) +
+          kpiCell({ id: 'kpi-wait', label: '平均候车', src: 'P', unit: 's', em: '0–15 min' }) +
+          kpiCell({ id: 'kpi-peak', label: '峰值载客', src: 'O', unit: '人', em: U.pct(((S.peakTrain && S.peakTrain.lf) || 0) * 100, 0) + ' 负载' }) +
+          '<div class="wk-cons">' +
+            '<div class="wk-cons-h"><span>约束</span><b>' + (cc.ok || 0) + ' 正常 · ' + (cc.medium || 0) + ' 中等</b></div>' +
+            '<div class="wk-lamps">' + cons.map(function (c) {
+              return '<div class="wk-lamp ' + c.severity + '" data-code="' + c.code + '" data-tip="' + U.esc(c.code + ' · ' + c.category + '<br/>' + c.detail) + '">' +
+                '<i></i><span>' + c.code + '</span></div>';
+            }).join('') + '</div>' +
+            '<div class="wk-cons-f">点击灯看证据 →</div>' +
+          '</div>' +
+        '</section>' +
+        '<section class="tile wall-hero" style="--i:1">' +
+          '<div class="wall-cap"><span class="k">LIVE</span><b>全线态势</b><span id="wallOpsStats">' +
+            opsStatsText(OR.charts.ops && OR.charts.ops.snapshot(S.t)) + '</span>' +
+            '<span class="src c" data-tip="' + U.esc(OR.sourceTip('C')) + '">' + OR.sourceText('C') + '</span></div>' +
+          '<button class="icon-btn wall-focus" data-focus="wall-ribbon" title="放大">' + OR.icon('expand') + '</button>' +
+          '<div class="tile-b" id="wallRibbon"></div>' +
+        '</section>' +
+        '<section class="tile wall-chart wall-heat" style="--i:2">' +
+          '<header class="wall-ch"><span class="k">PRESSURE</span><b>站台压力热区</b><span class="sub">' + S.stageCount + ' × ' + S.n + '</span>' +
+            '<span class="src p" data-tip="' + U.esc(OR.sourceTip('P')) + '">' + OR.sourceText('P') + '</span>' +
+            '<button class="icon-btn" data-focus="wall-heat" title="放大">' + OR.icon('expand') + '</button></header>' +
+          '<div class="tile-b" id="wallHeat"></div>' +
+        '</section>' +
+        '<section class="tile wall-chart wall-wait" style="--i:3">' +
+          '<header class="wall-ch"><span class="k">WAIT</span><b>等待时长分布</b><span class="sub">' + S.waitHist.length + ' bins</span>' +
+            '<span class="src p" data-tip="' + U.esc(OR.sourceTip('P')) + '">' + OR.sourceText('P') + '</span>' +
+            '<button class="icon-btn" data-focus="wall-wait" title="放大">' + OR.icon('expand') + '</button></header>' +
+          '<div class="tile-b" id="wallWait"></div>' +
+        '</section>' +
+      '</div>';
+
+      OR.count(U.$('#kpi-completion-n'), stats.totalDeparted, { int: true });
+      OR.count(U.$('#kpi-abandon-n'), stats.totalAbandoned, { int: true });
+      OR.count(U.$('#kpi-wait-n'), stats.averageWaitTime, { dec: 2 });
+      OR.count(U.$('#kpi-peak-n'), stats.peakOnboard, { int: true });
+
+      OR.charts.spark(U.$('#kpi-completion-v'), cum, { color: '#3ddc97' });
+      OR.charts.spark(U.$('#kpi-abandon-v'), S.waitHist.map(function (r) { return r.v; }), { color: '#ff6b81' });
+      OR.charts.spark(U.$('#kpi-wait-v'), S.waitHist.map(function (r) { return r.v; }), { color: '#5ce1ff' });
+      OR.charts.spark(U.$('#kpi-peak-v'), trainPeaks, { color: '#8b7cff' });
+
+      var ribbon = OR.charts.ribbon(U.$('#wallRibbon'), {
+        noCaption: true,
+        onScene: function (scene) {
+          var stat = U.$('#wallOpsStats');
+          if (stat) stat.textContent = opsStatsText(scene.snapshot);
+        },
+        onSelect: function (id) { OR.inspect('train', id); }
+      });
+      var heatRows = S.stationStats[0].stages.map(function (x, ci) {
+        return {
+          label: U.clock(ci * S.stageSec).slice(0, 5),
+          values: S.stationStats.map(function (s) { return (s.stages[ci] && s.stages[ci].poolPeak) || 0; })
+        };
+      });
+      OR.charts.heat(U.$('#wallHeat'), heatRows, {
+        max: S.maxPool,
+        xLabels: heatLabels,
+        tip: function (r, ci, v) {
+          return r.label + ' · 站 ' + String(ci + 1).padStart(2, '0') + ' · 峰值 ' + v + ' 人';
+        }
+      });
+      OR.charts.hist(U.$('#wallWait'), S.waitHist, {
+        interval: 3, color: '#5ce1ff', unit: '人', meanIndex: waitMeanIdx,
+        label: function (k) { return Math.round(k / 60) + 'm'; },
+        tipTitle: function (k) { return '等待 ' + Math.round(k / 60) + ' 分钟'; }
+      });
+
+      U.on(U.$('.wk-cons'), 'click', '.wk-lamp', function (e, el) {
+        var code = el.getAttribute('data-code');
+        var item = cons.filter(function (x) { return x.code === code; })[0];
+        if (item) OR.inspect('constraint', item);
+      });
+      U.on(U.$('.wk-cons'), 'click', '.wk-cons-f', function () { OR.go('sim', 'diagnose'); });
+
+      /* 聚焦 */
+      OR.registerFocus('wall-ribbon', function () {
+        return {
+          title: '全线运营舞台',
+          sub: 'OPERATING STAGE · ' + S.n + ' STATIONS',
+          foot: '当前场景 · ' + S.n + ' 站 / ' + (S.stats.trainCount || S.trains.length) +
+            ' 车次 · 列车与站台共用同次回放时刻',
+          render: function (body) {
+            body.classList.add('flush');
+            var initial = pickActiveTrain(S.t) || S.peakTrain;
+            var selectedId = initial ? initial.trainID : (S.trains[0] && S.trains[0].trainID);
+            body.innerHTML = '<div class="ops-focus">' +
+              '<div class="ops-toolbar">' +
+                '<div class="ops-counters">' +
+                  '<div><span>运行</span><b id="opsRunCount">—</b></div>' +
+                  '<div><span>停站</span><b id="opsDwellCount">—</b></div>' +
+                  '<div><span>折返</span><b id="opsTurnCount">—</b></div>' +
+                  '<div><span>短交路</span><b id="opsShortCount">—</b></div>' +
+                '</div>' +
+                '<div class="ops-tools">' +
+                  '<span class="ops-scenario-tag" id="opsScenarioTag" hidden>机制示意</span>' +
+                  '<button class="ops-tool" data-ops-act="demo" data-tip="自动演示运行链、短交路、折返、避让和扰动">' + OR.icon('play') + '<span>自动演示</span></button>' +
+                  '<button class="ops-tool" data-ops-act="chain" data-tip="定位当前负载最高的运行链">' + OR.icon('network') + '<span>运行链</span></button>' +
+                  '<button class="ops-tool" data-ops-act="short" data-tip="定位短交路列车">' + OR.icon('compare') + '<span>短交路</span></button>' +
+                  '<button class="ops-tool" data-ops-act="turnback" data-tip="跳转到最近的折返">' + OR.icon('refresh') + '<span>折返镜头</span></button>' +
+                  '<button class="ops-tool" data-ops-act="hold" data-tip="切换避让机制示意">' + OR.icon('platform') + '<span>避让机制</span></button>' +
+                  '<button class="ops-tool" data-ops-act="disturb" data-tip="切换扰动传播示意">' + OR.icon('diagnose') + '<span>扰动传播</span></button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="ops-main">' +
+                '<div class="ops-stage" id="opsStageCanvas"></div>' +
+                '<aside class="ops-side" id="opsSide"></aside>' +
+              '</div>' +
+              '<div class="ops-legend">' +
+                '<span><i class="up"></i>上行</span><span><i class="down"></i>下行</span>' +
+                '<span><i class="dwell"></i>停站</span><span><i class="turn"></i>折返</span>' +
+                '<span><i class="short"></i>短交路</span><span><i class="disturb"></i>扰动</span>' +
+                '<span><i class="pressure"></i>站台压力</span>' +
+              '</div>' +
+            '</div>';
+
+            var host = U.$('#opsStageCanvas', body);
+            var side = U.$('#opsSide', body);
+            var chart = null;
+            var scenarioName = null;
+            var demoTimer = null;
+            var demoOn = false;
+
+            function setScenario(name, force) {
+              scenarioName = !force && scenarioName === name ? null : name;
+              if (chart) chart.setScenario(scenarioName);
+              var tag = U.$('#opsScenarioTag', body);
+              if (tag) {
+                tag.hidden = !scenarioName;
+                tag.textContent = scenarioName === 'hold' ? '机制示意 · 避让' :
+                  (scenarioName === 'disturb' ? '机制示意 · 扰动' : '机制示意');
+              }
+              Array.prototype.forEach.call(body.querySelectorAll('[data-ops-act="hold"],[data-ops-act="disturb"]'), function (btn) {
+                var act = btn.getAttribute('data-ops-act');
+                btn.classList.toggle('on', (scenarioName === 'hold' && act === 'hold') || (scenarioName === 'disturb' && act === 'disturb'));
+              });
+            }
+
+            function paintSide(detail) {
+              if (!side) return;
+              side.innerHTML = opsDetailHTML(detail);
+              U.attachTips(side);
+            }
+            function paintCounts(snap) {
+              if (!snap) return;
+              if (U.$('#opsRunCount', body)) U.$('#opsRunCount', body).textContent = snap.running;
+              if (U.$('#opsDwellCount', body)) U.$('#opsDwellCount', body).textContent = snap.dwell;
+              if (U.$('#opsTurnCount', body)) U.$('#opsTurnCount', body).textContent = snap.turnback;
+              if (U.$('#opsShortCount', body)) U.$('#opsShortCount', body).textContent = snap.short;
+            }
+            function selectTrain(id, detail) {
+              if (!id) return;
+              selectedId = +id;
+              if (chart) chart.select(selectedId);
+              paintSide(detail || OR.charts.ops.detail(selectedId, S.t));
+            }
+            function nearestTurnback() {
+              var best = null, bestT = Infinity;
+              S.trains.forEach(function (tr) {
+                var plan = S.actualById[tr.trainID] || S.planById[tr.trainID];
+                if (!plan || !plan.stops || !plan.stops.length) return;
+                var last = plan.stops[plan.stops.length - 1];
+                if (last.arrive < S.t - 20) return;
+                if (last.arrive < bestT) { best = { id: tr.trainID, t: last.arrive }; bestT = last.arrive; }
+              });
+              if (!best) return;
+              selectedId = best.id;
+              OR.Time.seek(Math.max(0, best.t - 18), { pause: true, sync: false });
+              if (chart) chart.select(selectedId);
+              paintSide(OR.charts.ops.detail(selectedId, S.t));
+            }
+            function pickShortTrain() {
+              var snap = OR.charts.ops.snapshot(S.t);
+              var shortRows = snap.active.filter(function (x) { return x.route && x.route.short; })
+                .sort(function (a, b) { return (b.train.lf || 0) - (a.train.lf || 0); });
+              var routeTrain = shortRows[0];
+              if (shortRows.length > 1 && routeTrain.train.trainID === selectedId) routeTrain = shortRows[1];
+              if (!routeTrain) {
+                var candidates = [];
+                S.trains.forEach(function (tr) {
+                  var plan = S.actualById[tr.trainID] || S.planById[tr.trainID];
+                  var route = OR.charts.ops.route(tr);
+                  if (!plan || !route || !route.short) return;
+                  if (plan.stops[0].arrive >= S.t) candidates.push({ tr: tr, t: plan.stops[0].arrive });
+                });
+                candidates.sort(function (a, b) { return a.t - b.t; });
+                routeTrain = candidates[0] ? { train: candidates[0].tr } : null;
+                if (routeTrain) OR.Time.seek(routeTrain.t, { pause: true, sync: false });
+              }
+              if (routeTrain) selectTrain(routeTrain.train.trainID);
+            }
+            function selectHotTrain() {
+              var snap = OR.charts.ops.snapshot(S.t);
+              var hot = snap.active.slice().sort(function (a, b) { return (b.train.lf || 0) - (a.train.lf || 0); })[0];
+              if (hot) selectTrain(hot.train.trainID);
+            }
+            function stopDemo() {
+              demoOn = false;
+              if (demoTimer) clearTimeout(demoTimer);
+              demoTimer = null;
+              var btn = U.$('[data-ops-act="demo"]', body);
+              if (btn) btn.classList.remove('on');
+              var tag = U.$('#opsScenarioTag', body);
+              if (tag) {
+                tag.hidden = !scenarioName;
+                if (scenarioName) tag.textContent = scenarioName === 'hold' ? '机制示意 · 避让' : '机制示意 · 扰动';
+              }
+            }
+            function startDemo() {
+              if (demoOn) { stopDemo(); return; }
+              var btn = U.$('[data-ops-act="demo"]', body);
+              if (btn) btn.classList.add('on');
+              demoOn = true;
+              var steps = [
+                { label: '运行链', run: selectHotTrain },
+                { label: '短交路', run: pickShortTrain },
+                { label: '折返', run: nearestTurnback },
+                { label: '避让机制', run: function () { setScenario('hold', true); } },
+                { label: '扰动传播', run: function () { setScenario('disturb', true); } },
+                { label: '回到全线', run: function () { setScenario(null, true); selectHotTrain(); } }
+              ];
+              var index = 0;
+              function next() {
+                if (!demoOn || !body.isConnected) { stopDemo(); return; }
+                if (index >= steps.length) { stopDemo(); return; }
+                var step = steps[index++];
+                step.run();
+                var tag = U.$('#opsScenarioTag', body);
+                if (tag) {
+                  tag.hidden = false;
+                  tag.textContent = '演示 ' + index + '/' + steps.length + ' · ' + step.label;
+                }
+                demoTimer = setTimeout(next, 2300);
+              }
+              next();
+            }
+
+            U.$('[data-ops-act="turnback"]', body).addEventListener('click', nearestTurnback);
+            U.$('[data-ops-act="short"]', body).addEventListener('click', pickShortTrain);
+            U.$('[data-ops-act="demo"]', body).addEventListener('click', startDemo);
+            U.$('[data-ops-act="chain"]', body).addEventListener('click', function () {
+              setScenario(null);
+              selectHotTrain();
+            });
+            U.$('[data-ops-act="hold"]', body).addEventListener('click', function () { setScenario('hold'); });
+            U.$('[data-ops-act="disturb"]', body).addEventListener('click', function () { setScenario('disturb'); });
+            side.addEventListener('click', function (e) {
+              var btn = e.target && e.target.closest ? e.target.closest('[data-ops-event]') : null;
+              if (btn) selectTrain(+btn.getAttribute('data-ops-event'));
+            });
+
+            chart = OR.charts.ribbon(host, {
+              mode: 'focus',
+              selected: selectedId,
+              onSelect: function (id) { selectTrain(id); },
+              onScene: function (scene) {
+                paintCounts(scene.snapshot);
+                if (scene.detail) paintSide(scene.detail);
+              }
+            });
+            paintCounts(OR.charts.ops.snapshot(S.t));
+            paintSide(OR.charts.ops.detail(selectedId, S.t));
+          }
+        };
+      });
+
+      fz('wall-heat', '站台压力热区', 'STATION PRESSURE · ' + S.n + ' × ' + S.stageCount, function (el) {
+        el.innerHTML = '';
+        var box = document.createElement('div');
+        box.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column';
+        var heat = document.createElement('div');
+        heat.style.cssText = 'flex:1;position:relative';
+        var leg = document.createElement('div');
+        leg.className = 'heat-legend';
+        leg.style.cssText = 'flex:0 0 auto;padding:6px 12px 2px';
+        leg.innerHTML = '<span>低</span><span class="ramp"></span><span>高</span><span style="margin-left:auto">在场峰值 / 人</span>';
+        box.appendChild(heat); box.appendChild(leg);
+        el.appendChild(box);
+        var fRows = S.stationStats[0].stages.map(function (x, ci) {
+          return {
+            label: U.clock(ci * S.stageSec).slice(0, 5),
+            values: S.stationStats.map(function (s) { return (s.stages[ci] && s.stages[ci].poolPeak) || 0; })
+          };
+        });
+        OR.charts.heat(heat, fRows, {
+          max: S.maxPool,
+          xLabels: heatLabels,
+          tip: function (r, ci, v) { return r.label + ' · 站 ' + String(ci + 1).padStart(2, '0') + ' · ' + v + ' 人'; }
+        });
+      });
+
+      fz('wall-wait', '等待时长分布', 'WAIT HISTOGRAM · 60s BINS', function (el) {
+        OR.charts.hist(el, S.waitHist, {
+          interval: 0, color: '#5ce1ff', unit: '人', meanIndex: waitMeanIdx,
+          label: function (k) { return Math.round(k / 60) + 'm'; },
+          tipTitle: function (k) { return '等待 ' + Math.round(k / 60) + ' 分钟'; }
+        });
+      });
+
+      fz('kpi-completion', '完成出站', 'COMPLETION · PASSENGER SIDE', function (el) {
+        el.innerHTML = '<div style="display:flex;height:100%;gap:16px">' +
+          '<div style="flex:0 0 40%;position:relative"><div id="fz-completion-ring" style="position:absolute;inset:0"></div></div>' +
+          '<div style="flex:1;position:relative"><div id="fz-completion-area" style="position:absolute;inset:0"></div></div></div>';
+        OR.charts.ring(U.$('#fz-completion-ring'), S.completion, { color: '#3ddc97', text: U.pct(S.completion) });
+        OR.charts.area(U.$('#fz-completion-area'), stageTimes(), [{ name: '累计上车', data: cum, color: '#3ddc97' }], { interval: 1 });
+      });
+
+      fz('kpi-abandon', '弃乘构成', 'ABANDON · REASONS', function (el) {
+        if (!S.stats.totalAbandoned) {
+          el.innerHTML = '<div class="empty" style="height:100%"><b>弃乘 0 人</b><span>当前场景没有弃乘记录；这是真实零值，不是数据缺失。</span></div>';
+          return;
+        }
+        el.innerHTML = '<div style="display:flex;height:100%;gap:16px">' +
+          '<div style="flex:0 0 38%;position:relative"><div id="fz-ab-ring" style="position:absolute;inset:0"></div></div>' +
+          '<div style="flex:1;position:relative"><div id="fz-ab-bars" style="position:absolute;inset:0"></div></div></div>';
+        OR.charts.ring(U.$('#fz-ab-ring'), S.abandonRate, { color: '#ff6b81', text: U.pct(S.abandonRate) });
+        OR.charts.barsH(U.$('#fz-ab-bars'), topAbandon(8), {});
+      });
+
+      fz('kpi-wait', '平均候车', 'WAIT · DISTRIBUTION', function (el) {
+        OR.charts.hist(el, S.waitHist, {
+          interval: 0, color: '#5ce1ff', unit: '人', meanIndex: waitMeanIdx,
+          label: function (k) { return Math.round(k / 60) + 'm'; }
+        });
+      });
+
+      fz('kpi-peak', '峰值载客', 'PEAK LOAD · TOP TRAINS', function (el) {
+        el.innerHTML = '<div style="display:flex;height:100%;gap:16px">' +
+          '<div style="flex:0 0 40%;position:relative"><div id="fz-peak-g" style="position:absolute;inset:0"></div></div>' +
+          '<div style="flex:1;position:relative"><div id="fz-peak-b" style="position:absolute;inset:0"></div></div></div>';
+        OR.charts.gauge(U.$('#fz-peak-g'), S.peakTrain ? S.peakTrain.peak : 0, (S.peakTrain && S.peakTrain.capacity) || 2000, { color: '#8b7cff' });
+        OR.charts.barsH(U.$('#fz-peak-b'), S.trains.slice().sort(function (a, b) { return b.peak - a.peak; }).slice(0, 8).map(function (t) {
+          return { name: '#' + t.trainID, value: t.peak };
+        }), {});
+      });
+
+      return {
+        destroy: function () {
+          if (ribbon) ribbon.destroy();
+        }
+      };
+    }
+  };
+
+  R.network = {
+    render: function (root) {
+      if (!S.selTrainManual) {
+        var autoTr = pickActiveTrain(S.t);
+        if (autoTr) S.selTrain = autoTr.trainID;
+      }
+      if (!S.selTrain) S.selTrain = S.peakTrain ? S.peakTrain.trainID : S.trains[0] && S.trains[0].trainID;
+      var sel = S.trains.filter(function (t) { return t.trainID === S.selTrain; })[0] || S.peakTrain;
+      S.selTrain = sel.trainID;
+
+      OR.setBoardActions('<button class="btn" id="netPlanBtn" title="切换计划线显示范围">' + (S.planAll === false ? '计划 · 仅选中' : '计划 · 全部') + '</button>' +
+        '<select class="sel" id="netTrainSel" title="选择列车">' +
+        '<option value="auto" ' + (!S.selTrainManual ? 'selected' : '') + '>自动 · 当前最高负载</option>' +
+        S.trains.slice().sort(function (a, b) { return a.trainID - b.trainID; }).map(function (t) {
+          return '<option value="' + t.trainID + '" ' + (S.selTrainManual && t.trainID === sel.trainID ? 'selected' : '') + '>列车 #' + t.trainID + ' · ' + (t.direction === 1 ? '上行' : '下行') + '</option>';
+        }).join('') + '</select>');
+      var pb = U.$('#netPlanBtn');
+      if (pb) pb.addEventListener('click', function () { S.planAll = !S.planAll; OR.render(); });
+      var s = U.$('#netTrainSel');
+      if (s) s.addEventListener('change', function () {
+        if (this.value === 'auto') S.selTrainManual = false;
+        else { S.selTrainManual = true; S.selTrain = +this.value; }
+        OR.render();
+      });
+
+      var devByStation = S.stations.map(function (id) {
+        var arr = S.deviations.filter(function (d) { return d.station === id; });
+        return { name: st2(id), value: arr.length ? arr.reduce(function (a, d) { return a + Math.abs(d.d); }, 0) / arr.length : 0 };
+      });
+
+      root.innerHTML = '<div class="grid">' +
+        T({ id: 'net-string', cls: 's8', k: 'TIMETABLE', title: '列车运行图 · PLAN × ACTUAL', src: 'O', body: 'netString' }) +
+        T({ id: 'net-train', cls: 's4', k: 'TRAIN', title: '列车 #' + sel.trainID + ' · 载客', src: 'O', body: 'netTrain' }) +
+        T({ id: 'net-load', cls: 's4', k: 'PROFILE', title: '载客剖面', src: 'O', body: 'netLoad' }) +
+        T({ id: 'net-dev', cls: 's4', k: 'PUNCTUALITY', title: '到站偏差 · 平均绝对值', src: 'O', body: 'netDev' }) +
+        T({ id: 'net-topo', cls: 's4', k: 'TOPOLOGY', title: '线路拓扑 · 上下行', src: 'O', body: 'netTopo' }) +
+      '</div>';
+
+      var sl = OR.charts.stringline(U.$('#netString'), {
+        selected: sel.trainID,
+        onSelect: function (id) { S.selTrainManual = true; S.selTrain = id; OR.render(); }, planAll: S.planAll !== false
+      });
+
+      // 列车读数 + 仪表
+      U.$('#netTrain').innerHTML = '<div style="display:flex;height:100%;gap:10px;padding:8px 10px">' +
+        '<div style="flex:0 0 46%;position:relative"><div id="netGauge" style="position:absolute;inset:0"></div></div>' +
+        '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:7px">' +
+          '<div class="kpi-num" style="margin:0"><b style="font-size:24px">' + U.int(sel.peak) + '</b><span class="u">峰值</span></div>' +
+          '<div class="insp-kv" style="gap:4px 8px;font-size:9px">' +
+            '<span>方向</span><b>' + (sel.direction === 1 ? '上行' : '下行') + '</b>' +
+            '<span>定员</span><b>' + U.int(sel.capacity) + '</b>' +
+            '<span>编组</span><b>' + (sel.cars || 4) + ' 辆</b>' +
+            '<span>上车</span><b>' + U.int(sel.loaded) + '</b>' +
+          '</div>' +
+        '</div></div>';
+      OR.charts.gauge(U.$('#netGauge'), sel.lf * 100, 100, { color: U.loadColor(sel.lf), foot: 'LOAD %', detail: U.pct(sel.lf * 100, 0), detailSub: '负载率' });
+
+      // 载客剖面
+      var xs = (sel.stops || []).map(function (x) { return st2(x.station); });
+      var onboard = (sel.stops || []).map(function (x) { return x.onboard; });
+      var boarded = (sel.stops || []).map(function (x) { return x.boarded; });
+      var option = {
+        animationDuration: 800,
+        grid: { left: 30, right: 8, top: 14, bottom: 18 },
+        tooltip: { trigger: 'axis' },
+        xAxis: { type: 'category', data: xs, axisLabel: { interval: 2, fontSize: 8 } },
+        yAxis: { type: 'value', splitNumber: 3, axisLabel: { fontSize: 8 } },
+        series: [
+          { name: '上车', type: 'bar', data: boarded, barWidth: '46%', itemStyle: { color: 'rgba(139,124,255,.35)', borderRadius: [2, 2, 0, 0] } },
+          {
+            name: '在车', type: 'line', data: onboard, smooth: .3, showSymbol: false,
+            lineStyle: { width: 1.6, color: '#5ce1ff', shadowColor: 'rgba(92,225,255,.4)', shadowBlur: 8 },
+            areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(92,225,255,.22)' }, { offset: 1, color: 'rgba(92,225,255,0)' }]) }
+          }
+        ]
+      };
+      OR.charts.init(U.$('#netLoad'), option);
+
+      OR.charts.barsH(U.$('#netDev'), devByStation, {});
+
+      // 拓扑
+      var topo = OR.charts.topology(U.$('#netTopo'), {});
+
+      fz('net-string', '列车运行图', 'STRINGLINE · ' + (S.stats.trainCount || S.trains.length) + ' RUNS · ' + S.n + ' STATIONS', function (el) {
+        OR.charts.stringline(el, { selected: sel.trainID, onSelect: function (id) { S.selTrainManual = true; S.selTrain = id; OR.render(); }, planAll: S.planAll !== false });
+      });
+      fz('net-train', '列车 #' + sel.trainID, 'TRAIN DETAIL', function (el) {
+        el.innerHTML = '<div style="display:flex;height:100%;gap:20px">' +
+          '<div style="flex:0 0 36%;position:relative"><div id="fz-net-g" style="position:absolute;inset:0"></div></div>' +
+          '<div style="flex:1;position:relative"><div id="fz-net-p" style="position:absolute;inset:0"></div></div></div>';
+        OR.charts.gauge(U.$('#fz-net-g'), sel.lf * 100, 100, { color: U.loadColor(sel.lf), foot: 'LOAD %', detail: U.pct(sel.lf * 100, 0), detailSub: '负载率' });
+        OR.charts.area(U.$('#fz-net-p'), xs, [{ name: '在车', data: onboard, color: '#5ce1ff' }], { interval: 1 });
+      });
+      fz('net-load', '载客剖面', 'ONBOARD PROFILE · TRAIN #' + sel.trainID, function (el) {
+        OR.charts.init(el, option);
+      });
+      fz('net-dev', '到站偏差', 'ARRIVAL DEVIATION · ACTUAL − PLAN', function (el) {
+        OR.charts.barsH(el, devByStation, {});
+      });
+      fz('net-topo', '线路拓扑', 'LINE TOPOLOGY · ' + S.n + ' STATIONS', function (el) {
+        OR.charts.topology(el, { station: sel.stops && sel.stops[0] ? sel.stops[0].station : 0 });
+      });
+
+      return { destroy: function () { if (sl) sl.destroy(); if (topo) topo.destroy(); } };
+    }
+  };
+
+  function topoHTML(sel, big) {
+    var n = S.n, w = 1000, h = big ? 300 : 160, y = h / 2;
+    var pad = 30;
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%">';
+    svg += '<defs><linearGradient id="topoG" x1="0" x2="1"><stop offset="0" stop-color="#5ce1ff" stop-opacity=".15"/><stop offset=".5" stop-color="#e8edf7" stop-opacity=".8"/><stop offset="1" stop-color="#8b7cff" stop-opacity=".2"/></linearGradient></defs>';
+    // 上下行轨道
+    [y - 9, y + 9].forEach(function (yy) {
+      svg += '<path d="M' + pad + ' ' + yy + 'H' + (w - pad) + '" stroke="url(#topoG)" stroke-width="1.4" fill="none"/>';
+      svg += '<path d="M' + pad + ' ' + yy + 'H' + (w - pad) + '" stroke="#5ce1ff" stroke-width="1.2" fill="none" stroke-dasharray="3 10" opacity=".55">' +
+        '<animate attributeName="stroke-dashoffset" from="0" to="-26" dur="2.6s" repeatCount="indefinite"/></path>';
+    });
+    for (var i = 0; i < n; i++) {
+      var x = pad + (i + .5) * (w - pad * 2) / n;
+      var active = sel && sel.stops && sel.stops.some(function (s) { return s.station === i + 1; });
+      svg += '<line x1="' + x + '" y1="' + (y - 14) + '" x2="' + x + '" y2="' + (y + 14) + '" stroke="rgba(255,255,255,' + (active ? '.32' : '.12') + ')" stroke-width="1"/>';
+      svg += '<circle cx="' + x + '" cy="' + y + '" r="' + (active ? 3.2 : 2) + '" fill="' + (active ? '#5ce1ff' : 'rgba(232,237,247,.55)') + '"/>';
+      if (i % 2 === 0) svg += '<text x="' + x + '" y="' + (y + (big ? 34 : 28)) + '" fill="rgba(120,133,156,.8)" font-size="' + (big ? 11 : 8) + '" text-anchor="middle" font-family="Segoe UI,sans-serif">' + st2(i + 1) + '</text>';
+      if (big && (i === 0 || i === n - 1)) {
+        svg += '<text x="' + x + '" y="' + (y - 28) + '" fill="rgba(92,225,255,.7)" font-size="9" text-anchor="middle" font-family="Segoe UI,sans-serif">' + (i === 0 ? '端站' : '折返') + '</text>';
+      }
+    }
+    if (big) {
+      svg += '<text x="' + pad + '" y="' + 24 + '" fill="rgba(138,148,171,.8)" font-size="10" font-family="Segoe UI,sans-serif">上行 →</text>';
+      svg += '<text x="' + (w - pad) + '" y="' + (h - 14) + '" fill="rgba(138,148,171,.8)" font-size="10" text-anchor="end" font-family="Segoe UI,sans-serif">← 下行</text>';
+    }
+    svg += '</svg>';
+    return svg;
+  }
+
+  /* ========================================================================
+     客流
+     ===================================================================== */
+  function journeyStages() {
+    var total = S.stats.totalPassengers || 1;
+    var rows = [
+      { name: '已离站', value: S.byStatus['9'] || S.stats.totalDeparted || 0, color: '#42d49b' },
+      { name: '列车中', value: S.byStatus['5'] || Math.max(0, total - (S.stats.totalDeparted || 0) - (S.stats.totalAbandoned || 0)), color: '#53d8f5' },
+      { name: '弃乘', value: S.byStatus['10'] || S.stats.totalAbandoned || 0, color: '#ff7187' }
+    ];
+    var max = Math.max.apply(null, rows.map(function (r) { return r.value; }).concat([1]));
+    return '<div class="journey">' + rows.map(function (r) {
+      return '<div class="journey-row"><div class="journey-h"><span>' + r.name +
+        '</span><b>' + U.int(r.value) + ' <em>人</em></b></div>' +
+        '<div class="journey-track"><i style="width:' + (r.value / max * 100) +
+        '%;background:' + r.color + '"></i></div><span class="journey-pct">' +
+        U.pct(r.value / total * 100, 1) + ' 总乘客</span></div>';
+    }).join('') + '<div class="journey-foot"><span>总乘客</span><b>' +
+      U.int(S.stats.totalPassengers) + '</b><span>完成率</span><b>' +
+      U.pct(S.completion, 1) + '</b><span>弃乘率</span><b>' +
+      U.pct(S.abandonRate, 1) + '</b></div></div>';
+  }
+
+  R.demand = {
+    render: function (root) {
+      var parts = [
+        { name: '已离站', value: S.byStatus['9'] || 0, color: '#3ddc97' },
+        { name: '列车中', value: S.byStatus['5'] || 0, color: '#8b7cff' },
+        { name: '弃乘', value: S.byStatus['10'] || 0, color: '#ff6b81' }
+      ].filter(function (p) { return p.value > 0; });
+
+      var arr = stageSeries('arrivals');
+      var board = stageSeries('boardings');
+      var alight = stageSeries('alightings');
+
+      var rank = S.stationStats.slice().sort(function (a, b) { return b.peak - a.peak; }).slice(0, 8)
+        .map(function (s) { return { name: '站 ' + st2(s.id), value: s.peak }; });
+
+      root.innerHTML = '<div class="grid">' +
+        T({ id: 'dem-od', cls: 's7', k: 'FLOW', title: 'OD 弧流 · 起点 → 终点', src: 'P', body: 'demOd' }) +
+        T({ id: 'dem-donut', cls: 's5', k: 'COMPOSITION', title: '出站构成', src: 'P', body: 'demDonut' }) +
+        T({ id: 'dem-time', cls: 's4', k: 'RHYTHM', title: '到站与上车节律', src: 'P', body: 'demTime' }) +
+        T({ id: 'dem-dist', cls: 's4', k: 'DISTRIBUTION', title: '等待 / 行程双分布', src: 'P', body: 'demDist' }) +
+        T({ id: 'dem-rank', cls: 's4', k: 'RANK', title: '站点峰值在场 · TOP 8', src: 'P', body: 'demRank' }) +
+      '</div>';
+
+      var od = odMatrix(U.$('#demOd'));
+      U.$('#demDonut').innerHTML = journeyStages(parts);
+      OR.charts.area(U.$('#demTime'), stageTimes(), [
+        { name: '到达', data: arr, color: '#8b7cff' },
+        { name: '上车', data: board, color: '#5ce1ff' }
+      ], { legend: true, interval: 1 });
+      OR.charts.barsH(U.$('#demRank'), rank, {});
+
+      U.$('#demDist').innerHTML = '<div style="display:flex;flex-direction:column;height:100%">' +
+        '<div style="flex:1;position:relative;min-height:0"><div id="demDistW" style="position:absolute;inset:0"></div></div>' +
+        '<div style="flex:1;position:relative;min-height:0;border-top:1px solid rgba(255,255,255,.04)"><div id="demDistT" style="position:absolute;inset:0"></div></div></div>';
+      OR.charts.hist(U.$('#demDistW'), S.waitHist, { interval: 4, color: '#5ce1ff', label: function (k) { return Math.round(k / 60) + 'm'; } });
+      OR.charts.hist(U.$('#demDistT'), S.travelHist, { interval: 4, color: '#8b7cff', label: function (k) { return Math.round(k / 60) + 'm'; } });
+
+      fz('dem-od', 'OD 需求', 'ORIGIN–DESTINATION · ' + S.n + ' × ' + S.n + ' · 需求表口径', function (el) { odMatrix(el); });
+      fz('dem-donut', '出站构成', 'STATUS COMPOSITION', function (el) {
+        el.innerHTML = journeyStages(parts);
+      });
+      fz('dem-time', '到站与上车节律', 'ARRIVALS × BOARDINGS · 15 MIN', function (el) {
+        OR.charts.area(el, stageTimes(), [
+          { name: '到达', data: arr, color: '#8b7cff' },
+          { name: '上车', data: board, color: '#5ce1ff' },
+          { name: '下车', data: alight, color: '#ffb86b' }
+        ], { legend: true, interval: 0 });
+      });
+      fz('dem-dist', '等待 / 行程双分布', 'WAIT × TRAVEL', function (el) {
+        el.innerHTML = '<div style="display:flex;height:100%;gap:14px">' +
+          '<div style="flex:1;position:relative"><div id="fz-dw" style="position:absolute;inset:0"></div></div>' +
+          '<div style="flex:1;position:relative"><div id="fz-dt" style="position:absolute;inset:0"></div></div></div>';
+        OR.charts.hist(U.$('#fz-dw'), S.waitHist, { interval: 1, color: '#5ce1ff', label: function (k) { return Math.round(k / 60) + 'm'; } });
+        OR.charts.hist(U.$('#fz-dt'), S.travelHist, { interval: 1, color: '#8b7cff', label: function (k) { return Math.round(k / 60) + 'm'; } });
+      });
+      fz('dem-rank', '站点上车量', 'BOARDINGS BY STATION', function (el) { OR.charts.barsH(el, rank, {}); });
+
+      return { destroy: function () { if (od) od.destroy(); } };
+    }
+  };
+
+  /* ========================================================================
+     站台
+     ===================================================================== */
+  R.platform = {
+    render: function (root) {
+      var stations = (S.traceStations.length ? S.traceStations : [5, 12, 17]);
+      var station = S.traceStation && stations.indexOf(S.traceStation) >= 0 ? S.traceStation : stations[0];
+      S.traceStation = station;
+      var meta = (S.ds.traceMeta && S.ds.traceMeta[station]) || {};
+      if (meta.startTick != null && (S.t < meta.startTick || S.t > meta.endTick)) S.t = meta.startTick + 600;
+
+      OR.setBoardActions('<select class="sel" id="platStation" title="选择站台">' +
+        stations.map(function (s) {
+          return '<option value="' + s + '" ' + (s === station ? 'selected' : '') + '>站台 ' + st2(s) + ' · 轨迹</option>';
+        }).join('') + '</select>');
+      var selEl = U.$('#platStation');
+      if (selEl) selEl.addEventListener('change', function () {
+        S.traceStation = +this.value;
+        var m = S.ds.traceMeta[S.traceStation];
+        if (m) S.t = m.startTick + 600;
+        OR.go('run', 'platform');
+      });
+
+      root.innerHTML = '<div class="grid">' +
+        T({ id: 'plat-canvas', cls: 's8 plat-main', k: 'MICRO',
+          title: '站台微观回放 · 社会力连续坐标', src: 'P', body: 'platCanvas' },
+          '<div class="plat-hudbar">' +
+            '<span>当前 <b id="platHudTime">—</b></span>' +
+            '<span>可见乘客 <b id="platHudVisible">—</b></span>' +
+            '<span>轨迹窗口 <b id="platHudWindow">—</b></span>' +
+            '<span class="plat-train-state" id="platHudTrain">门洞状态 —</span>' +
+            '<span class="plat-dot-legend"><i class="train"></i>列车 <i class="wait"></i>候车 <i class="walk"></i>行走 ' +
+              '<i class="board"></i>上车 <i class="leave"></i>离站</span>' +
+          '</div>' +
+          '<div class="plat-canvas-host" id="platCanvasHost"></div>' +
+          '<div class="plat-eventstrip" id="platEventStrip"></div>') +
+        T({ id: 'plat-live', cls: 's4', k: 'LIVE', title: '实时读数', src: 'P', body: 'platLive' }) +
+        T({ id: 'plat-pool', cls: 's4', k: 'POOL', title: '在场人数曲线', src: 'P', body: 'platPool' }) +
+        T({ id: 'plat-doors', cls: 's4', k: 'DOORS', title: '门洞时序 · 8 门', src: 'P', body: 'platDoors' }) +
+        T({ id: 'plat-mix', cls: 's4', k: 'MIX', title: '当前候车时长构成', src: 'P', body: 'platMix' }) +
+      '</div>';
+
+      U.$('#platLive').innerHTML =
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 12px;height:100%;align-content:center">' +
+        ['在场', '候车', '上车中', '下车中', '离站中', '车门状态'].map(function (k, i) {
+          return '<div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:9px;color:#5b6479">' + k + '</span>' +
+            '<b id="platL' + i + '" style="font-size:19px;font-weight:300;font-variant-numeric:tabular-nums">—</b></div>';
+        }).join('') +
+        '</div>';
+
+      var plat = OR.charts.platform(U.$('#platCanvasHost'), { station: station });
+      var pulse = stationPulse(U.$('#platEventStrip'));
+
+      // 池量曲线
+      var pool = ((S.ds.series && S.ds.series.data && S.ds.series.data.pool) || [])[station - 1] || [];
+      var poolStep = (S.ds.series && S.ds.series.step) || 10;
+      var poolCanvas = poolCurve(U.$('#platPool'), pool, poolStep);
+
+      // 门洞时序
+      var doorsCanvas = doorLanes(U.$('#platDoors'));
+
+      // 状态构成
+      var mixChart = null;
+      var lastMix = 0;
+      var alive = true;
+      function renderMix(trace) {
+        if (!trace) return;
+        var t = U.clamp(S.t, trace.start, trace.end);
+        var bins = [
+          { name: '< 1 min', value: 0, color: '#3ddc97' },
+          { name: '1–3 min', value: 0, color: '#5ce1ff' },
+          { name: '> 3 min', value: 0, color: '#ffb86b' }
+        ];
+        var pool = 0;
+        trace.passengers.forEach(function (p) {
+          if (t < p.t0 || t > (p.t1 || p.t0)) return;
+          var st = OR.traceStatus(p, t);
+          if (st !== 2 && st !== 3) return;
+          pool++;
+          var age = t - p.t0;
+          if (age < 60) bins[0].value++;
+          else if (age < 180) bins[1].value++;
+          else bins[2].value++;
+        });
+        var parts = bins.filter(function (b) { return b.value > 0; });
+        if (!parts.length) return;
+        var data = parts.map(function (p) { return { name: p.name, value: p.value, itemStyle: { color: p.color } }; });
+        if (mixChart) {
+          mixChart.setOption({
+            series: [{ data: data }],
+            graphic: [
+              { type: 'text', left: 'center', top: '37%', style: { text: U.int(pool), fill: '#e8edf7', font: '300 20px "Segoe UI",system-ui', textAlign: 'center' } },
+              { type: 'text', left: 'center', top: '48%', style: { text: '候车 / 人', fill: '#5b6479', font: '8.5px "Segoe UI",system-ui', textAlign: 'center' } }
+            ]
+          });
+          return;
+        }
+        mixChart = OR.charts.donut(U.$('#platMix'), parts, { centerLabel: U.int(pool), centerSub: '候车 / 人' });
+      }
+      OR.loadTrace(station).then(function (trace) {
+        if (!alive) return;
+        renderMix(trace);
+      }).catch(function () {});
+
+      var lastLive = 0;
+      function tick(t, dt) {
+        plat.draw();
+        pulse.draw();
+        poolCanvas.draw();
+        doorsCanvas.draw();
+        if (performance.now() - lastLive > 500) {
+          lastLive = performance.now();
+          updateLive();
+          renderMix(S.traces[station]);
+        }
+      }
+      function updateLive() {
+        var trace = S.traces[station];
+        var t = U.clamp(S.t, trace ? trace.start : 0, trace ? trace.end : 0);
+        if (!trace) return;
+        var poolV = 0, st = {};
+        trace.passengers.forEach(function (p) {
+          if (t < p.t0 || t > (p.t1 || p.t0)) return;
+          poolV++;
+          var s = OR.traceStatus(p, t);
+          st[s] = (st[s] || 0) + 1;
+        });
+        var idx = Math.round(t - trace.start);
+        var counts = trace.counts && trace.counts.pool;
+        if (counts && counts[idx] != null) poolV = counts[idx];
+        var names = trace.statusNames || {};
+        var map = { 2: 'w', 3: 'w', 4: 'b', 6: 'a', 7: 'l', 8: 'l' };
+        var vals = [
+          poolV,
+          (st[2] || 0) + (st[3] || 0),
+          st[4] || 0,
+          st[6] || 0,
+          (st[7] || 0) + (st[8] || 0),
+          '—'
+        ];
+        // 门态
+        if (trace.doorRuns && trace.doorRuns.tick) {
+          var dv = 0;
+          for (var i = 0; i < trace.doorRuns.tick.length; i++) if (trace.doorRuns.tick[i] <= t) dv = Math.max(trace.doorRuns.left[i], trace.doorRuns.right[i]);
+          vals[5] = dv === 0 ? '关闭' : (dv === 1 ? '下车' : '上车');
+        }
+        vals.forEach(function (v, i) { var el = U.$('#platL' + i); if (el) el.textContent = v; });
+        var ht = U.$('#platHudTime'), hv = U.$('#platHudVisible');
+        var hw = U.$('#platHudWindow'), hs = U.$('#platHudTrain');
+        if (ht) ht.textContent = U.clock(t);
+        if (hv) hv.textContent = drawnCount(trace, t);
+        if (hw) hw.textContent = U.clock(trace.start).slice(0, 5) + '–' + U.clock(trace.end).slice(0, 5);
+        if (hs) {
+          var dtxt = doorText(dvState(trace, t));
+          hs.textContent = '门洞状态 ' + dtxt;
+          hs.classList.toggle('active', dtxt !== '关闭');
+        }
+      }
+
+      function drawnCount(trace, t) {
+        var n = 0;
+        trace.passengers.forEach(function (p) {
+          if (t >= p.t0 && t <= (p.t1 || p.t0)) n++;
+        });
+        return n;
+      }
+
+      function dvState(trace, t) {
+        var dv = 0;
+        if (trace.doorRuns && trace.doorRuns.tick) {
+          for (var i = 0; i < trace.doorRuns.tick.length; i++) {
+            if (trace.doorRuns.tick[i] <= t) {
+              dv = Math.max(trace.doorRuns.left[i], trace.doorRuns.right[i]);
+            }
+          }
+        }
+        return dv;
+      }
+
+      function doorText(v) { return v === 0 ? '关闭' : (v === 1 ? '下车' : '上车'); }
+      updateLive();
+
+      fz('plat-canvas', '站台微观回放', 'PLATFORM ' + st2(station) + ' · SOCIAL FORCE', function (el) {
+        el.innerHTML = '<div class="plat-canvas-host" style="position:absolute;inset:0"></div>';
+        var p = OR.charts.platform(U.$('.plat-canvas-host', el), { station: station });
+        var raf = OR.charts.anim(function () { p.draw(); });
+      });
+      fz('plat-live', '实时读数', 'LIVE COUNTERS', function (el) {
+        el.innerHTML = '<div class="empty"><b>数据在站台页实时更新</b><span>拖动底部时间轴观察各状态人数变化</span></div>';
+      });
+      fz('plat-pool', '在场人数曲线', 'POOL · ' + st2(station) + ' STATION', function (el) {
+        var c = poolCurve(el, pool, poolStep);
+        var a = OR.charts.anim(function () { c.draw(); });
+      });
+      fz('plat-doors', '门洞时序', 'DOOR STATE · LEFT / RIGHT', function (el) {
+        var c = doorLanes(el);
+        var a = OR.charts.anim(function () { c.draw(); });
+      });
+      fz('plat-mix', '当前候车时长构成', 'WAIT AGE', function (el) {
+        el.innerHTML = '<div class="empty"><b>实时构成</b><span>见站台页的环图；随全局时钟更新</span></div>';
+      });
+
+      return {
+        tick: tick,
+        destroy: function () { alive = false; if (plat) plat.destroy(); if (mixChart) { try { mixChart.dispose(); } catch (e) {} } }
+      };
+    }
+  };
+
+  /* ---------- 站台人数与列车活动带（canvas） ---------- */
+  function stationPulse(el) {
+    var cv = document.createElement('canvas');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    el.innerHTML = ''; el.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var W = 1, H = 1;
+    function resize() {
+      var dpr = Math.min(2, devicePixelRatio || 1);
+      W = Math.max(10, el.clientWidth); H = Math.max(8, el.clientHeight);
+      cv.width = W * dpr; cv.height = H * dpr;
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    U.onResize(el, resize); resize();
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      var trace = S.traces[S.traceStation];
+      if (!trace || !trace.counts || !trace.counts.pool) return;
+      var vals = trace.counts.pool;
+      var max = Math.max.apply(null, vals) || 1;
+      var pad = 7, top = 3, bottom = H - 5;
+      var x = function (i) { return pad + i * (W - pad * 2) / Math.max(1, vals.length - 1); };
+      var y = function (v) { return bottom - (v / max) * (bottom - top - 1); };
+      ctx.fillStyle = 'rgba(83,216,245,.035)';
+      ctx.fillRect(pad, top, W - pad * 2, bottom - top);
+      ctx.beginPath();
+      vals.forEach(function (v, i) {
+        if (i === 0) ctx.moveTo(x(i), y(v)); else ctx.lineTo(x(i), y(v));
+      });
+      ctx.strokeStyle = 'rgba(83,216,245,.7)'; ctx.lineWidth = 1; ctx.stroke();
+      var dr = trace.doorRuns;
+      if (dr && dr.tick) {
+        for (var i = 0; i < dr.tick.length; i++) {
+          var t0 = Math.max(trace.start, dr.tick[i]);
+          var t1 = Math.min(trace.end, dr.tick[i + 1] != null ? dr.tick[i + 1] : trace.end);
+          var v = Math.max(dr.left[i], dr.right[i]);
+          if (!v || t1 <= t0) continue;
+          ctx.fillStyle = v === 1 ? 'rgba(242,177,92,.55)' : 'rgba(66,212,155,.55)';
+          var x0 = x((t0 - trace.start) / Math.max(1, trace.end - trace.start) * (vals.length - 1));
+          var x1 = x((t1 - trace.start) / Math.max(1, trace.end - trace.start) * (vals.length - 1));
+          ctx.fillRect(x0, bottom - 2, Math.max(1, x1 - x0), 2);
+        }
+      }
+      var cx = x((U.clamp(S.t, trace.start, trace.end) - trace.start) /
+        Math.max(1, trace.end - trace.start) * (vals.length - 1));
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, 1); ctx.lineTo(cx, bottom); ctx.stroke();
+      ctx.fillStyle = 'rgba(104,120,141,.85)'; ctx.font = '7px Segoe UI'; ctx.textAlign = 'left';
+      ctx.fillText('人数活动带', pad + 2, 8);
+      ctx.textAlign = 'right';
+      ctx.fillText('绿=上车 · 橙=下车', W - pad, 8);
+    }
+    return { draw: draw };
+  }
+
+  /* ---------- 池量曲线（canvas） ---------- */
+  function poolCurve(el, values, step) {
+    var cv = document.createElement('canvas');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    el.innerHTML = ''; el.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var W = 1, H = 1;
+    function resize() {
+      var dpr = Math.min(2, devicePixelRatio || 1);
+      W = Math.max(10, el.clientWidth); H = Math.max(10, el.clientHeight);
+      cv.width = W * dpr; cv.height = H * dpr;
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    U.onResize(el, resize); resize();
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      if (!values.length) return;
+      var max = Math.max.apply(null, values) || 1;
+      var pad = 6, bottom = H - 12;
+      var x = function (i) { return pad + i * (W - pad * 2) / (values.length - 1); };
+      var y = function (v) { return bottom - (v / max) * (H - 20); };
+      var grd = ctx.createLinearGradient(0, 0, 0, H);
+      grd.addColorStop(0, 'rgba(92,225,255,.28)');
+      grd.addColorStop(1, 'rgba(92,225,255,0)');
+      ctx.beginPath();
+      values.forEach(function (v, i) { var xx = x(i), yy = y(v); if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); });
+      ctx.lineTo(W - pad, bottom); ctx.lineTo(pad, bottom); ctx.closePath();
+      ctx.fillStyle = grd; ctx.fill();
+      ctx.beginPath();
+      values.forEach(function (v, i) { var xx = x(i), yy = y(v); if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); });
+      ctx.strokeStyle = 'rgba(92,225,255,.85)'; ctx.lineWidth = 1.2; ctx.stroke();
+      // 当前时刻
+      var ti = S.t / step;
+      if (ti >= 0 && ti < values.length) {
+        var cx = x(ti);
+        ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(cx, 2); ctx.lineTo(cx, bottom); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(92,225,255,.95)'; ctx.beginPath(); ctx.arc(cx, y(values[Math.round(ti)]), 2.2, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(120,133,156,.8)'; ctx.font = '8px Segoe UI'; ctx.textAlign = 'left';
+      ctx.fillText('峰值 ' + max, pad + 2, 10);
+      ctx.textAlign = 'right'; ctx.fillText('每 ' + step + 's 采样', W - pad, H - 2);
+    }
+    return { draw: draw };
+  }
+
+  /* ---------- 门洞时序（canvas） ---------- */
+  function doorLanes(el) {
+    var cv = document.createElement('canvas');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    el.innerHTML = ''; el.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var W = 1, H = 1;
+    function resize() {
+      var dpr = Math.min(2, devicePixelRatio || 1);
+      W = Math.max(10, el.clientWidth); H = Math.max(10, el.clientHeight);
+      cv.width = W * dpr; cv.height = H * dpr;
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    U.onResize(el, resize); resize();
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      var trace = S.trace || S.traces[S.traceStation];
+      if (!trace || !trace.doorRuns) {
+        ctx.fillStyle = 'rgba(138,148,171,.7)'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText('轨迹加载中…', W / 2, H / 2);
+        return;
+      }
+      var dr = trace.doorRuns, start = trace.start, end = trace.end;
+      var L = 34, R = 12, T = 12, B = 16;
+      var X = function (t) { return L + (t - start) / (end - start) * (W - L - R); };
+      var rows = [{ k: 'left', label: '上行侧' }, { k: 'right', label: '下行侧' }];
+      var rowH = (H - T - B) / rows.length;
+      rows.forEach(function (r, ri) {
+        var yy = T + ri * rowH;
+        ctx.fillStyle = 'rgba(120,133,156,.8)'; ctx.font = '8px Segoe UI'; ctx.textAlign = 'right';
+        ctx.fillText(r.label, L - 6, yy + rowH / 2 + 3);
+        for (var i = 0; i < dr.tick.length; i++) {
+          var t0 = dr.tick[i];
+          if (t0 < start) continue;
+          var t1 = dr.tick[i + 1] != null ? dr.tick[i + 1] : end;
+          var state = dr[r.k][i];
+          if (state === 0) continue;
+          ctx.fillStyle = state === 1 ? 'rgba(255,184,107,.55)' : 'rgba(61,220,151,.55)';
+          var x0 = X(t0), x1 = X(Math.min(t1, end));
+          ctx.fillRect(x0, yy + 2, Math.max(1, x1 - x0), rowH - 6);
+        }
+      });
+      var cx = X(U.clamp(S.t, start, end));
+      ctx.strokeStyle = 'rgba(92,225,255,.8)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, 2); ctx.lineTo(cx, H - B); ctx.stroke();
+      ctx.fillStyle = 'rgba(120,133,156,.7)'; ctx.font = '7px Segoe UI'; ctx.textAlign = 'left';
+      ctx.fillText(U.clock(start).slice(0, 5), L, H - 3);
+      ctx.textAlign = 'center';
+      ctx.fillText(U.clock((start + end) / 2).slice(0, 5), (L + W - R) / 2, H - 3);
+      ctx.textAlign = 'right';
+      ctx.fillText(U.clock(end).slice(0, 5), W - R, H - 3);
+      ctx.fillStyle = 'rgba(120,133,156,.62)';
+      ctx.fillText('橙=下车 · 绿=上车', W - R, 10);
+    }
+    return { draw: draw };
+  }
+
+  /* ========================================================================
+     Runtime overview: one operating-stage component, two mount sizes
+     ===================================================================== */
+  function registerOverviewFocuses() {
+    OR.registerFocus('wall-ribbon', function () {
+      return {
+        title: '全线运营舞台',
+        sub: 'OPERATING STAGE · ' + S.n + ' STATIONS',
+        foot: '当前场景 · ' + S.n + ' 站 / ' + (S.stats.trainCount || S.trains.length) +
+          ' 车次 · 列车与站台共用同次回放时刻',
+        render: function (body) {
+          body.classList.add('flush');
+          var stage = OR.OpsStage.mount(body, {
+            mode: 'focus',
+            defaultSide: 'train',
+            autoSelectHot: true
+          });
+          return stage ? stage.destroy : null;
+        }
+      };
+    });
+
+    OR.registerFocus('wall-heat', function () {
+      return {
+        title: '站台压力热区',
+        sub: 'STATION PRESSURE · ' + S.n + ' × ' + S.stageCount,
+        render: function (body) {
+          body.innerHTML = '<div id="ops-focus-heat" style="position:absolute;inset:12px"></div>';
+          var host = U.$('#ops-focus-heat', body);
+          var rows = S.stationStats[0].stages.map(function (x, ci) {
+            return {
+              label: U.clock(ci * S.stageSec).slice(0, 5),
+              values: S.stationStats.map(function (s) { return (s.stages[ci] && s.stages[ci].poolPeak) || 0; })
+            };
+          });
+          OR.charts.heat(host, rows, {
+            max: S.maxPool,
+            xLabels: [1, Math.round(S.n * .25), Math.round(S.n * .5), Math.round(S.n * .75), S.n].map(function (v) {
+              return 'S' + String(v).padStart(2, '0');
+            }),
+            tip: function (r, ci, v) {
+              return r.label + ' · 站 ' + String(ci + 1).padStart(2, '0') + ' · 峰值 ' + v + ' 人';
+            }
+          });
+        }
+      };
+    });
+
+    OR.registerFocus('wall-wait', function () {
+      return {
+        title: '等待时长分布',
+        sub: 'WAIT HISTOGRAM · 60s BINS',
+        render: function (body) {
+          body.innerHTML = '<div id="ops-focus-wait" style="position:absolute;inset:12px"></div>';
+          var meanIdx = 0, best = 1e9;
+          S.waitHist.forEach(function (r, i) {
+            var d = Math.abs(r.k - (S.stats.averageWaitTime || 0));
+            if (d < best) { best = d; meanIdx = i; }
+          });
+          OR.charts.hist(U.$('#ops-focus-wait', body), S.waitHist, {
+            interval: 0, color: '#5ce1ff', unit: '人', meanIndex: meanIdx,
+            label: function (k) { return Math.round(k / 60) + 'm'; },
+            tipTitle: function (k) { return '等待 ' + Math.round(k / 60) + ' 分钟'; }
+          });
+        }
+      };
+    });
+  }
+
+  R.wall = {
+    render: function (root) {
+      registerOverviewFocuses();
+      return OR.OpsStage.mount(root, {
+        mode: 'overview',
+        defaultSide: 'summary',
+        autoSelectHot: false
+      });
+    }
+  };
+})();

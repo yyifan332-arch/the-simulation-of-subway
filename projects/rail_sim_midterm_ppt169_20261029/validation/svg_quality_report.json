@@ -1,0 +1,1100 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "final",
+  "target": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "852fe70bcd82ca2645b45e6fef48b111ecaaa786714e739b6453cd7607098406",
+    "file_count": 13,
+    "files": [
+      {
+        "file": "01_cover.svg",
+        "sha256": "2ae5a453a04fc74d28097ad2b80e8a8ae639bafdc42afdf95f437b7b3457f9fe"
+      },
+      {
+        "file": "02_midterm_result.svg",
+        "sha256": "b4d0b6fe2ec3d84486f428ee297224a1c2f849a85c4bdd524063cab2a0c3a651"
+      },
+      {
+        "file": "03_architecture.svg",
+        "sha256": "d5717cba4d977d0b38162bb82d8e9a1504ad9540489c3eba1f31d5117d5d5c79"
+      },
+      {
+        "file": "04_core_engine.svg",
+        "sha256": "c44eaac56a71f891398aab1d1522826ee0ab0d7999cbcbc2ef8cc459a5cc7db9"
+      },
+      {
+        "file": "05_capability_matrix.svg",
+        "sha256": "fdec2dc2c1b656cff9d8002758e36416f0b37face5d2d799e73d1ba401053944"
+      },
+      {
+        "file": "06_frontend_tour.svg",
+        "sha256": "8e2bf7aa79300dbc042d98fab157b993346a5a86b3e0e498ab05a5101ae58a44"
+      },
+      {
+        "file": "07_conflict_loop.svg",
+        "sha256": "2a03c5959b77923107115e577640f4376b39b888307f0931635d28ae7d8a8431"
+      },
+      {
+        "file": "08_next_stage.svg",
+        "sha256": "ba4d241e93da9e9fbe2d30b9b2b94561c83e2686c3765058ce7b035577760ff5"
+      },
+      {
+        "file": "09_performance_evidence.svg",
+        "sha256": "14a442ac6dfbc6de2a33ca7619a5b3a94aa117455cfcf25665adc34c1a222931"
+      },
+      {
+        "file": "10_full_capability.svg",
+        "sha256": "11df2817cf91bfd66290fa7f3fd38456b96bdb2f71dc97c822d4dcbf6c73f9be"
+      },
+      {
+        "file": "11_api_map.svg",
+        "sha256": "3ada3663d9776f81f6b70007a1a7fc3b16dcf6a275fac31fa2546413194747ed"
+      },
+      {
+        "file": "12_team_plan.svg",
+        "sha256": "7e2743744157089f0a03abebfcaa9f88ad55866aa4e82e7b03fcbd8b2d48b56c"
+      },
+      {
+        "file": "13_thanks.svg",
+        "sha256": "51652f75f12c750f610a274e974c8ed3acb209dbb774dee50556d7cf8aef7ad1"
+      }
+    ]
+  },
+  "summary": {
+    "total": 13,
+    "passed": 12,
+    "warnings": 1,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 1,
+      "issues": [
+        {
+          "file": "05_capability_matrix.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (4 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): p05-legend:font-size None -> '20'; text[70]:font-size '20' -> None; text[71]:font-size '20' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        }
+      ]
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {
+      "#344C69": [
+        "05_capability_matrix.svg",
+        "09_performance_evidence.svg",
+        "10_full_capability.svg"
+      ],
+      "#39786B": [
+        "04_core_engine.svg"
+      ],
+      "#566B84": [
+        "01_cover.svg",
+        "02_midterm_result.svg",
+        "03_architecture.svg",
+        "04_core_engine.svg",
+        "06_frontend_tour.svg",
+        "08_next_stage.svg"
+      ],
+      "#6C5EA7": [
+        "03_architecture.svg"
+      ],
+      "#8B5B15": [
+        "02_midterm_result.svg",
+        "03_architecture.svg",
+        "07_conflict_loop.svg"
+      ],
+      "#8FA4BA": [
+        "01_cover.svg"
+      ],
+      "#A9B7C7": [
+        "04_core_engine.svg"
+      ],
+      "#B8C6D6": [
+        "01_cover.svg",
+        "13_thanks.svg"
+      ],
+      "#BAC8D8": [
+        "04_core_engine.svg"
+      ],
+      "#C4D0DD": [
+        "02_midterm_result.svg",
+        "06_frontend_tour.svg",
+        "07_conflict_loop.svg"
+      ],
+      "#DCE5EF": [
+        "05_capability_matrix.svg",
+        "08_next_stage.svg",
+        "09_performance_evidence.svg",
+        "10_full_capability.svg",
+        "11_api_map.svg",
+        "13_thanks.svg"
+      ],
+      "#EAF0F6": [
+        "05_capability_matrix.svg",
+        "09_performance_evidence.svg",
+        "10_full_capability.svg"
+      ],
+      "#FFFFFF": [
+        "08_next_stage.svg"
+      ]
+    },
+    "fonts": {},
+    "sizes": {
+      "220": [
+        "01_cover.svg"
+      ]
+    }
+  },
+  "carrier_receipt": {
+    "scope": "informational-not-a-quota",
+    "pages": 13,
+    "totals": {
+      "text_elements": 318,
+      "image_placements": 17,
+      "icons": 0,
+      "svg_geometry_elements": 167,
+      "preset_shapes": 0,
+      "page_frame_elements": 0,
+      "marker_uses": 15,
+      "inline_emphasis_runs": 0,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "pages_with": {
+      "images": 13,
+      "icons": 0,
+      "presets": 0,
+      "charts": 0,
+      "tables": 3,
+      "formulas": 0,
+      "inline_emphasis_runs": 0,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "relationship_pages": 0,
+    "geometry_elements": {
+      "circle": 12,
+      "ellipse": 0,
+      "line": 91,
+      "path": 0,
+      "polygon": 0,
+      "polyline": 0,
+      "rect": 64
+    },
+    "preset_names": {},
+    "native_objects": {
+      "chart": 0,
+      "formula_block": 0,
+      "formula_inline": 0,
+      "other": 0,
+      "table": 3
+    },
+    "image_page_max_frame_share_range": [
+      0.0149,
+      0.4556
+    ]
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "01_cover.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\01_cover.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 12,
+          "images": {
+            "placements": 2,
+            "files": [
+              "15_network_focus.png",
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.1702
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 3,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 4,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, Microsoft YaHei",
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 12,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#566B84",
+            "#8FA4BA",
+            "#B8C6D6"
+          ]
+        },
+        "sparse_typography_sizes": {
+          "220": 1
+        }
+      },
+      "passed": true,
+      "source_sha256": "2ae5a453a04fc74d28097ad2b80e8a8ae639bafdc42afdf95f437b7b3457f9fe"
+    },
+    {
+      "file": "02_midterm_result.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\02_midterm_result.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 16,
+          "images": {
+            "placements": 2,
+            "files": [
+              "00_overview.png",
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.3752
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 3,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 4,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 16,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#566B84",
+            "#8B5B15",
+            "#C4D0DD"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "b4d0b6fe2ec3d84486f428ee297224a1c2f849a85c4bdd524063cab2a0c3a651"
+    },
+    {
+      "file": "03_architecture.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\03_architecture.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 22,
+          "images": {
+            "placements": 1,
+            "files": [
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.0149
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 8,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 9,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 6
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, Microsoft YaHei",
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 22,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#566B84",
+            "#6C5EA7",
+            "#8B5B15"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "d5717cba4d977d0b38162bb82d8e9a1504ad9540489c3eba1f31d5117d5d5c79"
+    },
+    {
+      "file": "04_core_engine.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\04_core_engine.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 31,
+          "images": {
+            "placements": 1,
+            "files": [
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.0149
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 5,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 5,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, Microsoft YaHei",
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 31,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#39786B",
+            "#566B84",
+            "#A9B7C7",
+            "#BAC8D8"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "c44eaac56a71f891398aab1d1522826ee0ab0d7999cbcbc2ef8cc459a5cc7db9"
+    },
+    {
+      "file": "05_capability_matrix.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\05_capability_matrix.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (4 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): p05-legend:font-size None -> '20'; text[70]:font-size '20' -> None; text[71]:font-size '20' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 39,
+          "images": {
+            "placements": 1,
+            "files": [
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.0149
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 7,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 14,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 1,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 39,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#344C69",
+            "#DCE5EF",
+            "#EAF0F6"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "fdec2dc2c1b656cff9d8002758e36416f0b37face5d2d799e73d1ba401053944"
+    },
+    {
+      "file": "06_frontend_tour.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\06_frontend_tour.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 15,
+          "images": {
+            "placements": 2,
+            "files": [
+              "03_platform.png",
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.4556
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 3,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 4,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 15,
+        "tspan_elements": 2,
+        "contextual_values": {
+          "colors": [
+            "#566B84",
+            "#C4D0DD"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "8e2bf7aa79300dbc042d98fab157b993346a5a86b3e0e498ab05a5101ae58a44"
+    },
+    {
+      "file": "07_conflict_loop.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\07_conflict_loop.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 22,
+          "images": {
+            "placements": 2,
+            "files": [
+              "06_diagnose.png",
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.3164
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 4,
+              "ellipse": 0,
+              "line": 5,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 3
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, Microsoft YaHei",
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 22,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#8B5B15",
+            "#C4D0DD"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "2a03c5959b77923107115e577640f4376b39b888307f0931635d28ae7d8a8431"
+    },
+    {
+      "file": "08_next_stage.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\08_next_stage.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 31,
+          "images": {
+            "placements": 1,
+            "files": [
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.0149
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 4,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, Microsoft YaHei",
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 31,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#566B84",
+            "#DCE5EF",
+            "#FFFFFF"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "ba4d241e93da9e9fbe2d30b9b2b94561c83e2686c3765058ce7b035577760ff5"
+    },
+    {
+      "file": "09_performance_evidence.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\09_performance_evidence.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 31,
+          "images": {
+            "placements": 1,
+            "files": [
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.0149
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 6,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 12,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 1,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 31,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#344C69",
+            "#DCE5EF",
+            "#EAF0F6"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "14a442ac6dfbc6de2a33ca7619a5b3a94aa117455cfcf25665adc34c1a222931"
+    },
+    {
+      "file": "10_full_capability.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\10_full_capability.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 54,
+          "images": {
+            "placements": 1,
+            "files": [
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.0149
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 9,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 18,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 1,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 54,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#344C69",
+            "#DCE5EF",
+            "#EAF0F6"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "11df2817cf91bfd66290fa7f3fd38456b96bdb2f71dc97c822d4dcbf6c73f9be"
+    },
+    {
+      "file": "11_api_map.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\11_api_map.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 17,
+          "images": {
+            "placements": 1,
+            "files": [
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.0149
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 9,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 8,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 6
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 17,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#DCE5EF"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "3ada3663d9776f81f6b70007a1a7fc3b16dcf6a275fac31fa2546413194747ed"
+    },
+    {
+      "file": "12_team_plan.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\12_team_plan.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 25,
+          "images": {
+            "placements": 1,
+            "files": [
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.0149
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 1,
+              "circle": 4,
+              "ellipse": 0,
+              "line": 6,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, Microsoft YaHei",
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 25,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "7e2743744157089f0a03abebfcaa9f88ad55866aa4e82e7b03fcbd8b2d48b56c"
+    },
+    {
+      "file": "13_thanks.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\13_thanks.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 3,
+          "images": {
+            "placements": 1,
+            "files": [
+              "bjtu_logo.png"
+            ],
+            "max_frame_share": 0.036
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 2,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 3,
+        "tspan_elements": 0,
+        "contextual_values": {
+          "colors": [
+            "#B8C6D6",
+            "#DCE5EF"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "51652f75f12c750f610a274e974c8ed3acb209dbb774dee50556d7cf8aef7ad1"
+    }
+  ]
+}

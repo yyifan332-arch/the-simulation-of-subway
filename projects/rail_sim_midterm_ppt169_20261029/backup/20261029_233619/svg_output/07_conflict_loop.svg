@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="28">
+  <defs>
+    <marker id="p07-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8" fill="none" stroke="#5CE1FF" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="#05070C"/>
+
+  <g id="p07-title" data-pptx-bounds="64 32 1152 118">
+    <text x="64" y="78" font-size="52" font-weight="bold" fill="#E8EDF7">冲突识别不是静态报表<tspan x="64" dy="52" fill="#5CE1FF">规则方案下发后全量重跑并复核</tspan></text>
+  </g>
+
+  <g id="p07-video" data-pptx-bounds="64 154 720 405">
+    <image href="../images/06_diagnose.png" x="64" y="154" width="720" height="405"
+           preserveAspectRatio="xMidYMid meet"/>
+    <rect x="64" y="154" width="720" height="405" fill="none" stroke="#2A384A"/>
+    <rect x="64" y="503" width="720" height="56" fill="#05070C" fill-opacity="0.90"/>
+    <use data-icon="tabler-outline/player-play" x="82" y="516" width="28" height="28" fill="#FFB86B" stroke-width="2"/>
+    <text x="122" y="536" font-size="20" fill="#E8EDF7">C1 冲突 → 下发调整 → 重跑 → 复核</text>
+    <text x="764" y="550" font-size="16" fill="#8A94AB" text-anchor="end">12 s · MUTED LOOP</text>
+  </g>
+
+  <g id="p07-loop" data-pptx-bounds="816 154 400 405">
+    <text x="816" y="180" font-size="16" fill="#8A94AB" letter-spacing="2">CLOSED LOOP</text>
+    <circle cx="906" cy="238" r="24" fill="#0B111B" stroke="#FF6B81" stroke-width="2"/>
+    <text x="906" y="245" font-family="Consolas, Microsoft YaHei" font-size="18" fill="#FF6B81" text-anchor="middle">1</text>
+    <text x="950" y="232" font-size="26" font-weight="bold" fill="#E8EDF7">识别冲突</text>
+    <text x="950" y="260" font-size="18" fill="#8A94AB">C1 安全间隔 / C2 容量</text>
+
+    <circle cx="906" cy="326" r="24" fill="#0B111B" stroke="#FFB86B" stroke-width="2"/>
+    <text x="906" y="333" font-family="Consolas, Microsoft YaHei" font-size="18" fill="#FFB86B" text-anchor="middle">2</text>
+    <text x="950" y="320" font-size="26" font-weight="bold" fill="#E8EDF7">生成方案</text>
+    <text x="950" y="348" font-size="18" fill="#8A94AB">调整为 130 秒间隔</text>
+
+    <circle cx="906" cy="414" r="24" fill="#0B111B" stroke="#5CE1FF" stroke-width="2"/>
+    <text x="906" y="421" font-family="Consolas, Microsoft YaHei" font-size="18" fill="#5CE1FF" text-anchor="middle">3</text>
+    <text x="950" y="408" font-size="26" font-weight="bold" fill="#E8EDF7">全量重跑</text>
+    <text x="950" y="436" font-size="18" fill="#8A94AB">参数写入引擎并重算</text>
+
+    <circle cx="906" cy="502" r="24" fill="#0B111B" stroke="#3DDC97" stroke-width="2"/>
+    <text x="906" y="509" font-family="Consolas, Microsoft YaHei" font-size="18" fill="#3DDC97" text-anchor="middle">4</text>
+    <text x="950" y="496" font-size="26" font-weight="bold" fill="#E8EDF7">自动复核</text>
+    <text x="950" y="524" font-size="18" fill="#8A94AB">C1 恢复正常</text>
+
+    <line x1="906" y1="264" x2="906" y2="294" stroke="#5CE1FF" stroke-width="2" marker-end="url(#p07-arrow)"/>
+    <line x1="906" y1="352" x2="906" y2="382" stroke="#5CE1FF" stroke-width="2" marker-end="url(#p07-arrow)"/>
+    <line x1="906" y1="440" x2="906" y2="470" stroke="#5CE1FF" stroke-width="2" marker-end="url(#p07-arrow)"/>
+  </g>
+
+  <g id="p07-caveat" data-pptx-bounds="64 580 1152 58">
+    <rect x="64" y="580" width="1152" height="58" rx="8" fill="#FFB86B" fill-opacity="0.08"/>
+    <text x="82" y="606" font-size="20" fill="#FFD2A0">这是“分析层规则疏解 + 人工确认 + 引擎全量重跑”，不是全局自动优化，也不是断点续算。</text>
+    <text x="82" y="628" font-size="16" fill="#8A94AB">C6 区间通过能力仍无模型；未建模项在界面中明确标为待补。</text>
+  </g>
+
+  <g id="p07-footer" data-pptx-bounds="64 670 1152 30">
+    <text x="64" y="690" font-size="16" fill="#8A94AB">约束范围：C1–C7 · 规则动作真实下发</text>
+    <text x="1216" y="690" font-size="16" fill="#8A94AB" text-anchor="end">07 / 12</text>
+  </g>
+</svg>

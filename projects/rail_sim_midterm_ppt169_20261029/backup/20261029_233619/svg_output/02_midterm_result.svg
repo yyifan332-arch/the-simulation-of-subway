@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="28">
+  <rect width="1280" height="720" fill="#05070C"/>
+
+  <g id="p02-title" data-pptx-bounds="64 32 1152 118">
+    <text x="64" y="78" font-size="52" font-weight="bold" fill="#E8EDF7">中期阶段已形成闭环原型<tspan x="64" dy="52" fill="#5CE1FF">能跑 · 能看 · 能调</tspan></text>
+  </g>
+
+  <g id="p02-evidence" data-pptx-bounds="64 162 340 430">
+    <g id="p02-run">
+      <use data-icon="tabler-outline/activity" x="64" y="170" width="34" height="34" fill="#3DDC97" stroke-width="2"/>
+      <text x="112" y="198" font-size="32" font-weight="bold" fill="#E8EDF7">能跑</text>
+      <text x="64" y="238" font-size="20" fill="#AEB9CC">20 站 · 40 000 乘客 · 112 列车</text>
+      <text x="64" y="268" font-size="20" fill="#AEB9CC">427 691 个事件 · 1 秒粒度</text>
+    </g>
+    <line x1="64" y1="304" x2="404" y2="304" stroke="#1C2635"/>
+    <g id="p02-see">
+      <use data-icon="tabler-outline/layout-dashboard" x="64" y="316" width="34" height="34" fill="#5CE1FF" stroke-width="2"/>
+      <text x="112" y="344" font-size="32" font-weight="bold" fill="#E8EDF7">能看</text>
+      <text x="64" y="384" font-size="20" fill="#AEB9CC">3 块板 · 10 个透镜 · 3 站轨迹</text>
+      <text x="64" y="414" font-size="20" fill="#AEB9CC">REST 自检 33 / 33 通过</text>
+    </g>
+    <line x1="64" y1="450" x2="404" y2="450" stroke="#1C2635"/>
+    <g id="p02-tune">
+      <use data-icon="tabler-outline/adjustments-horizontal" x="64" y="462" width="34" height="34" fill="#FFB86B" stroke-width="2"/>
+      <text x="112" y="490" font-size="32" font-weight="bold" fill="#E8EDF7">能调</text>
+      <text x="64" y="530" font-size="20" fill="#AEB9CC">间隔 / 快车 / 折返 / 扰动</text>
+      <text x="64" y="560" font-size="20" fill="#AEB9CC">冲突校核 → 规则方案 → 重跑</text>
+    </g>
+  </g>
+
+  <g id="p02-live-evidence" data-pptx-bounds="432 162 784 441">
+    <image href="../images/00_overview.png" x="432" y="162" width="784" height="441"
+           preserveAspectRatio="xMidYMid meet"/>
+    <rect x="432" y="162" width="784" height="441" fill="none" stroke="#2A384A"/>
+    <rect x="456" y="180" width="154" height="30" rx="6" fill="#05070C" fill-opacity="0.88"/>
+    <text x="472" y="201" font-size="16" fill="#5CE1FF">LIVE DATA · ORBIT</text>
+  </g>
+
+  <g id="p02-caveat" data-pptx-bounds="64 612 1152 40">
+    <rect x="64" y="612" width="1152" height="40" rx="8" fill="#FFB86B" fill-opacity="0.08"/>
+    <text x="82" y="639" font-size="20" fill="#FFD2A0">口径：当前为双后端独立推演后按字段权威合并，尚不是单进程客流—车流强耦合。</text>
+  </g>
+
+  <g id="p02-footer" data-pptx-bounds="64 670 1152 30">
+    <text x="64" y="690" font-size="16" fill="#8A94AB">数据来源：当前 composite 数据集与浏览器实测</text>
+    <text x="1216" y="690" font-size="16" fill="#8A94AB" text-anchor="end">02 / 12</text>
+  </g>
+</svg>

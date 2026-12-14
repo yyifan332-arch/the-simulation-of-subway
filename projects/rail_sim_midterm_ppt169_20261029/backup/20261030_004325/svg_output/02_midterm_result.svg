@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="24">
+  <rect width="1280" height="720" fill="#F5F7FA"/>
+
+  <g id="p02-header" data-pptx-bounds="0 0 1280 64">
+    <text x="64" y="34" font-size="18" font-weight="bold" fill="#2E6697">01 中期结论</text>
+    <text x="250" y="34" font-size="18" fill="#64758A">技术路线</text>
+    <text x="390" y="34" font-size="18" fill="#64758A">能力边界</text>
+    <text x="540" y="34" font-size="18" fill="#64758A">系统演示</text>
+    <text x="690" y="34" font-size="18" fill="#64758A">下一阶段</text>
+    <image href="../images/bjtu_logo.png" x="1000" y="9" width="216" height="46" preserveAspectRatio="xMidYMid meet"/>
+    <line x1="64" y1="62" x2="1216" y2="62" stroke="#2E6697" stroke-width="2"/>
+    <line x1="64" y1="62" x2="162" y2="62" stroke="#1E3453" stroke-width="5"/>
+  </g>
+
+  <g id="p02-title" data-pptx-bounds="64 64 1152 86">
+    <text x="64" y="100" font-size="40" font-weight="bold" fill="#1E3453">中期阶段已形成闭环原型<tspan x="64" dy="40" font-size="28" fill="#2E6697">能跑 · 能看 · 能调</tspan></text>
+  </g>
+
+  <g id="p02-evidence" data-pptx-bounds="64 162 340 430">
+    <g id="p02-run">
+      <text x="112" y="198" font-size="28" font-weight="bold" fill="#1E3453">能跑</text>
+      <text x="64" y="238" font-size="20" fill="#566B84">20 站 · 40 000 乘客 · 112 列车</text>
+      <text x="64" y="268" font-size="20" fill="#566B84">427 691 个事件 · 1 秒粒度</text>
+    </g>
+    <line x1="64" y1="304" x2="404" y2="304" stroke="#C9D3DF"/>
+    <g id="p02-see">
+      <text x="112" y="344" font-size="28" font-weight="bold" fill="#1E3453">能看</text>
+      <text x="64" y="384" font-size="20" fill="#566B84">3 块板 · 10 个透镜 · 3 站轨迹</text>
+      <text x="64" y="414" font-size="20" fill="#566B84">REST 自检 33 / 33 通过</text>
+    </g>
+    <line x1="64" y1="450" x2="404" y2="450" stroke="#C9D3DF"/>
+    <g id="p02-tune">
+      <text x="112" y="490" font-size="28" font-weight="bold" fill="#1E3453">能调</text>
+      <text x="64" y="530" font-size="20" fill="#566B84">间隔 / 快车 / 折返 / 扰动</text>
+      <text x="64" y="560" font-size="20" fill="#566B84">冲突校核 → 规则方案 → 重跑</text>
+    </g>
+  </g>
+
+  <g id="p02-live-evidence" data-pptx-bounds="432 162 784 441">
+    <image href="../images/00_overview.png" x="432" y="162" width="784" height="441"
+           preserveAspectRatio="xMidYMid meet"/>
+    <rect x="432" y="162" width="784" height="441" fill="none" stroke="#C4D0DD"/>
+  </g>
+
+  <g id="p02-caveat" data-pptx-bounds="64 612 1152 40">
+    <rect x="64" y="612" width="1152" height="40" rx="8" fill="#B8781B" fill-opacity="0.08"/>
+    <text x="82" y="639" font-size="20" fill="#8B5B15">口径：当前为双后端独立推演后按字段权威合并，尚不是单进程客流—车流强耦合。</text>
+  </g>
+
+  </svg>

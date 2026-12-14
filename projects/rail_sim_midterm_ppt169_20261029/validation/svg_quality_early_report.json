@@ -1,0 +1,522 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "early",
+  "target": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "34638bc061dd940da1e7a70a6c3e04c1087ab403ab9c9fa5b6ad1922e9cca420",
+    "file_count": 5,
+    "files": [
+      {
+        "file": "01_cover.svg",
+        "sha256": "6b7dc40e0cf9e20d1e38c4af840d4a63484c23e6a37d49b3500bed673ed27d1f"
+      },
+      {
+        "file": "02_midterm_result.svg",
+        "sha256": "9d47345dcd1c96c5e8e25a04bcc3524725eb822395e0fd4fc86a74066f89b1f9"
+      },
+      {
+        "file": "03_architecture.svg",
+        "sha256": "7992bfdff6f7aad503a525976532f1645d6a2fa25a7daf00afb414bd78da4e5b"
+      },
+      {
+        "file": "04_core_engine.svg",
+        "sha256": "b653b40f1f3014d3b14e40ccf62298975e7750f57d995089a364b966e99a1a9a"
+      },
+      {
+        "file": "05_capability_matrix.svg",
+        "sha256": "2816d8dfb87858e53dd45448d1a332e60a7d9a11de483883b74a40548b2b8090"
+      }
+    ]
+  },
+  "summary": {
+    "total": 5,
+    "passed": 0,
+    "warnings": 5,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 5,
+      "issues": [
+        {
+          "file": "01_cover.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (7 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): text[20]:font-size '28' -> None; p01-footer:fill None -> '#8A94AB'; p01-footer:font-size None -> '16' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "02_midterm_result.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (6 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): p02-footer:fill None -> '#8A94AB'; p02-footer:font-size None -> '16'; text[33]:fill '#8A94AB' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "03_architecture.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (7 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): text[43]:font-size '28' -> None; p03-footer:fill None -> '#8A94AB'; p03-footer:font-size None -> '16' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "04_core_engine.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (6 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): p04-footer:fill None -> '#8A94AB'; p04-footer:font-size None -> '16'; text[51]:fill '#8A94AB' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "05_capability_matrix.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (6 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): p05-footer:fill None -> '#8A94AB'; p05-footer:font-size None -> '16'; text[68]:fill '#8A94AB' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        }
+      ]
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {
+      "#0F1B29": [
+        "05_capability_matrix.svg"
+      ],
+      "#101A27": [
+        "05_capability_matrix.svg"
+      ],
+      "#2A384A": [
+        "02_midterm_result.svg"
+      ],
+      "#3A4658": [
+        "04_core_engine.svg"
+      ],
+      "#405069": [
+        "04_core_engine.svg"
+      ],
+      "#8B7CFF": [
+        "03_architecture.svg"
+      ],
+      "#A8F0CF": [
+        "04_core_engine.svg"
+      ],
+      "#AEB9CC": [
+        "01_cover.svg",
+        "02_midterm_result.svg",
+        "03_architecture.svg",
+        "04_core_engine.svg"
+      ],
+      "#C7D0DF": [
+        "05_capability_matrix.svg"
+      ],
+      "#FFD2A0": [
+        "02_midterm_result.svg",
+        "03_architecture.svg"
+      ]
+    },
+    "fonts": {},
+    "sizes": {}
+  },
+  "carrier_receipt": {
+    "scope": "informational-not-a-quota",
+    "pages": 5,
+    "totals": {
+      "text_elements": 111,
+      "image_placements": 2,
+      "icons": 13,
+      "svg_geometry_elements": 57,
+      "preset_shapes": 0,
+      "page_frame_elements": 1,
+      "marker_uses": 6,
+      "inline_emphasis_runs": 0,
+      "gradient_uses": 1,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "pages_with": {
+      "images": 2,
+      "icons": 5,
+      "presets": 0,
+      "charts": 0,
+      "tables": 1,
+      "formulas": 0,
+      "inline_emphasis_runs": 0,
+      "gradient_uses": 1,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "relationship_pages": 0,
+    "geometry_elements": {
+      "circle": 4,
+      "ellipse": 0,
+      "line": 26,
+      "path": 0,
+      "polygon": 0,
+      "polyline": 0,
+      "rect": 27
+    },
+    "preset_names": {},
+    "native_objects": {
+      "chart": 0,
+      "formula_block": 0,
+      "formula_inline": 0,
+      "other": 0,
+      "table": 1
+    },
+    "image_page_max_frame_share_range": [
+      0.3752,
+      1.0
+    ]
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "01_cover.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\01_cover.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (7 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): text[20]:font-size '28' -> None; p01-footer:fill None -> '#8A94AB'; p01-footer:font-size None -> '16' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 10,
+          "images": {
+            "placements": 1,
+            "files": [
+              "15_network_focus.png"
+            ],
+            "max_frame_share": 1.0
+          },
+          "icons": 1,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 1,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 3,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 1,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, Microsoft YaHei",
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 10,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#AEB9CC"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "6b7dc40e0cf9e20d1e38c4af840d4a63484c23e6a37d49b3500bed673ed27d1f"
+    },
+    {
+      "file": "02_midterm_result.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\02_midterm_result.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (6 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): p02-footer:fill None -> '#8A94AB'; p02-footer:font-size None -> '16'; text[33]:fill '#8A94AB' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 14,
+          "images": {
+            "placements": 1,
+            "files": [
+              "00_overview.png"
+            ],
+            "max_frame_share": 0.3752
+          },
+          "icons": 3,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 14,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#2A384A",
+            "#AEB9CC",
+            "#FFD2A0"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "9d47345dcd1c96c5e8e25a04bcc3524725eb822395e0fd4fc86a74066f89b1f9"
+    },
+    {
+      "file": "03_architecture.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\03_architecture.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (7 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): text[43]:font-size '28' -> None; p03-footer:fill None -> '#8A94AB'; p03-footer:font-size None -> '16' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 21,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 6,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 8,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 7,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 6
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, Microsoft YaHei",
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 21,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#8B7CFF",
+            "#AEB9CC",
+            "#FFD2A0"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "7992bfdff6f7aad503a525976532f1645d6a2fa25a7daf00afb414bd78da4e5b"
+    },
+    {
+      "file": "04_core_engine.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\04_core_engine.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (6 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): p04-footer:fill None -> '#8A94AB'; p04-footer:font-size None -> '16'; text[51]:fill '#8A94AB' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 29,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 1,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 5,
+              "circle": 4,
+              "ellipse": 0,
+              "line": 4,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Consolas, Microsoft YaHei",
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 29,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#3A4658",
+            "#405069",
+            "#A8F0CF",
+            "#AEB9CC"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "b653b40f1f3014d3b14e40ccf62298975e7750f57d995089a364b966e99a1a9a"
+    },
+    {
+      "file": "05_capability_matrix.svg",
+      "path": "D:\\2026.10.6\\projects\\rail_sim_midterm_ppt169_20261029\\svg_output\\05_capability_matrix.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (6 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): p05-footer:fill None -> '#8A94AB'; p05-footer:font-size None -> '16'; text[68]:fill '#8A94AB' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 37,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 2,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 7,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 12,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 1,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei, Segoe UI"
+        ],
+        "text_elements": 37,
+        "tspan_elements": 1,
+        "contextual_values": {
+          "colors": [
+            "#0F1B29",
+            "#101A27",
+            "#C7D0DF"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "2816d8dfb87858e53dd45448d1a332e60a7d9a11de483883b74a40548b2b8090"
+    }
+  ]
+}

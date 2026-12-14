@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="28">
+  <defs>
+    <marker id="p11-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8" fill="none" stroke="#2E6697" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="#F5F7FA"/>
+
+  <g id="p11-title" data-pptx-bounds="64 32 1152 118">
+    <text x="64" y="78" font-size="52" font-weight="bold" fill="#1E3453">统一接口为算法与数据生成提供入口<tspan x="64" dy="52" fill="#2E6697">共享同一数据集、引擎与分析层</tspan></text>
+  </g>
+
+  <g id="p11-api-map" data-pptx-bounds="64 150 1152 430">
+    <rect x="452" y="310" width="376" height="100" rx="8" fill="#DCE5EF" stroke="#2E6697" stroke-width="2"/>
+    <use data-icon="tabler-outline/database" x="474" y="330" width="34" height="34" fill="#2E6697" stroke-width="2"/>
+    <text x="522" y="350" font-size="26" font-weight="bold" fill="#1E3453">共享数据面</text>
+    <text x="522" y="382" font-size="18" fill="#64758A">19 键数据集 + C++ 引擎</text>
+
+    <rect x="80" y="190" width="260" height="82" rx="8" fill="#E7EDF4" stroke="#C9D3DF"/>
+    <use data-icon="tabler-outline/database" x="100" y="210" width="28" height="28" fill="#2B8779" stroke-width="2"/>
+    <text x="142" y="230" font-size="26" font-weight="bold" fill="#1E3453">数据集接口</text>
+    <text x="100" y="258" font-size="16" fill="#64758A">dataset / passengers / trace</text>
+
+    <rect x="80" y="430" width="260" height="82" rx="8" fill="#E7EDF4" stroke="#C9D3DF"/>
+    <use data-icon="tabler-outline/activity" x="100" y="450" width="28" height="28" fill="#2B8779" stroke-width="2"/>
+    <text x="142" y="470" font-size="26" font-weight="bold" fill="#1E3453">需求生成</text>
+    <text x="100" y="498" font-size="16" fill="#64758A">非齐次泊松 → CSV</text>
+
+    <rect x="470" y="180" width="340" height="82" rx="8" fill="#E7EDF4" stroke="#C9D3DF"/>
+    <use data-icon="tabler-outline/activity" x="490" y="200" width="28" height="28" fill="#2E6697" stroke-width="2"/>
+    <text x="532" y="220" font-size="26" font-weight="bold" fill="#1E3453">RL / Gym 接口</text>
+    <text x="490" y="248" font-size="16" fill="#64758A">reset / step → 动作后重跑整场</text>
+
+    <rect x="470" y="470" width="340" height="82" rx="8" fill="#E7EDF4" stroke="#C9D3DF"/>
+    <use data-icon="tabler-outline/report-analytics" x="490" y="490" width="28" height="28" fill="#2E6697" stroke-width="2"/>
+    <text x="532" y="510" font-size="26" font-weight="bold" fill="#1E3453">报告与导出</text>
+    <text x="490" y="538" font-size="16" fill="#64758A">report / CSV / JSON</text>
+
+    <rect x="940" y="190" width="260" height="82" rx="8" fill="#E7EDF4" stroke="#C9D3DF"/>
+    <use data-icon="tabler-outline/alert-triangle" x="960" y="210" width="28" height="28" fill="#B8781B" stroke-width="2"/>
+    <text x="1002" y="230" font-size="26" font-weight="bold" fill="#1E3453">冲突校核</text>
+    <text x="960" y="258" font-size="16" fill="#64758A">conflicts / resolve</text>
+
+    <rect x="940" y="360" width="260" height="82" rx="8" fill="#E7EDF4" stroke="#C9D3DF"/>
+    <use data-icon="tabler-outline/target" x="960" y="380" width="28" height="28" fill="#B8781B" stroke-width="2"/>
+    <text x="1002" y="400" font-size="26" font-weight="bold" fill="#1E3453">适应度</text>
+    <text x="960" y="428" font-size="16" fill="#64758A">GA / ALNS 统一目标</text>
+
+    <line x1="340" y1="231" x2="442" y2="336" stroke="#2E6697" stroke-width="2" marker-end="url(#p11-arrow)"/>
+    <line x1="340" y1="471" x2="442" y2="386" stroke="#2E6697" stroke-width="2" marker-end="url(#p11-arrow)"/>
+    <line x1="640" y1="262" x2="640" y2="300" stroke="#2E6697" stroke-width="2" marker-end="url(#p11-arrow)"/>
+    <line x1="640" y1="470" x2="640" y2="420" stroke="#2E6697" stroke-width="2" marker-end="url(#p11-arrow)"/>
+    <line x1="838" y1="336" x2="930" y2="231" stroke="#2E6697" stroke-width="2" marker-end="url(#p11-arrow)"/>
+    <line x1="838" y1="384" x2="930" y2="401" stroke="#2E6697" stroke-width="2" marker-end="url(#p11-arrow)"/>
+  </g>
+
+  <g id="p11-caveat" data-pptx-bounds="64 592 1152 50">
+    <rect x="64" y="592" width="1152" height="50" rx="8" fill="#2E6697" fill-opacity="0.07"/>
+    <text x="82" y="615" font-size="20" fill="#1E3453">REST 自检 33 / 33；RL 是回合式环境，不是逐 tick 在线训练。</text>
+    <text x="82" y="635" font-size="16" fill="#64758A">微调数据生成目前提供结构化运行记录与客流日志，尚未封装独立流水线。</text>
+  </g>
+
+  <g id="p11-footer" data-pptx-bounds="64 670 1152 30">
+    <text x="64" y="690" font-size="16" fill="#64758A">接口入口：Flask REST /api/*</text>
+    <text x="1216" y="690" font-size="16" fill="#64758A" text-anchor="end">11 / 12</text>
+  </g>
+</svg>

@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="28">
+  <rect width="1280" height="720" fill="#05070C"/>
+
+  <g id="p05-title" data-pptx-bounds="64 32 1152 118">
+    <text x="64" y="78" font-size="52" font-weight="bold" fill="#E8EDF7">运营与不确定性已有可运行骨架<tspan x="64" dy="52" fill="#FFB86B">复杂交路仍是下一阶段主战场</tspan></text>
+  </g>
+
+  <g id="capability-matrix" data-pptx-replace-with="table" data-pptx-bounds="64 152 1152 410" data-pptx-fallback-sha256="15b7249ffe19b737f616455e584f0244676ac25c50998c09f566d81792874d88">
+    <metadata type="application/json">
+      {
+        "schema": "ppt-master.semantic-table.v2",
+        "name": "capability-matrix",
+        "x": 64,
+        "y": 152,
+        "width": 1152,
+        "height": 410,
+        "strict_grid": true,
+        "column_widths": [520, 170, 462],
+        "row_heights": [50, 40, 40, 40, 40, 40, 40, 40, 40, 40],
+        "style": {
+          "font_family": "Microsoft YaHei",
+          "font_size": 18,
+          "header_font_size": 20,
+          "band_row": true,
+          "header_fill": "#0F1B29",
+          "header_text": "#E8EDF7",
+          "body_fill": "#0B111B",
+          "body_text": "#C7D0DF",
+          "band_fill": "#101A27",
+          "border_color": "#1C2635",
+          "border_width": 1,
+          "padding": {"left": 16, "right": 16, "top": 7, "bottom": 7},
+          "valign": "middle"
+        },
+        "columns": [
+          {"text": "能力", "bold": true, "align": "l"},
+          {"text": "当前状态", "bold": true, "align": "ctr"},
+          {"text": "证据 / 边界", "bold": true, "align": "l"}
+        ],
+        "rows": [
+          [{"text": "发车间隔计划"}, {"text": "已生效", "align": "ctr", "color": "#3DDC97", "bold": true}, {"text": "分时段头距 0:200,3600:150", "color": "#8A94AB"}],
+          [{"text": "快车与跳站", "fill": "#101A27"}, {"text": "已生效", "align": "ctr", "color": "#3DDC97", "bold": true, "fill": "#101A27"}, {"text": "skip-stop 时刻表与停站累计", "fill": "#101A27", "color": "#8A94AB"}],
+          [{"text": "折返与股道"}, {"text": "已生效", "align": "ctr", "color": "#3DDC97", "bold": true}, {"text": "事件 52/53 + 股道容量", "color": "#8A94AB"}],
+          [{"text": "随机客流", "fill": "#101A27"}, {"text": "已生效", "align": "ctr", "color": "#3DDC97", "bold": true, "fill": "#101A27"}, {"text": "非齐次泊松 + 经验 OD", "fill": "#101A27", "color": "#8A94AB"}],
+          [{"text": "异常扰动"}, {"text": "已生效", "align": "ctr", "color": "#3DDC97", "bold": true}, {"text": "跳站 / 疏散 / 掉线清场", "color": "#8A94AB"}],
+          [{"text": "多编组", "fill": "#101A27"}, {"text": "部分实现", "align": "ctr", "color": "#FFB86B", "bold": true, "fill": "#101A27"}, {"text": "定员可变，门洞固定 8", "fill": "#101A27", "color": "#8A94AB"}],
+          [{"text": "小交路 / 跨线"}, {"text": "待补", "align": "ctr", "color": "#FF6B81", "bold": true}, {"text": "终到站 / 多线路拓扑未建模", "color": "#8A94AB"}],
+          [{"text": "到发扰动 / 区间能力", "fill": "#101A27"}, {"text": "待补", "align": "ctr", "color": "#FF6B81", "bold": true, "fill": "#101A27"}, {"text": "硬时间约束，无闭塞分区", "fill": "#101A27", "color": "#8A94AB"}],
+          [{"text": "亚秒级调度"}, {"text": "待补", "align": "ctr", "color": "#FF6B81", "bold": true}, {"text": "int 秒时钟，无子刻调度", "color": "#8A94AB"}]
+        ]
+      }
+    </metadata>
+    <rect x="64" y="152" width="1152" height="410" fill="#0B111B" stroke="#1C2635"/>
+    <rect x="64" y="152" width="1152" height="50" fill="#0F1B29"/>
+    <rect x="64" y="242" width="1152" height="40" fill="#101A27"/>
+    <rect x="64" y="322" width="1152" height="40" fill="#101A27"/>
+    <rect x="64" y="402" width="1152" height="40" fill="#101A27"/>
+    <rect x="64" y="482" width="1152" height="40" fill="#101A27"/>
+    <g stroke="#1C2635" stroke-width="1">
+      <line x1="584" y1="152" x2="584" y2="562"/>
+      <line x1="754" y1="152" x2="754" y2="562"/>
+      <line x1="64" y1="202" x2="1216" y2="202"/>
+      <line x1="64" y1="242" x2="1216" y2="242"/>
+      <line x1="64" y1="282" x2="1216" y2="282"/>
+      <line x1="64" y1="322" x2="1216" y2="322"/>
+      <line x1="64" y1="362" x2="1216" y2="362"/>
+      <line x1="64" y1="402" x2="1216" y2="402"/>
+      <line x1="64" y1="442" x2="1216" y2="442"/>
+      <line x1="64" y1="482" x2="1216" y2="482"/>
+      <line x1="64" y1="522" x2="1216" y2="522"/>
+      <line x1="64" y1="562" x2="1216" y2="562"/>
+    </g>
+    <text x="80" y="184" font-size="20" font-weight="bold" fill="#E8EDF7">能力</text>
+    <text x="669" y="184" font-size="20" font-weight="bold" fill="#E8EDF7" text-anchor="middle">当前状态</text>
+    <text x="770" y="184" font-size="20" font-weight="bold" fill="#E8EDF7">证据 / 边界</text>
+
+    <g font-size="18" fill="#C7D0DF">
+      <text x="80" y="230">发车间隔计划</text>
+      <text x="80" y="270">快车与跳站</text>
+      <text x="80" y="310">折返与股道</text>
+      <text x="80" y="350">随机客流</text>
+      <text x="80" y="390">异常扰动</text>
+      <text x="80" y="430">多编组</text>
+      <text x="80" y="470">小交路 / 跨线</text>
+      <text x="80" y="510">到发扰动 / 区间能力</text>
+      <text x="80" y="550">亚秒级调度</text>
+    </g>
+    <g font-size="18" font-weight="bold" text-anchor="middle">
+      <text x="669" y="230" fill="#3DDC97">已生效</text>
+      <text x="669" y="270" fill="#3DDC97">已生效</text>
+      <text x="669" y="310" fill="#3DDC97">已生效</text>
+      <text x="669" y="350" fill="#3DDC97">已生效</text>
+      <text x="669" y="390" fill="#3DDC97">已生效</text>
+      <text x="669" y="430" fill="#FFB86B">部分实现</text>
+      <text x="669" y="470" fill="#FF6B81">待补</text>
+      <text x="669" y="510" fill="#FF6B81">待补</text>
+      <text x="669" y="550" fill="#FF6B81">待补</text>
+    </g>
+    <g font-size="18" fill="#8A94AB">
+      <text x="770" y="230">分时段头距 0:200,3600:150</text>
+      <text x="770" y="270">skip-stop 时刻表与停站累计</text>
+      <text x="770" y="310">事件 52/53 + 股道容量</text>
+      <text x="770" y="350">非齐次泊松 + 经验 OD</text>
+      <text x="770" y="390">跳站 / 疏散 / 掉线清场</text>
+      <text x="770" y="430">定员可变，门洞固定 8</text>
+      <text x="770" y="470">终到站 / 多线路拓扑未建模</text>
+      <text x="770" y="510">硬时间约束，无闭塞分区</text>
+      <text x="770" y="550">int 秒时钟，无子刻调度</text>
+    </g>
+  </g>
+
+  <g id="p05-legend" data-pptx-bounds="64 572 1152 66">
+    <use data-icon="tabler-outline/circle-check" x="64" y="580" width="28" height="28" fill="#3DDC97" stroke-width="2"/>
+    <text x="102" y="602" font-size="20" fill="#3DDC97">已生效 5</text>
+    <use data-icon="tabler-outline/alert-triangle" x="260" y="580" width="28" height="28" fill="#FFB86B" stroke-width="2"/>
+    <text x="298" y="602" font-size="20" fill="#FFB86B">部分实现 1</text>
+    <text x="470" y="602" font-size="20" fill="#FF6B81">待补 3</text>
+    <text x="640" y="602" font-size="16" fill="#8A94AB">口径来自 /api/scenario/params，按当前在役代码如实标注。</text>
+  </g>
+
+  <g id="p05-footer" data-pptx-bounds="64 670 1152 30">
+    <text x="64" y="690" font-size="16" fill="#8A94AB">下一阶段优先：小交路 / 跨线 · 到发扰动 · 区间能力 · 亚秒级</text>
+    <text x="1216" y="690" font-size="16" fill="#8A94AB" text-anchor="end">05 / 12</text>
+  </g>
+</svg>

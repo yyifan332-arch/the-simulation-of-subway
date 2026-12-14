@@ -1,0 +1,311 @@
+/* ============================================================================
+   boards/data.js - data verifiability board
+   ========================================================================== */
+(function () {
+  'use strict';
+  var OR = window.OR, U = OR.U, S = OR.S;
+  var R = OR.boardDefs.data = {};
+
+  function T(o, body) {
+    var id = o.id || '';
+    return '<section class="tile ' + (o.cls || '') + '" style="--i:' + (o.i || 0) + '">' +
+      '<header class="tile-h"><div class="tile-hl">' +
+        (o.k ? '<span class="tile-k">' + o.k + '</span>' : '') +
+        '<h3>' + U.esc(o.title) + '</h3></div>' +
+      '<div class="tile-ha">' +
+        (o.src ? '<span class="src ' + o.src.toLowerCase() + '" data-tip="' +
+          U.esc(OR.sourceTip(o.src)) + '">' + OR.sourceText(o.src) + '</span>' : '') +
+        (id ? '<button class="icon-btn" data-focus="' + id + '" title="放大">' +
+          OR.icon('expand') + '</button>' : '') +
+      '</div></header>' +
+      '<div class="tile-b ' + (o.pad ? 'pad' : '') + '" id="' + (o.body || '') + '">' +
+      (body || '') + '</div></section>';
+  }
+  function fz(id, title, sub, fn, foot) {
+    OR.registerFocus(id, function () {
+      return { title: title, sub: sub, foot: foot,
+        render: function (body) {
+          body.innerHTML = '<div id="fz-' + id + '" style="position:absolute;inset:12px"></div>';
+          fn(U.$('#fz-' + id));
+        } };
+    });
+  }
+  function ok(v) { return v ? 'ok' : 'warn'; }
+  function files() { return (S.engine && S.engine.files) || []; }
+
+  function healthItems() {
+    var e = S.engine || {};
+    var hs = e.harnesses || {};
+    var single = hs.single || e.harness || {};
+    var src = single.src || e.harnessSource;
+    var exe = single.exe || e.harnessExe;
+    return [
+      { label: '数据集', s: ok(S.ds && S.ds.meta), d: (S.generatedAt || '—') + ' · ' +
+        U.bytes(e.dataset && e.dataset.size) },
+      { label: '数据引擎', s: S.ds && S.ds.meta && S.ds.meta.engine === 'nt' ? 'ok' : 'warn',
+        d: (S.ds && S.ds.meta && S.ds.meta.engine) || '—' },
+      { label: '乘客明细', s: ok(S.stats.totalPassengers), d: U.int(S.stats.totalPassengers) + ' 人' },
+      { label: '时序序列', s: ok(S.ds.series), d: (((S.ds.series || {}).ticks) || []).length + ' 刻' },
+      { label: '站台轨迹', s: ok(S.traceStations.length), d: S.traceStations.join(' / ') || '—' },
+      { label: '编译器', s: ok(e.compiler), d: e.compiler || '未找到' },
+      { label: 'nt 主机源码', s: ok(src), d: src ? src.path.split(/[\\/]/).pop() : '缺失' },
+      { label: 'nt 可执行文件', s: ok(exe), d: exe ? exe.path.split(/[\\/]/).pop() : '未编译' },
+      { label: '需求表', s: ok(S.schedule), d: S.schedule ? U.int(S.schedule.rows) + ' 行 · ' +
+        ((S.schedule.stationCount || S.n) + ' 站') : '—' }
+    ];
+  }
+
+  function pipelineNodes() {
+    var e = S.engine || {};
+    var single = ((e.harnesses || {}).single) || e.harness || {};
+    var cfg = (S.ds && S.ds.config) || {};
+    var line = (cfg.line || {}).source || ((e.profile || {}).line) || '线路 CSV';
+    var timetable = (cfg.train || {}).source || ((e.profile || {}).timetable) || '时刻表 CSV';
+    var schedule = (S.schedule && S.schedule.file) || ((e.profile || {}).schedule) || '需求 CSV';
+    var exe = single.exe || e.harnessExe;
+    return [
+      { x: 8, y: 28, name: '线路', sub: shortFile(line), state: 'ok', icon: 'network' },
+      { x: 8, y: 73, name: '时刻表 + 需求', sub: shortFile(timetable) + ' · ' + shortFile(schedule),
+        state: 'ok', icon: 'database' },
+      { x: 34, y: 50, name: 'nt 内核', sub: '乘客 + 列车 · 同次推演', state: 'ok', icon: 'pipeline' },
+      { x: 57, y: 50, name: 'nt_export', sub: exe ? '主机已就绪' : '主机未编译',
+        state: exe ? 'ok' : 'warn', icon: 'layers' },
+      { x: 78, y: 50, name: '19 键数据集', sub: U.bytes(e.dataset && e.dataset.size),
+        state: 'ok', icon: 'database' },
+      { x: 94, y: 50, name: 'ORBIT', sub: '只读呈现', state: 'ok', icon: 'run' }
+    ];
+  }
+  function shortFile(p) {
+    p = String(p || '');
+    return p.split(/[\\/]/).pop() || '—';
+  }
+
+  R.pipeline = {
+    render: function (root) {
+      root.innerHTML = '<div class="grid">' +
+        T({ id: 'dat-pipe', cls: 's8', k: 'PIPELINE', title: '单后端推演管道', src: 'C', body: 'datPipe' }) +
+        T({ id: 'dat-health', cls: 's4', k: 'HEALTH', title: '健康矩阵', src: 'C', body: 'datHealth' }) +
+        T({ id: 'dat-assets', cls: 's6', k: 'ARTIFACTS', title: '关键产物', src: 'C', body: 'datAssets' }) +
+        T({ id: 'dat-log', cls: 's6', k: 'TRACE', title: '运行与来源日志', src: 'C', body: 'datLog' }) +
+      '</div>';
+      var nodes = pipelineNodes();
+      var links = [{ a: 0, b: 2 }, { a: 1, b: 2 }, { a: 2, b: 3 },
+        { a: 3, b: 4 }, { a: 4, b: 5 }];
+      OR.charts.pipeline(U.$('#datPipe'), nodes, links);
+      U.$('#datHealth').innerHTML = '<div class="health">' + healthItems().map(function (h) {
+        return '<div class="health-row"><span class="dot ' + h.s + '"></span>' +
+          '<span class="h-label">' + h.label + '</span><span class="h-detail">' +
+          U.esc(h.d) + '</span></div>';
+      }).join('') + '</div>';
+      U.$('#datAssets').innerHTML = compactFiles();
+      U.$('#datLog').innerHTML = sourceLog();
+      fz('dat-pipe', '单后端推演管道', 'CSV → NT → DATASET → ORBIT', function (el) {
+        OR.charts.pipeline(el, nodes, links);
+      });
+      fz('dat-health', '健康矩阵', 'HEALTH', function (el) {
+        el.innerHTML = '<div class="health" style="padding:20px;font-size:11px">' +
+          healthItems().map(function (h) {
+            return '<div class="health-row" style="padding:9px 0"><span class="dot ' +
+              h.s + '"></span><span class="h-label">' + h.label +
+              '</span><span class="h-detail">' + U.esc(h.d) + '</span></div>';
+          }).join('') + '</div>';
+      });
+      fz('dat-assets', '关键产物', 'ARTIFACTS', function (el) { el.innerHTML = compactFiles(true); });
+      fz('dat-log', '运行与来源日志', 'SOURCE LOG', function (el) { el.innerHTML = sourceLog(); });
+      return {};
+    }
+  };
+
+  function compactFiles() {
+    var fs = files();
+    if (!fs.length) return '<div class="empty"><b>没有数据文件</b></div>';
+    var max = Math.max.apply(null, fs.map(function (x) { return x.size || 0; }).concat([1]));
+    return '<div class="file-list">' + fs.slice(0, 8).map(function (f) {
+      return '<div class="file-row"><b title="' + U.esc(f.name) + '">' + U.esc(f.name) +
+        '</b><span class="size-bar"><i style="width:' + ((f.size || 0) / max * 100) +
+        '%"></i></span><span class="file-meta">' + U.bytes(f.size) +
+        '</span><span class="file-meta">' + U.esc(f.purpose || '') + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function sourceLog() {
+    var ds = S.ds || {};
+    var cfg = ds.config || {};
+    var na = (ds.scenario || {}).notApplied || {};
+    var naN = Object.keys(na).length;
+    var profile = (S.engine && S.engine.profile) || {};
+    return '<div class="loglines">' +
+      '<div><span class="t">[' + U.esc(S.generatedAt) + ']</span> engine=' +
+        U.esc((ds.meta || {}).engine || '—') + ' · ' + OR.currentEngineText() + '</div>' +
+      '<div><span class="t">[line]</span> ' + U.esc((cfg.line || {}).source || profile.line || '—') +
+        ' · ' + S.n + ' 站</div>' +
+      '<div><span class="t">[train]</span> ' + U.esc((cfg.train || {}).source || profile.timetable || '—') +
+        ' · ' + U.int(S.stats.trainCount) + ' 列</div>' +
+      '<div><span class="t">[passenger]</span> ' + U.int(S.stats.totalPassengers) + ' 人 · ' +
+        U.int(S.stats.totalEventsProcessed) + ' 事件</div>' +
+      '<div><span class="t">[scope]</span> 乘客、列车和站台来自同一次 nt 推演</div>' +
+      '<div><span class="t">[traces]</span> ' + U.esc(S.traceStations.join(' / ') || '—') +
+        ' · 只包含已导出窗口</div>' +
+      (naN ? '<div><span class="t">[notApplied]</span> ' + naN + ' 项：' +
+        U.esc(Object.keys(na).slice(0, 8).join('、')) + '</div>' : '') +
+      '<div><span class="t">[done]</span> dataset ' +
+        U.bytes(S.engine && S.engine.dataset && S.engine.dataset.size) + '</div></div>';
+  }
+
+  R.assets = {
+    render: function (root) {
+      root.innerHTML = '<div class="grid">' +
+        T({ id: 'ast-grid', cls: 's8', k: 'FILES', title: '数据文件树', src: 'C', body: 'astGrid' }) +
+        T({ id: 'ast-storage', cls: 's4', k: 'STORAGE', title: '体积构成', src: 'C', body: 'astStorage' }) +
+        T({ id: 'ast-trace', cls: 's6', k: 'TRACES', title: '全部轨迹索引', src: 'P', body: 'astTrace' }) +
+        T({ id: 'ast-sched', cls: 's6', k: 'SCHEDULE', title: '需求表摘要', src: 'P', body: 'astSched' }) +
+      '</div>';
+      U.$('#astGrid').innerHTML = compactFiles(true);
+      U.$('#astStorage').innerHTML = storageBars();
+      U.$('#astTrace').innerHTML = traceTable();
+      U.$('#astSched').innerHTML = '<div class="sched">' +
+        schedRow('有效需求行数', U.int(S.schedule && S.schedule.rows)) +
+        schedRow('线路站数', S.n + ' 站') +
+        schedRow('峰值时段', S.schedule ? U.clock(S.schedule.peakBin).slice(0, 5) : '—') +
+        schedRow('平均等待上限', S.schedule ? U.sec(S.schedule.avgMaxWaitTime) : '—') +
+        schedRow('平均换乘上限', S.schedule ? U.dec(S.schedule.avgMaxTransferCount, 2) : '—') +
+        schedRow('OD 矩阵', S.schedule && S.schedule.odMatrix ?
+          (S.schedule.odMatrix.matrix.length + ' × ' + S.schedule.odMatrix.matrix.length) : '—') +
+        schedRow('非法站号', S.schedule ? U.int(S.schedule.badStation) : '—') + '</div>';
+      U.on(U.$('#astTrace'), 'click', '[data-trace]', function (e, el) {
+        OR.go('run', 'platform', { station: +el.getAttribute('data-trace') });
+      });
+      fz('ast-grid', '数据文件', 'DATA FILES', function (el) { el.innerHTML = compactFiles(true); });
+      fz('ast-storage', '体积构成', 'STORAGE', function (el) { el.innerHTML = storageBars(true); });
+      fz('ast-trace', '全部轨迹索引', 'TRACE INDEX', function (el) { el.innerHTML = traceTable(true); });
+      fz('ast-sched', '需求表摘要', 'SCHEDULE', function (el) { el.innerHTML = U.$('#astSched').innerHTML; });
+      return {};
+    }
+  };
+
+  function storageBars() {
+    var fs = files().slice().sort(function (a, b) { return (b.size || 0) - (a.size || 0); });
+    var max = fs.length ? fs[0].size || 1 : 1;
+    var total = fs.reduce(function (s, f) { return s + (f.size || 0); }, 0);
+    return '<div class="file-list" style="justify-content:center">' +
+      '<div class="data-note" style="margin-bottom:8px">真实文件总量 ' + U.bytes(total) + '</div>' +
+      fs.slice(0, 8).map(function (f) {
+        return '<div class="db-row" style="grid-template-columns:112px minmax(0,1fr) 62px">' +
+          '<span class="db-label" title="' + U.esc(f.name) + '">' + U.esc(f.name) + '</span>' +
+          '<span class="size-bar"><i style="width:' + ((f.size || 0) / max * 100) + '%"></i></span>' +
+          '<span class="db-value">' + U.bytes(f.size) + '</span></div>';
+      }).join('') + '</div>';
+  }
+
+  function traceTable() {
+    var ts = (S.engine && S.engine.traces) || [];
+    if (!ts.length) return '<div class="empty"><b>没有轨迹文件</b></div>';
+    return '<div class="file-list">' + ts.map(function (t) {
+      return '<button class="file-row" data-trace="' + t.station +
+        '" style="border-left:0;border-right:0;text-align:left">' +
+        '<b>站台 ' + String(t.station).padStart(2, '0') + '</b>' +
+        '<span>' + U.int(t.passengerCount) + ' 乘客</span>' +
+        '<span class="file-meta">' + U.bytes(t.size) + '</span>' +
+        '<span class="file-meta">T+' + U.mmss(t.startTick) + '–' + U.mmss(t.endTick) +
+        '</span></button>';
+    }).join('') + '</div>';
+  }
+  function schedRow(k, v) {
+    return '<div class="sched-row"><span>' + k + '</span><b>' + U.esc(v) + '</b></div>';
+  }
+
+  var API_LIST = [
+    { g: '元信息', m: 'GET', p: '/api/health', n: '健康状态' },
+    { g: '元信息', m: 'GET', p: '/api/capability', n: '能力矩阵' },
+    { g: '数据', m: 'GET', p: '/api/overview', n: '总览切片' },
+    { g: '数据', m: 'GET', p: '/api/dataset', n: '19 键数据集' },
+    { g: '数据', m: 'GET', p: '/api/schedule', n: '需求聚合' },
+    { g: '数据', m: 'GET', p: '/api/trace', n: '轨迹索引' },
+    { g: '运营', m: 'GET', p: '/api/records', n: '列车运行记录' },
+    { g: '运营', m: 'GET', p: '/api/line/topology', n: '线路拓扑' },
+    { g: '分析', m: 'GET', p: '/api/conflicts', n: '约束校核' },
+    { g: '分析', m: 'GET', p: '/api/report', n: '统一报告' },
+    { g: '分析', m: 'GET', p: '/api/composition', n: '数据来源' },
+    { g: '分析', m: 'GET', p: '/api/snapshots', n: '命名快照' },
+    { g: '分析', m: 'POST', p: '/api/snapshots', n: '创建快照' },
+    { g: '分析', m: 'POST', p: '/api/opt/fitness', n: '适应度评估' },
+    { g: '引擎', m: 'GET', p: '/api/engine/info', n: '引擎信息' },
+    { g: '引擎', m: 'POST', p: '/api/engine/job/start', n: '启动作业' },
+    { g: '引擎', m: 'GET', p: '/api/engine/job/status', n: '作业进度' },
+    { g: '引擎', m: 'POST', p: '/api/engine/job/abort', n: '中止作业' }
+  ];
+
+  R.api = {
+    render: function (root) {
+      root.innerHTML = '<div class="grid">' +
+        T({ id: 'api-list', cls: 's8', k: 'ENDPOINTS', title: '接口目录 · GET / POST 分离', src: 'C', body: 'apiList' }) +
+        T({ id: 'api-sample', cls: 's4', k: 'INSPECTOR', title: '实时响应', src: 'C', body: 'apiSample' }) +
+        T({ id: 'api-cap', cls: 's6', k: 'CAPABILITY', title: '完整能力矩阵', src: 'C', body: 'apiCap' }) +
+        T({ id: 'api-exp', cls: 's6', k: 'EXPORT', title: '数据导出', src: 'C', body: 'apiExp' }) +
+      '</div>';
+      var groups = {};
+      API_LIST.forEach(function (a) { (groups[a.g] = groups[a.g] || []).push(a); });
+      U.$('#apiList').innerHTML = '<div class="api-list">' + Object.keys(groups).map(function (g) {
+        return '<div class="api-group"><div class="api-g">' + g + '</div>' +
+          groups[g].map(function (a) {
+            return '<button class="api-row" data-api="' + U.esc(a.p) +
+              '" data-method="' + a.m + '"><span class="method ' + a.m.toLowerCase() + '">' +
+              a.m + '</span><code>' + U.esc(a.p) + '</code><span>' + U.esc(a.n) +
+              '</span></button>';
+          }).join('') + '</div>';
+      }).join('') + '</div>';
+      U.$('#apiSample').innerHTML = '<div class="empty" style="align-items:flex-start;text-align:left;padding:14px">' +
+        '<b>选择 GET 接口查看真实响应</b><span>POST 接口只展示请求体说明，不会用 GET 偷取样例。</span></div>';
+      U.on(U.$('#apiList'), 'click', '.api-row', function (e, el) {
+        var p = el.getAttribute('data-api'), method = el.getAttribute('data-method');
+        if (method !== 'GET') {
+          U.$('#apiSample').innerHTML = '<div class="code"><div class="code-h">' + method + ' ' +
+            U.esc(p) + '</div><pre>' + U.esc(postTemplate(p)) + '</pre></div>';
+          return;
+        }
+        U.$('#apiSample').innerHTML = '<div class="empty"><b>请求中…</b><span>' + U.esc(p) + '</span></div>';
+        OR.getJSON(p).then(function (j) {
+          var text = JSON.stringify(j, null, 1);
+          U.$('#apiSample').innerHTML = '<div class="code"><div class="code-h">GET ' +
+            U.esc(p) + '</div><pre>' + U.esc(text.slice(0, 2600)) + '</pre></div>';
+        }).catch(function (err) {
+          U.$('#apiSample').innerHTML = '<div class="empty"><b>请求失败</b><span>' +
+            U.esc(err.message) + '</span></div>';
+        });
+      });
+      OR.getJSON('/api/capability').then(function (j) {
+        var items = (j && j.capability) || [];
+        U.$('#apiCap').innerHTML = '<div class="cap-list">' + items.map(function (c) {
+          var s = c.support === 'full' ? 'ok' : (c.support === 'partial' ? 'warn' : 'na');
+          return '<div class="cap-row"><span class="dot ' + (s === 'ok' ? 'ok' :
+            (s === 'warn' ? 'warn' : '')) + '"></span><span>' + U.esc(c.feature) +
+            '</span><span class="cap-tag ' + s + '">' + U.esc(c.support) + '</span></div>';
+        }).join('') + '</div>';
+      }).catch(function () {
+        U.$('#apiCap').innerHTML = '<div class="empty"><b>能力矩阵不可用</b></div>';
+      });
+      U.$('#apiExp').innerHTML = '<div class="export-grid">' + [
+        ['stations.csv', '/api/export/stations.csv', S.n + ' 站'],
+        ['passengers.csv', '/api/export/passengers.csv', U.int(S.stats.totalPassengers) + ' 乘客'],
+        ['timetable.csv', '/api/export/timetable.csv', U.int(S.stats.trainCount) + ' 车次'],
+        ['series.csv', '/api/export/series.csv', (((S.ds.series || {}).ticks) || []).length + ' 刻'],
+        ['train_records.csv', '/api/dataset/records.csv?kind=train_records', '列车运行记录'],
+        ['station_flow.csv', '/api/dataset/records.csv?kind=station_flow', '车站客流']
+      ].map(function (x) {
+        return '<a class="export-btn" href="' + x[1] + '" download="' + x[0] + '">' +
+          OR.icon('download') + '<span>' + U.esc(x[2]) + '</span><b>' + x[0] + '</b></a>';
+      }).join('') + '</div>';
+      fz('api-list', '接口目录', 'ENDPOINTS', function (el) { el.innerHTML = U.$('#apiList').innerHTML; });
+      fz('api-sample', '实时响应', 'RESPONSE', function (el) { el.innerHTML = U.$('#apiSample').innerHTML; });
+      fz('api-cap', '完整能力矩阵', 'CAPABILITY', function (el) { el.innerHTML = U.$('#apiCap').innerHTML; });
+      fz('api-exp', '数据导出', 'EXPORT', function (el) { el.innerHTML = U.$('#apiExp').innerHTML; });
+      return {};
+    }
+  };
+  function postTemplate(p) {
+    if (p === '/api/snapshots') return '{\n  "name": "方案 A · 基线",\n  "note": "上午高峰参数"\n}';
+    if (p.indexOf('/api/engine/job') === 0) return '{\n  "simSeconds": 14500\n}';
+    if (p === '/api/opt/fitness') return '{\n  "simSeconds": 14500,\n  "weights": {"wait":1,"travel":0.2,"abandon":1}\n}';
+    return '{}';
+  }
+})();

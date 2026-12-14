@@ -1,0 +1,18 @@
+{
+ "base": "http://127.0.0.1:5012",
+ "size": [
+  1680,
+  1050
+ ],
+ "shots": [
+  {
+   "name": "00_overview",
+   "view": "overview",
+   "url": "http://127.0.0.1:5012/#view=overview",
+   "ok": true,
+   "bytes": 413942,
+   "seconds": 2.9,
+   "label": "① 推演总览"
+  }
+ ]
+}

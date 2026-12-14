@@ -1,0 +1,91 @@
+# ============================================================
+# 2026.10.30 工作区 .gitignore
+# 版本化：源码、配置、文档、交付物
+# 不收录：临时/测试产物、本地备份/快照/归档/发行包、
+#         运行数据、构建产物
+# 说明：被忽略的目录仍保留在磁盘上，只是不进入 Git。
+# ============================================================
+
+# ---- 临时 / 测试产物 ----
+/_tmp_*/
+/_tmp_*
+/03_frontend/.tmp/
+/03_frontend/test-results/
+
+# ---- 本地备份 / 快照 / 归档 / 发行包 ----
+/_archive/
+/_snapshots/
+/_rollback_staging/
+/_dist/
+/03_frontend/backups/
+/03_frontend/dist/
+/build/
+
+# ---- 运行时生成数据（输入 schedules/ 与 trains/ 仍纳入版本管理）----
+/03_frontend/data/_archive_test01/
+/03_frontend/data/_archive_wudr/
+/03_frontend/data/backends/
+/03_frontend/data/baselines/
+/03_frontend/data/snapshots/
+/03_frontend/data/_control/
+/03_frontend/data/*.json
+/03_frontend/data/*.csv
+/03_frontend/data/*.txt
+
+# ---- 构建 / 输出产物 ----
+output/
+*.exe
+*.dll
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.a
+*.so
+*.dylib
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ---- Node ----
+node_modules/
+coverage/
+.next/
+.nuxt/
+npm-debug.log*
+
+# ---- 日志与临时文件 ----
+*.log
+*.err
+*.tmp
+*.bak
+*.swp
+*~
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 敏感信息（请勿入库）----
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*

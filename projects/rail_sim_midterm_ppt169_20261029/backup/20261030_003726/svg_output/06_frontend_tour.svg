@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="24">
+  <rect width="1280" height="720" fill="#F5F7FA"/>
+
+  <g id="p06-header" data-pptx-bounds="0 0 1280 56">
+    <text x="64" y="28" font-size="18" fill="#64758A">中期结论</text>
+    <text x="250" y="28" font-size="18" fill="#64758A">技术路线</text>
+    <text x="390" y="28" font-size="18" fill="#64758A">能力边界</text>
+    <text x="540" y="28" font-size="18" font-weight="bold" fill="#2E6697">04 系统演示</text>
+    <text x="690" y="28" font-size="18" fill="#64758A">下一阶段</text>
+    <image href="../images/bjtu_logo.png" x="1066" y="10" width="150" height="32" preserveAspectRatio="xMidYMid meet"/>
+    <line x1="64" y1="54" x2="1216" y2="54" stroke="#2E6697" stroke-width="2"/>
+    <line x1="540" y1="54" x2="646" y2="54" stroke="#1E3453" stroke-width="5"/>
+  </g>
+
+  <g id="p06-title" data-pptx-bounds="64 60 1152 90">
+    <text x="64" y="96" font-size="40" font-weight="bold" fill="#1E3453">同一时钟驱动多视图回放<tspan x="64" dy="44" font-size="28" fill="#2E6697">从全线态势下钻到逐乘客站台</tspan></text>
+  </g>
+
+  <g id="p06-video" data-pptx-bounds="64 150 864 508">
+    <image href="../images/03_platform.png" x="64" y="150" width="864" height="486"
+           preserveAspectRatio="xMidYMid meet"/>
+    <rect x="64" y="150" width="864" height="486" fill="none" stroke="#C4D0DD"/>
+    <rect x="64" y="636" width="864" height="22" fill="#F5F7FA" fill-opacity="0.92"/>
+    <text x="94" y="652" font-size="18" fill="#1E3453">前端实机录屏 · 总览墙 → 列车运行图 → 站台微观</text>
+    <text x="912" y="651" font-size="18" fill="#64758A" text-anchor="end">动态循环</text>
+  </g>
+
+  <g id="p06-callouts" data-pptx-bounds="988 150 228 506">
+    <line x1="988" y1="180" x2="1216" y2="180" stroke="#C9D3DF"/>
+
+    <text x="1030" y="250" font-size="26" font-weight="bold" fill="#1E3453">宏观</text>
+    <text x="988" y="284" font-size="18" fill="#566B84">20 站压力与等待分布</text>
+
+    <text x="1030" y="352" font-size="26" font-weight="bold" fill="#1E3453">线网</text>
+    <text x="988" y="386" font-size="18" fill="#566B84">112 列车运行图</text>
+
+    <text x="1030" y="454" font-size="26" font-weight="bold" fill="#1E3453">站台</text>
+    <text x="988" y="488" font-size="18" fill="#566B84">12 号站 · 777 名乘客<tspan x="988" dy="28">连续坐标与门洞状态</tspan></text>
+
+    <line x1="988" y1="556" x2="1216" y2="556" stroke="#C9D3DF"/>
+    <text x="988" y="584" font-size="18" fill="#B8781B">回放可暂停 / 单步 / 倍速</text>
+  </g>
+
+  </svg>

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"
+     data-pptx-page-role="content"
+     font-family="Microsoft YaHei, Segoe UI" font-size="28">
+  <rect width="1280" height="720" fill="#05070C"/>
+
+  <g id="p09-title" data-pptx-bounds="64 32 1152 118">
+    <text x="64" y="78" font-size="52" font-weight="bold" fill="#E8EDF7">性能口径可复现<tspan x="64" dy="52" fill="#5CE1FF">双后端合并仍超过 1 000:1</tspan></text>
+  </g>
+
+  <g id="performance-metrics" data-pptx-replace-with="table" data-pptx-bounds="64 150 1152 400" data-pptx-fallback-sha256="fabc8beed09a0ce60cdfd227ea91d35ef6b5afddea2d56c64c0a590cdf50143b">
+    <metadata type="application/json">
+      {
+        "schema": "ppt-master.semantic-table.v2",
+        "name": "performance-metrics",
+        "x": 64,
+        "y": 150,
+        "width": 1152,
+        "height": 400,
+        "strict_grid": true,
+        "column_widths": [360, 180, 240, 372],
+        "row_heights": [46, 59, 59, 59, 59, 59, 59],
+        "style": {
+          "font_family": "Microsoft YaHei",
+          "font_size": 18,
+          "header_font_size": 20,
+          "band_row": true,
+          "header_fill": "#0F1B29",
+          "header_text": "#E8EDF7",
+          "body_fill": "#0B111B",
+          "body_text": "#C7D0DF",
+          "band_fill": "#101A27",
+          "border_color": "#1C2635",
+          "border_width": 1,
+          "padding": {"left": 16, "right": 16, "top": 8, "bottom": 8},
+          "valign": "middle"
+        },
+        "columns": [
+          {"text": "项目", "bold": true, "align": "l"},
+          {"text": "实测值", "bold": true, "align": "r"},
+          {"text": "口径", "bold": true, "align": "l"},
+          {"text": "说明", "bold": true, "align": "l"}
+        ],
+        "rows": [
+          [{"text": "场景规模"}, {"text": "11 000 s / 20 站", "align": "r"}, {"text": "当前 composite 数据集"}, {"text": "40 000 乘客 / 112 列车", "color": "#8A94AB"}],
+          [{"text": "单侧墙钟", "fill": "#101A27"}, {"text": "5.125 s", "align": "r", "fill": "#101A27"}, {"text": "steady_clock", "fill": "#101A27"}, {"text": "含启动、推演与导出", "fill": "#101A27", "color": "#8A94AB"}],
+          [{"text": "单侧速度比"}, {"text": "2 146.3:1", "align": "r", "color": "#5CE1FF", "bold": true}, {"text": "仿真时长 ÷ 墙钟"}, {"text": "保守口径仍大于目标", "color": "#8A94AB"}],
+          [{"text": "双后端合并", "fill": "#101A27"}, {"text": "约 10 s", "align": "r", "fill": "#101A27"}, {"text": "yyf + test01 + merge", "fill": "#101A27"}, {"text": "整体仍超过 1 000:1", "fill": "#101A27", "color": "#8A94AB"}],
+          [{"text": "事件规模"}, {"text": "427 691", "align": "r"}, {"text": "totalEventsProcessed"}, {"text": "乘客侧事件总量", "color": "#8A94AB"}],
+          [{"text": "数据产物", "fill": "#101A27"}, {"text": "19 键 + 4 类文件", "align": "r", "fill": "#101A27"}, {"text": "dataset / passengers / series", "fill": "#101A27"}, {"text": "另有 3 个站台轨迹文件", "fill": "#101A27", "color": "#8A94AB"}]
+        ]
+      }
+    </metadata>
+    <rect x="64" y="150" width="1152" height="400" fill="#0B111B" stroke="#1C2635"/>
+    <rect x="64" y="150" width="1152" height="46" fill="#0F1B29"/>
+    <rect x="64" y="255" width="1152" height="59" fill="#101A27"/>
+    <rect x="64" y="373" width="1152" height="59" fill="#101A27"/>
+    <rect x="64" y="491" width="1152" height="59" fill="#101A27"/>
+    <g stroke="#1C2635" stroke-width="1">
+      <line x1="424" y1="150" x2="424" y2="550"/>
+      <line x1="604" y1="150" x2="604" y2="550"/>
+      <line x1="844" y1="150" x2="844" y2="550"/>
+      <line x1="64" y1="196" x2="1216" y2="196"/>
+      <line x1="64" y1="255" x2="1216" y2="255"/>
+      <line x1="64" y1="314" x2="1216" y2="314"/>
+      <line x1="64" y1="373" x2="1216" y2="373"/>
+      <line x1="64" y1="432" x2="1216" y2="432"/>
+      <line x1="64" y1="491" x2="1216" y2="491"/>
+      <line x1="64" y1="550" x2="1216" y2="550"/>
+    </g>
+    <g font-size="20" font-weight="bold" fill="#E8EDF7">
+      <text x="80" y="181">项目</text>
+      <text x="408" y="181" text-anchor="end">实测值</text>
+      <text x="620" y="181">口径</text>
+      <text x="860" y="181">说明</text>
+    </g>
+    <g font-size="18" fill="#C7D0DF">
+      <text x="80" y="234">场景规模</text>
+      <text x="408" y="234" text-anchor="end">11 000 s / 20 站</text>
+      <text x="620" y="234">当前 composite 数据集</text>
+      <text x="860" y="234" fill="#8A94AB">40 000 乘客 / 112 列车</text>
+
+      <text x="80" y="293">单侧墙钟</text>
+      <text x="408" y="293" text-anchor="end">5.125 s</text>
+      <text x="620" y="293">steady_clock</text>
+      <text x="860" y="293" fill="#8A94AB">含启动、推演与导出</text>
+
+      <text x="80" y="352">单侧速度比</text>
+      <text x="408" y="352" text-anchor="end" font-weight="bold" fill="#5CE1FF">2 146.3:1</text>
+      <text x="620" y="352">仿真时长 ÷ 墙钟</text>
+      <text x="860" y="352" fill="#8A94AB">保守口径仍大于目标</text>
+
+      <text x="80" y="411">双后端合并</text>
+      <text x="408" y="411" text-anchor="end">约 10 s</text>
+      <text x="620" y="411">yyf + test01 + merge</text>
+      <text x="860" y="411" fill="#8A94AB">整体仍超过 1 000:1</text>
+
+      <text x="80" y="470">事件规模</text>
+      <text x="408" y="470" text-anchor="end">427 691</text>
+      <text x="620" y="470">totalEventsProcessed</text>
+      <text x="860" y="470" fill="#8A94AB">乘客侧事件总量</text>
+
+      <text x="80" y="529">数据产物</text>
+      <text x="408" y="529" text-anchor="end">19 键 + 4 类文件</text>
+      <text x="620" y="529">dataset / passengers / series</text>
+      <text x="860" y="529" fill="#8A94AB">另有 3 个站台轨迹文件</text>
+    </g>
+  </g>
+
+  <g id="p09-method" data-pptx-bounds="64 566 1152 68">
+    <use data-icon="tabler-outline/clock" x="64" y="578" width="30" height="30" fill="#5CE1FF" stroke-width="2"/>
+    <text x="106" y="600" font-size="20" fill="#E8EDF7">复现顺序：固定需求表与站数 → 记录墙钟 → 运行双后端 → 读取 meta → 用仿真时长除墙钟。</text>
+    <text x="106" y="624" font-size="16" fill="#8A94AB">轨迹导出站数与采样间隔是主要波动源；答辩中不把速度比当可自由设置的参数。</text>
+  </g>
+
+  <g id="p09-footer" data-pptx-bounds="64 670 1152 30">
+    <text x="64" y="690" font-size="16" fill="#8A94AB">数据来源：data/dataset.json meta 与 report.txt</text>
+    <text x="1216" y="690" font-size="16" fill="#8A94AB" text-anchor="end">09 / 12</text>
+  </g>
+</svg>

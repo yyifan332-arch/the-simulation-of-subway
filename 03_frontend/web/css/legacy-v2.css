@@ -1,0 +1,94 @@
+/* Legacy analysis workspace: same semantic language, light analytical canvas. */
+:root{
+  --bg:#f3f6f9;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --surface-3:#edf2f6;
+  --line:#dce4ec;
+  --line-2:#cbd6e2;
+  --ink:#14202d;
+  --ink-2:#465569;
+  --ink-3:#718096;
+  --brand:#137c98;
+  --brand-2:#0f647b;
+  --brand-soft:#eaf8fb;
+  --brand-line:#bee7ef;
+  --ok:#17845b;
+  --warn:#a96013;
+  --bad:#c83b4c;
+  --radius:8px;
+  --radius-sm:6px;
+  --shadow:0 1px 2px rgba(20,32,45,.04);
+}
+html,body{background:var(--bg)}
+body{font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+.rs-bg{display:none!important}
+.appbar{
+  background:#0d1722;
+  border-bottom:1px solid #1f2d3c;
+  box-shadow:none;
+}
+.appbar-mark{
+  background:#137c98;border-radius:7px;box-shadow:none;
+}
+.appbar-title{font-size:13.5px;letter-spacing:.02em}
+.appbar-sub{color:#8ca3b8;font-size:10px}
+.ws-tabs .tlb{border-radius:6px;height:32px}
+.ws-tabs .tlb.on{
+  background:#f4fbfd;color:#0f5264;border-color:#7dd5e6;
+  box-shadow:none;
+}
+.menubar,.toolbar{background:#fff;border-color:var(--line)}
+.menubar{height:27px}
+.toolbar{padding-top:5px;padding-bottom:5px}
+.workspace{padding:8px 10px}
+.sidenav{
+  flex-basis:206px;width:206px;border-right:1px solid var(--line);
+  background:#f8fafc;
+}
+.sidenav .sn-view{border-radius:6px}
+.sidenav .sn-view.active{
+  background:#e8f7fa;color:#0d657c;box-shadow:inset 2px 0 0 #137c98;
+}
+.tl-groups .tlb.active,.tl-groups .tlb.on{
+  background:#eaf8fb;border-color:#bde6ef;color:#0d657c;
+}
+.side-panel .win-panel,.chart-card,.hero,.handoff,.drawer,.kpi{
+  border-radius:8px;box-shadow:none;border-color:var(--line);
+}
+.chart-card,.win-panel{background:#fff}
+.win-title{border-color:var(--line);background:#fbfcfd}
+.mdi-desc{font-size:11.5px}
+.mdi{border-color:var(--line);border-radius:0 0 8px 8px}
+.mpane{padding:13px 14px}
+.grid-2{gap:10px}
+.chart-card .cc-head{background:#fbfcfd;border-color:var(--line)}
+.chart-card .cc-t{font-size:12.5px;letter-spacing:.01em}
+.chart-card .cc-n{font-size:10px;color:var(--ink-3)}
+.chart-card .cc-foot{color:var(--ink-3);font-size:10px}
+.hero{
+  background:#fff;border:1px solid var(--line);
+}
+.hero .h-value{letter-spacing:-.02em}
+.hero .h-label{color:var(--ink-3)}
+.ana-hint{background:#f8fbfd;border-color:var(--line);color:var(--ink-2)}
+.src-tag{border-radius:4px;font-size:9px}
+.tlb{border-radius:6px}
+.tlb.primary{background:#137c98;border-color:#137c98}
+.tlb.primary:hover{background:#0f647b;border-color:#0f647b}
+.table.tbl th{background:#f6f9fb;border-color:var(--line);color:var(--ink-3)}
+.table.tbl td{border-color:#edf1f5}
+.rgroup>.rsplit{opacity:.35}
+.rgroup>.rsplit:hover{opacity:1}
+.statusbar{border-color:var(--line);background:#f9fbfc}
+.theme-light .rs-bg{display:none}
+.mpane .chart-box,.mpane .hero-row{max-width:100%}
+
+/* Expert resizing is opt-in; the default composition stays visually stable. */
+body:not(.expert-layout) .rgroup>.rsplit{display:none}
+
+@media(max-width:1500px){
+  .sidenav{flex-basis:190px;width:190px}
+  .mpane{padding:11px 12px}
+  .workspace{padding:7px 8px}
+}

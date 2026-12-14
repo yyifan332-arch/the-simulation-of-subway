@@ -1,0 +1,134 @@
+{
+  "initial": {
+    "title": "ORBIT · 单线轨道推演中枢",
+    "url": "http://127.0.0.1:5010/next/#/run/wall",
+    "ready": true,
+    "error": null,
+    "loadedMs": 135,
+    "engine": "composite",
+    "stationCount": 20,
+    "simSeconds": 11000,
+    "totalPassengers": 40000,
+    "totalDeparted": 36345,
+    "trainCount": 112,
+    "traceStations": [
+      5,
+      12,
+      17
+    ],
+    "viewport": [
+      1600,
+      900
+    ],
+    "scrollH": 900,
+    "noScroll": true,
+    "railButtons": 3,
+    "canvasChildren": 1,
+    "canvasText": 315,
+    "visuals": 9,
+    "bootGone": true
+  },
+  "lenses": [
+    {
+      "board": "run",
+      "lens": "wall",
+      "text": 315,
+      "nodes": 425,
+      "tiles": 4,
+      "visuals": 9,
+      "empty": false
+    },
+    {
+      "board": "run",
+      "lens": "network",
+      "text": 159,
+      "nodes": 83,
+      "tiles": 5,
+      "visuals": 10,
+      "empty": false
+    },
+    {
+      "board": "run",
+      "lens": "demand",
+      "text": 106,
+      "nodes": 77,
+      "tiles": 5,
+      "visuals": 11,
+      "empty": false
+    },
+    {
+      "board": "run",
+      "lens": "platform",
+      "text": 122,
+      "nodes": 81,
+      "tiles": 5,
+      "visuals": 9,
+      "empty": false
+    },
+    {
+      "board": "sim",
+      "lens": "params",
+      "text": 474,
+      "nodes": 221,
+      "tiles": 4,
+      "visuals": 5,
+      "empty": true
+    },
+    {
+      "board": "sim",
+      "lens": "compare",
+      "text": 597,
+      "nodes": 158,
+      "tiles": 4,
+      "visuals": 4,
+      "empty": false
+    },
+    {
+      "board": "sim",
+      "lens": "diagnose",
+      "text": 668,
+      "nodes": 169,
+      "tiles": 4,
+      "visuals": 4,
+      "empty": false
+    },
+    {
+      "board": "data",
+      "lens": "pipeline",
+      "text": 782,
+      "nodes": 209,
+      "tiles": 4,
+      "visuals": 12,
+      "empty": false
+    },
+    {
+      "board": "data",
+      "lens": "assets",
+      "text": 429,
+      "nodes": 123,
+      "tiles": 4,
+      "visuals": 5,
+      "empty": false
+    },
+    {
+      "board": "data",
+      "lens": "api",
+      "text": 911,
+      "nodes": 202,
+      "tiles": 4,
+      "visuals": 10,
+      "empty": true
+    }
+  ],
+  "view1366": {
+    "inner": [
+      1366,
+      768
+    ],
+    "scrollH": 768,
+    "noScroll": true,
+    "text": 315
+  },
+  "exceptions": [],
+  "console": []
+}

@@ -1,0 +1,346 @@
+/* ============================================================================
+   theme-dark.css —— 深色科技主题（默认启用，可由顶栏按钮切回浅色）
+   ----------------------------------------------------------------------------
+   设计取向：**应用界面，不是营销页**。
+     · 深色为主色域，内容卡片是"玻璃板"而不是纯白块：低透明度底 + backdrop blur + 1px 细边；
+     · 背景是三层叠加：径向渐变网格（mesh）→ 颗粒噪点（grain）→ Three.js 粒子/几何体；
+       三层都压得很低，任何一层都不该让人分心去"看背景"；
+     · 阴影分两层：外阴影拉开层级、内高光（inset 1px）勾出玻璃厚度；
+     · 动效只用三种曲线：进出场 ease-out、按下回弹 cubic-bezier(.2,.8,.2,1)、
+       悬停 140ms 线性；不做无限循环的装饰动画（除了背景）。
+   ----------------------------------------------------------------------------
+   结构：
+     ① 设计令牌   ② 背景层   ③ 外壳（顶栏/菜单/工具条/状态栏）
+     ④ 玻璃容器   ⑤ 组件状态（按钮/输入/开关/分段控件）
+     ⑥ 表格与列表  ⑦ 数据看板（Hero/KPI/图表卡）  ⑧ 滚动渐入
+     ⑨ 既有 SVG 图表的深色适配（用属性选择器映射硬编码色）
+     ⑩ 无障碍与减少动效
+   ============================================================================ */
+
+/* ---------------- ① 设计令牌 ---------------- */
+body.theme-dark {
+  --bg: #070b14;
+  --bg-2: #0a1020;
+  --surface: rgba(17, 24, 39, .74);
+  --surface-2: rgba(13, 20, 34, .62);
+  --surface-3: rgba(30, 41, 59, .55);
+  --line: rgba(148, 163, 184, .16);
+  --line-2: rgba(148, 163, 184, .26);
+  --ink: #e9eefb;
+  --ink-2: #b8c4da;
+  --ink-3: #8593ad;
+  --brand: #3b82f6;
+  --brand-2: #60a5fa;
+  --brand-soft: rgba(59, 130, 246, .16);
+  --brand-line: rgba(96, 165, 250, .38);
+  --ok: #34d399;
+  --ok-soft: rgba(16, 185, 129, .14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, .14);
+  --bad: #f87171;
+  --bad-soft: rgba(248, 113, 113, .14);
+  --plot-bg: #0b1220;                    /* 图表绘图区底色（d3 图会跟着这个走） */
+  --shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 16px 38px rgba(0, 0, 0, .46);
+  --shadow-pop: 0 24px 60px rgba(0, 0, 0, .6), 0 0 0 1px rgba(148, 163, 184, .14);
+  --radius: 14px;
+  --radius-sm: 10px;
+
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+/* ---------------- ② 背景层：渐变网格 + 颗粒 + 3D ---------------- */
+.rs-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+/* 渐变网格：四个大半径径向渐变叠在一起，形成"没有边界的极光" */
+.rs-bg::before {
+  content: ''; position: absolute; inset: -10%;
+  background:
+    radial-gradient(52vw 42vw at 12% -6%, rgba(59, 130, 246, .22), transparent 62%),
+    radial-gradient(46vw 38vw at 92% 4%, rgba(34, 211, 238, .15), transparent 60%),
+    radial-gradient(60vw 48vw at 50% 112%, rgba(129, 140, 248, .16), transparent 64%),
+    radial-gradient(30vw 30vw at 78% 78%, rgba(14, 165, 233, .10), transparent 66%);
+  filter: saturate(120%);
+  animation: bgDrift 46s ease-in-out infinite alternate;
+}
+/* 颗粒纹理：SVG feTurbulence 内联，不需要额外图片文件；alpha 很低，只做"材质感" */
+.rs-bg::after {
+  content: ''; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E");
+}
+@keyframes bgDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-1.4%, 1.1%, 0) scale(1.04); }
+}
+/* 浅色主题下背景层收敛成一层很淡的网格，不出现粒子 */
+body:not(.theme-dark) .rs-bg::after { opacity: 0; }
+body:not(.theme-dark) .rs-bg::before {
+  background:
+    radial-gradient(46vw 36vw at 8% 0%, rgba(59, 130, 246, .10), transparent 60%),
+    radial-gradient(40vw 32vw at 96% 6%, rgba(14, 165, 233, .08), transparent 62%);
+  animation: none;
+}
+
+/* 应用本体压在背景之上 */
+body { position: relative; }
+body > .appbar, body > .menubar, body > .toolbar,
+body > .workspace, body > .network-bar, body > .statusbar,
+body > #rs-gutter-net { position: relative; z-index: 1; }
+
+/* ---------------- ③ 外壳 ---------------- */
+body.theme-dark .appbar {
+  height: 56px;
+  background: linear-gradient(180deg, rgba(11, 18, 32, .92), rgba(7, 11, 20, .82));
+  backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 12px 34px rgba(0, 0, 0, .42);
+}
+body.theme-dark .appbar-mark {
+  background: linear-gradient(135deg, #60a5fa, #2563eb 55%, #1e3a8a);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, .45), 0 0 0 1px rgba(147, 197, 253, .35) inset;
+}
+body.theme-dark .appbar-sub { color: #7f8fac; }
+body.theme-dark .menubar {
+  background: rgba(9, 14, 26, .78);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+body.theme-dark .menu { color: var(--ink-3); }
+body.theme-dark .menu:hover { color: var(--brand-2); background: rgba(59, 130, 246, .1); }
+body.theme-dark .menu .dropdown {
+  background: rgba(13, 20, 34, .96);
+  backdrop-filter: blur(18px);
+  border-color: var(--line);
+  box-shadow: var(--shadow-pop);
+}
+body.theme-dark .menu .dropdown a { color: var(--ink-2); }
+body.theme-dark .menu .dropdown a:hover { background: rgba(59, 130, 246, .16); color: var(--brand-2); }
+body.theme-dark .toolbar {
+  background: rgba(8, 13, 24, .72);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+body.theme-dark .statusbar {
+  background: rgba(7, 11, 20, .9);
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+}
+body.theme-dark .sb-cell { border-right-color: var(--line); }
+body.theme-dark .network-bar { background: #060a12; border-top: 1px solid var(--line); }
+
+/* 顶栏工作区 Tab：玻璃胶囊 + 选中发光 */
+body.theme-dark .ws-tabs .tlb { color: #9fb0cc; }
+body.theme-dark .ws-tabs .tlb:hover { background: rgba(148, 163, 184, .12); color: #fff; }
+body.theme-dark .ws-tabs .tlb.on {
+  color: #eaf2ff;
+  background: linear-gradient(180deg, rgba(59, 130, 246, .34), rgba(37, 99, 235, .18));
+  border-color: rgba(96, 165, 250, .45);
+  box-shadow: 0 0 0 1px rgba(96, 165, 250, .2) inset, 0 8px 22px rgba(37, 99, 235, .35);
+}
+body.theme-dark .ws-tabs .tlb.on .tlb-count { background: rgba(147, 197, 253, .22); color: #dbeafe; }
+
+/* ---------------- ④ 玻璃容器 ---------------- */
+body.theme-dark .win-panel,
+body.theme-dark .chart-card,
+body.theme-dark .hero,
+body.theme-dark .metric-strip,
+body.theme-dark .mdi,
+body.theme-dark .drawer,
+body.theme-dark .modal,
+body.theme-dark .macro-stage,
+body.theme-dark .handoff {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015));
+  backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+body.theme-dark .mdi-head {
+  background: transparent;
+  border-color: var(--line);
+}
+body.theme-dark .mdi-desc { color: var(--ink-3); }
+body.theme-dark .win-title {
+  background: transparent; border-bottom-color: var(--line); color: var(--ink);
+}
+body.theme-dark .win-title::before { background: linear-gradient(180deg, #60a5fa, #3b82f6); box-shadow: 0 0 10px rgba(59, 130, 246, .6); }
+body.theme-dark .ana-title { border-bottom-color: var(--line); color: var(--ink); }
+body.theme-dark .ana-title::before { background: linear-gradient(180deg, #60a5fa, #3b82f6); }
+body.theme-dark .chart-card > .cc-head { border-bottom-color: var(--line); }
+body.theme-dark .chart-card > .cc-head .cc-t { color: var(--ink); }
+body.theme-dark .cc-foot, body.theme-dark .ana-hint, body.theme-dark .ana-note { color: var(--ink-3); }
+body.theme-dark .empty { color: var(--ink-3); }
+
+/* 左侧导航：玻璃条 + 选中态发光条 */
+body.theme-dark .sidenav { background: transparent; }
+body.theme-dark .sn-title { color: var(--ink-3); }
+body.theme-dark .sn-sec { color: #6f7d95; }
+body.theme-dark .sn-sec::after { background: linear-gradient(90deg, var(--line), transparent); }
+body.theme-dark .sn-item { color: var(--ink-2); }
+body.theme-dark .sn-item:hover {
+  background: rgba(148, 163, 184, .1);
+  border-color: var(--line);
+  color: #fff;
+  transform: translateX(1px);
+}
+body.theme-dark .sn-item.on {
+  background: linear-gradient(90deg, rgba(59, 130, 246, .28), rgba(59, 130, 246, .06));
+  border-color: rgba(96, 165, 250, .38);
+  color: #eaf2ff;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, .22);
+}
+body.theme-dark .sn-item.on::before { background: linear-gradient(180deg, #93c5fd, #3b82f6); box-shadow: 0 0 12px rgba(96, 165, 250, .8); }
+body.theme-dark .sn-search {
+  background-color: rgba(15, 23, 42, .7);
+  border-color: var(--line-2); color: var(--ink);
+}
+body.theme-dark .sn-search::placeholder { color: #6f7d95; }
+body.theme-dark .sn-toggle { color: var(--ink-3); }
+body.theme-dark .sn-toggle:hover { background: rgba(148, 163, 184, .12); border-color: var(--line); color: #fff; }
+
+/* ---------------- ⑤ 组件状态（按钮/输入/分段/开关） ---------------- */
+body.theme-dark .tlb { color: var(--ink-2); }
+body.theme-dark .tlb:hover { background: rgba(148, 163, 184, .12); color: #fff; }
+body.theme-dark .tlb:active { transform: translateY(1px) scale(.985); }
+body.theme-dark .tlb.primary {
+  background: linear-gradient(180deg, #3b82f6, #2563eb);
+  border-color: rgba(96, 165, 250, .5);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, .4), 0 1px 0 rgba(255, 255, 255, .18) inset;
+}
+body.theme-dark .tlb.primary:hover { background: linear-gradient(180deg, #60a5fa, #3b82f6); }
+body.theme-dark .tlb.active, body.theme-dark .tlb[aria-pressed="true"] {
+  background: rgba(59, 130, 246, .18); color: #dbeafe; border-color: var(--brand-line);
+}
+body.theme-dark .tl-select, body.theme-dark .fld input, body.theme-dark .fld select,
+body.theme-dark .ld-bar input, body.theme-dark .ld-bar select {
+  background: rgba(15, 23, 42, .72); border-color: var(--line-2); color: var(--ink);
+}
+body.theme-dark .tl-select:focus, body.theme-dark .fld input:focus, body.theme-dark .fld select:focus {
+  border-color: var(--brand); box-shadow: 0 0 0 3px rgba(59, 130, 246, .22);
+}
+body.theme-dark .seg { background: rgba(15, 23, 42, .7); border-color: var(--line); }
+body.theme-dark .seg > button { color: var(--ink-2); }
+body.theme-dark .seg > button.on {
+  background: linear-gradient(180deg, rgba(59, 130, 246, .34), rgba(37, 99, 235, .2));
+  color: #eaf2ff; box-shadow: 0 0 0 1px rgba(96, 165, 250, .3) inset;
+}
+body.theme-dark .tl-chk, body.theme-dark .chk { color: var(--ink-2); }
+body.theme-dark .badge { background: rgba(148, 163, 184, .12); border-color: var(--line); color: var(--ink-2); }
+body.theme-dark .badge.ok { background: rgba(16, 185, 129, .16); color: #6ee7b7; }
+body.theme-dark .badge.err { background: rgba(248, 113, 113, .16); color: #fca5a5; }
+body.theme-dark .badge.run { background: rgba(251, 191, 36, .16); color: #fcd34d; }
+body.theme-dark .status-pill { background: rgba(16, 185, 129, .16); color: #6ee7b7; }
+body.theme-dark .status-pill.warn { background: rgba(251, 191, 36, .16); color: #fcd34d; }
+body.theme-dark .alert { background: rgba(251, 191, 36, .1); border-color: var(--line); }
+body.theme-dark .alert.danger { background: rgba(248, 113, 113, .1); }
+body.theme-dark .code-box, body.theme-dark .ld-box, body.theme-dark .ld-rows { background: rgba(8, 13, 24, .7); border-color: var(--line); color: var(--ink-2); }
+body.theme-dark .kpi { background: rgba(15, 23, 42, .42); border-color: var(--line); }
+body.theme-dark .kpi span { color: var(--ink-3); }
+body.theme-dark .kpi b { color: var(--ink); }
+body.theme-dark .kpi:hover { border-color: var(--brand-line); box-shadow: 0 0 0 1px rgba(96, 165, 250, .18); }
+body.theme-dark .hero .h-value { color: var(--ink); }
+body.theme-dark .hero .h-label, body.theme-dark .hero .h-sub { color: var(--ink-3); }
+body.theme-dark .hero.ok .h-value { color: #34d399; }
+body.theme-dark .hero.warn .h-value { color: #fbbf24; }
+body.theme-dark .hero.bad .h-value { color: #f87171; }
+body.theme-dark .hero::after { background: linear-gradient(90deg, #3b82f6, #22d3ee); }
+body.theme-dark .metric-strip .ms { color: var(--ink-3); }
+body.theme-dark .metric-strip .ms b { color: var(--ink); }
+body.theme-dark .bar-mini { background: rgba(148, 163, 184, .18); }
+body.theme-dark .drawer > summary { color: var(--ink-2); }
+body.theme-dark .drawer[open] > summary { border-bottom-color: var(--line); }
+body.theme-dark .src-tag { background: rgba(148, 163, 184, .14); color: var(--ink-3); }
+body.theme-dark .src-tag.paper { background: rgba(99, 102, 241, .18); color: #c7d2fe; }
+body.theme-dark .src-tag.field { background: rgba(16, 185, 129, .16); color: #6ee7b7; }
+body.theme-dark .src-tag.engine { background: rgba(59, 130, 246, .16); color: #93c5fd; }
+body.theme-dark .src-tag.assume { background: rgba(251, 191, 36, .16); color: #fcd34d; }
+
+/* ---------------- ⑥ 表格与列表 ---------------- */
+body.theme-dark table.tbl { background: transparent; }
+body.theme-dark table.tbl th {
+  background: rgba(15, 23, 42, .92); color: var(--ink-3); border-bottom-color: var(--line);
+}
+body.theme-dark table.tbl td { color: var(--ink-2); border-bottom-color: rgba(148, 163, 184, .1); }
+body.theme-dark table.tbl td b { color: var(--ink); }
+body.theme-dark table.tbl tbody tr:hover td { background: rgba(59, 130, 246, .1); }
+body.theme-dark table.tbl tbody tr.sel td { background: rgba(59, 130, 246, .16); color: var(--ink); }
+body.theme-dark table.tbl.mat td:first-child, body.theme-dark table.tbl.mat th:first-child { background: rgba(13, 20, 34, .96); }
+body.theme-dark .ld-row { color: var(--ink-2); border-bottom-color: rgba(148, 163, 184, .1); }
+body.theme-dark .ld-row:hover { background: rgba(59, 130, 246, .1); }
+body.theme-dark .ld-row.sel { background: rgba(59, 130, 246, .16); color: var(--ink); }
+body.theme-dark .kv .k { color: var(--ink-3); }
+body.theme-dark .kv .v { color: var(--ink); }
+body.theme-dark .pf-doorcard { background: rgba(15, 23, 42, .5); border-color: var(--line); color: var(--ink-2); }
+body.theme-dark .pf-doorcard b { color: var(--ink); }
+body.theme-dark .pf-canvas, body.theme-dark .pf-side { background: transparent; }
+body.theme-dark .pf-legend { color: var(--ink-3); }
+body.theme-dark .pax-band { border-color: var(--line); background: rgba(148, 163, 184, .12); }
+
+/* ---------------- ⑦ 数据看板 & 图表容器 ---------------- */
+body.theme-dark .chart-box { background: transparent; }
+body.theme-dark .grid-2 > .chart-card, body.theme-dark .grid-3 > .chart-card { min-height: 0; }
+body.theme-dark .concl .c-item { background: rgba(15, 23, 42, .45); border-color: var(--line); }
+body.theme-dark .concl .c-item .c-h { color: var(--ink); }
+body.theme-dark .concl .c-item .c-b { color: var(--ink-2); }
+body.theme-dark .concl .c-item .c-i { background: rgba(59, 130, 246, .2); color: #bfdbfe; }
+body.theme-dark .handoff {
+  background: linear-gradient(180deg, rgba(59, 130, 246, .16), rgba(59, 130, 246, .05));
+  border-color: var(--brand-line);
+}
+body.theme-dark .handoff .hd-k { color: var(--ink-3); }
+body.theme-dark .handoff .hd-v { color: var(--ink); }
+body.theme-dark .handoff .hd-flow { border-top-color: var(--brand-line); color: #93c5fd; }
+body.theme-dark .macro-stage { background: linear-gradient(180deg, rgba(13, 20, 34, .8), rgba(8, 13, 24, .9)); }
+body.theme-dark .macro-stage .ms-top .t { color: var(--ink); }
+body.theme-dark .micro-svg text, body.theme-dark .macro-svg text { /* 由各自 fill 属性控制，见 ⑨ */ }
+
+/* ---------------- ⑧ 滚动渐入（IntersectionObserver 加 .in） ---------------- */
+.reveal { opacity: 0; transform: translateY(10px); transition: opacity .42s ease-out, transform .42s cubic-bezier(.2, .8, .2, 1); }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .rs-bg::before { animation: none !important; }
+}
+
+/* ---------------- ⑨ 既有 SVG 图表的深色适配 ----------------
+   那些图（②③⑧⑦）用内联 fill/stroke 写死了浅色。为了不动 4 个文件的画法，
+   这里用**属性选择器**把"具体的硬编码色"映射到主题色。
+   注意：CSS 对 presentation attribute 有覆盖权，所以这条路径是可靠的；
+   只映射已知的那几个中性色，彩色语义（红/橙/绿）不动。 */
+body.theme-dark svg rect[fill="#fff"],
+body.theme-dark svg rect[fill="#ffffff"] { fill: var(--plot-bg); }
+body.theme-dark svg rect[fill="#fbfaf6"] { fill: var(--plot-bg); }
+body.theme-dark svg rect[fill="#ffffff"][fill-opacity] { fill: var(--plot-bg); }
+body.theme-dark svg text[fill="#333"],
+body.theme-dark svg text[fill="#0a246a"] { fill: #cbd5e1; }
+body.theme-dark svg text[fill="#555"],
+body.theme-dark svg text[fill="#666"] { fill: #94a3b8; }
+body.theme-dark svg text[fill="#777"],
+body.theme-dark svg text[fill="#888"] { fill: #7c8aa3; }
+body.theme-dark svg line[stroke="#f2f0e9"] { stroke: rgba(148, 163, 184, .12); }
+body.theme-dark svg line[stroke="#d8d2c4"] { stroke: rgba(148, 163, 184, .24); }
+body.theme-dark svg rect[stroke="#d5dce7"] { stroke: rgba(148, 163, 184, .22); }
+body.theme-dark svg line[stroke="#dbe6f7"] { stroke: rgba(148, 163, 184, .18); }
+body.theme-dark svg line[stroke="#cbd5e1"] { stroke: rgba(148, 163, 184, .28); }
+/* 画布容器本身（② 站台画布、⑦ 动画画布）跟着深色走 */
+body.theme-dark .pf-canvas { background: var(--plot-bg); border-color: var(--line); }
+
+/* ---------------- ⑩ 滚动条 / 焦点 / 选择 ---------------- */
+body.theme-dark ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .28); background-clip: content-box; }
+body.theme-dark ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, .45); background-clip: content-box; }
+body.theme-dark :focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+body.theme-dark ::selection { background: rgba(59, 130, 246, .35); color: #fff; }
+/* 顶栏主题切换按钮 */
+.rs-theme-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 26px; padding: 0 10px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 11px; font-weight: 600; white-space: nowrap;
+  background: rgba(148, 163, 184, .14); color: #c3d3ec; border: 1px solid transparent;
+  transition: background .15s, color .15s, border-color .15s, transform .12s;
+}
+.rs-theme-btn:hover { background: rgba(148, 163, 184, .24); color: #fff; }
+.rs-theme-btn:active { transform: scale(.97); }
+.rs-theme-btn .ic { width: 13px; height: 13px; }
+body:not(.theme-dark) .rs-theme-btn { background: rgba(255, 255, 255, .1); color: #dbe7ff; }
