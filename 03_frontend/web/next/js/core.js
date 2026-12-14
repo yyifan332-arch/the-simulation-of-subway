@@ -13,8 +13,8 @@
     board: 'observe',
     lens: 'overview',
     lastLens: { observe: 'overview', explain: 'demand', simulate: 'scenario', system: 'pipeline' },
-    t: 4200,
-    tF: 4200,
+    t: 1200,
+    tF: 1200,
     playing: false,
     speed: 20,
     speedMode: 'fixed',
@@ -43,11 +43,6 @@
     lineKindOverride: null,
     motionMode: 'system',
     sel: null,
-    selTrain: null,
-    view: null,
-    compareB: '',
-    scenarioDraft: null,
-    engineDraft: null,
     draft: {},
     planAll: true,
     charts: [],
@@ -311,12 +306,7 @@
 
   /* ------------------------------------------------------------------ 事件 */
   var bus = {};
-  OR.on = function (evt, fn) { (bus[evt] = bus[evt] || []).push(fn); return fn; };
-  OR.off = function (evt, fn) {
-    var a = bus[evt] || [];
-    var i = a.indexOf(fn);
-    if (i >= 0) a.splice(i, 1);
-  };
+  OR.on = function (evt, fn) { (bus[evt] = bus[evt] || []).push(fn); };
   OR.emit = function (evt, payload) { (bus[evt] || []).forEach(function (fn) { try { fn(payload); } catch (e) { console.error(e); } }); };
 
   /* ------------------------------------------------------------------ 请求 */
@@ -341,12 +331,7 @@
   OR.postJSON = postJSON;
 
   /* ------------------------------------------------------------------ 数据装载 */
-  OR.derive = derive;
   OR.load = function () {
-    if (OR.Run && OR.Run.load) return OR.Run.load();
-    return Promise.reject(new Error('run-context 未加载'));
-  };
-  OR.loadLegacy = function () {
     var t0 = Date.now();
     return Promise.all([
       getJSON('/api/dataset').catch(function (e) { return { __error: e.message }; }),

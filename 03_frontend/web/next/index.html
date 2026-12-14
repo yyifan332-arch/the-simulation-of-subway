@@ -4,35 +4,17 @@
 <meta charset="utf-8">
 <base href="/next/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ORBIT · 城轨客流-车流仿真推演</title>
+<title>ORBIT · 单线轨道推演中枢</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/orbit.css">
 <link rel="stylesheet" href="css/orbit-v2.css">
 <link rel="stylesheet" href="css/orbit-v3.css">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/components.css">
-<script>
-/* 启动错误收集：供无头探针与验收脚本检查（data-js-error 属性） */
-window.__ORBIT_ERRS = [];
-window.addEventListener('error', function (e) {
-  try {
-    window.__ORBIT_ERRS.push(String(e.message));
-    document.documentElement.setAttribute('data-js-error', window.__ORBIT_ERRS.join(' | '));
-  } catch (err) {}
-});
-window.addEventListener('unhandledrejection', function (e) {
-  try {
-    window.__ORBIT_ERRS.push('unhandled: ' + String(e.reason && e.reason.message || e.reason));
-    document.documentElement.setAttribute('data-js-error', window.__ORBIT_ERRS.join(' | '));
-  } catch (err) {}
-});
-</script>
 </head>
 <body>
 
-<!-- 氛围层：纯 CSS 渐变网格 + 颗粒（three 已下线） -->
+<!-- 氛围层：渐变网格 / 颗粒 / 3D 粒子。pointer-events:none，永不参与业务。 -->
 <div class="bg" id="bg" aria-hidden="true">
+  <canvas id="bgCanvas"></canvas>
   <div class="bg-mesh"></div>
   <div class="bg-grid"></div>
   <div class="bg-grain"></div>
@@ -50,11 +32,11 @@ window.addEventListener('unhandledrejection', function (e) {
   </div>
 </div>
 
-<!-- 右栏检视器：320 常驻 / 窄屏浮层 -->
+<!-- 浮出式检视器：选中车站 / 列车 / 乘客 / 约束 / 文件时从右侧滑出 -->
 <aside class="inspector" id="inspector" aria-hidden="true" aria-label="检视器"></aside>
 <div class="time-popover" id="timePopover" role="dialog" aria-label="时间指挥台"></div>
 
-<!-- 聚焦层：任一图表的放大视图，Esc 关闭 -->
+<!-- 聚焦层：任何格子的放大视图，Esc 关闭；页面本身不滚动 -->
 <div class="focus-mask" id="focusMask" aria-hidden="true">
   <div class="focus-panel" id="focusPanel" role="dialog" aria-modal="true"></div>
 </div>
@@ -78,37 +60,27 @@ window.addEventListener('unhandledrejection', function (e) {
     </svg>
   </div>
   <div class="boot-name">ORBIT</div>
-  <div class="boot-sub">城轨客流-车流仿真推演 · 装载运行上下文</div>
+  <div class="boot-sub">单线轨道推演中枢 · 装载数据集</div>
   <div class="boot-bar"><i></i></div>
 </div>
 
+<script src="../vendor/three.min.js"></script>
 <script src="../vendor/echarts.min.js"></script>
 <script src="../vendor/d3.v7.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/app/frame.js"></script>
 <script src="js/app/router.js"></script>
-<script src="js/app/run-context.js"></script>
-<script src="js/app/time.js"></script>
-<script src="js/app/moment.js"></script>
 <script src="js/app/interventions.js"></script>
+<script src="js/app/time.js"></script>
 <script src="js/charts.js"></script>
+<script src="js/app/moment.js"></script>
 <script src="js/app/ops-stage.js"></script>
-<script src="js/charts/canvas.js"></script>
-<script src="js/charts/stringline.js"></script>
-<script src="js/charts/congestion.js"></script>
-<script src="js/charts/station.js"></script>
-<script src="js/ui/kit.js"></script>
-<script src="js/ui/state.js"></script>
-<script src="js/ui/table.js"></script>
-<script src="js/ui/drawer.js"></script>
-<script src="js/ui/export.js"></script>
+<script src="js/app/station-anim.js"></script>
+<script src="js/bg.js"></script>
 <script src="js/shell.js"></script>
-<script src="js/boards/observe.js"></script>
-<script src="js/boards/flow.js"></script>
-<script src="js/boards/simulate.js"></script>
-<script src="js/boards/algo.js"></script>
+<script src="js/boards/run.js"></script>
+<script src="js/boards/sim.js"></script>
 <script src="js/boards/data.js"></script>
-<script src="js/manifest.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

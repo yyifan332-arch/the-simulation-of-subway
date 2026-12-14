@@ -1,11 +1,5 @@
 /* ============================================================================
-   router.js —— 5 个工作区 / 13 个视图 + 兼容路由
-   信息架构（见《前端成熟度设计与改造方案》5.2）：
-     运行 OBSERVE：总览 / 运行图 / 拥挤度
-     客流 FLOW   ：需求 / 车站
-     推演 SIMULATE：场景 / 作业 / 对比 / 诊断
-     算法 ALGO   ：实验 / 数据集
-     数据 DATA   ：管道 / 口径
+   router.js - ORBIT 4 工作区信息架构与兼容路由
    ========================================================================== */
 (function () {
   'use strict';
@@ -13,85 +7,65 @@
 
   var BOARDS = {
     observe: {
-      id: 'observe', label: '运行', en: 'OBSERVE', icon: 'run', idx: '01',
+      id: 'observe', label: '态势', en: 'OBSERVE', icon: 'run', idx: '01',
       lenses: [
-        { id: 'overview', label: '总览', target: ['observe', 'overview'], kicker: 'PULSE', title: '全线此刻在发生什么',
+        { id: 'overview', label: '总览', target: ['run', 'wall'], kicker: 'SYSTEM PULSE', title: '全线运行态势',
           business: '全线运行态势监控', dataBasis: '运行服务 / 列车 / 车站 / 站台压力', prov: ['raw', 'derived', 'schematic'] },
-        { id: 'timetable', label: '运行图', target: ['observe', 'timetable'], kicker: 'TIMETABLE', title: '计划与实际差多少',
-          business: '运行图执行与偏差诊断', dataBasis: '时刻表 plan/actual + 逐站载客', prov: ['raw', 'derived'] },
-        { id: 'congestion', label: '拥挤度', target: ['observe', 'congestion'], kicker: 'CONGESTION', title: '哪里挤、挤到什么等级',
-          business: '区间与时段拥挤度分级', dataBasis: '逐站 onboard / 定员（300 s 桶）', prov: ['raw', 'derived'] }
+        { id: 'network', label: '线网', target: ['run', 'network'], kicker: 'NETWORK', title: '线网压力与列车状态',
+          business: '线网瓶颈与列车状态诊断', dataBasis: '运行图 / 线路拓扑 / 载客偏差', prov: ['raw', 'derived'] }
       ]
     },
-    flow: {
-      id: 'flow', label: '客流', en: 'FLOW', icon: 'demand', idx: '02',
+    explain: {
+      id: 'explain', label: '客流', en: 'EXPLAIN', icon: 'demand', idx: '02',
       lenses: [
-        { id: 'demand', label: '需求', target: ['flow', 'demand'], kicker: 'DEMAND', title: '人从哪来、到哪去',
-          business: '客流需求来源与时间节律', dataBasis: '需求表 OD / 阶段聚合 / 等待与行程分布', prov: ['raw', 'derived'] },
-        { id: 'station', label: '车站', target: ['flow', 'station'], kicker: 'STATION', title: '这个站此刻怎么了',
-          business: '车站候车、上下车、滞留与微观过程', dataBasis: 'series 10 s 采样 / 逐人轨迹 / 站台设施', prov: ['raw', 'derived', 'schematic'] }
+        { id: 'demand', label: '需求', target: ['run', 'demand'], kicker: 'DEMAND', title: '客流来源与节律',
+          business: '客流需求来源与时间节律分析', dataBasis: '需求表 OD / 阶段聚合 / 等待与行程分布', prov: ['raw', 'derived'] },
+        { id: 'platform', label: '站台', target: ['run', 'platform'], kicker: 'MICRO', title: '站台微观过程',
+          business: '站台微观过程回放与压力解释', dataBasis: '社会力连续坐标 / 门洞状态 / 站型与设施', prov: ['raw', 'schematic', 'derived'] }
       ]
     },
     simulate: {
       id: 'simulate', label: '推演', en: 'SIMULATE', icon: 'params', idx: '03',
       lenses: [
-        { id: 'scenario', label: '场景', target: ['simulate', 'scenario'], kicker: 'SCENARIO', title: '这次要跑什么条件',
-          business: '场景配置、参数预检与下发', dataBasis: '参数面 33 项 / 支持度 / 风险', prov: ['raw', 'not_modelled'] },
-        { id: 'jobs', label: '作业', target: ['simulate', 'jobs'], kicker: 'JOBS', title: '跑到哪了、产出什么',
-          business: '仿真作业进度、日志与产物', dataBasis: 'job start/status/abort + artifacts', prov: ['raw'] },
-        { id: 'compare', label: '对比', target: ['simulate', 'compare'], kicker: 'COMPARE', title: '哪个方案更好',
-          business: '当前运行与基线的指标差异', dataBasis: '命名快照 metrics / 指标差异', prov: ['raw', 'derived'] },
-        { id: 'diagnostics', label: '诊断', target: ['simulate', 'diagnostics'], kicker: 'DIAGNOSE', title: '约束有没有被违反',
-          business: 'C1–C7 约束校核与报告', dataBasis: '冲突清单 / 统一报告 / 疏解建议', prov: ['derived', 'not_modelled', 'not_collected'] }
+        { id: 'scenario', label: '场景', target: ['sim', 'builder'], kicker: 'SCENARIO', title: '场景构造器与时间干预',
+          business: '场景配置与时间锚点干预', dataBasis: '参数目录 / 支持度 / 本地干预草稿', prov: ['raw', 'not_modelled'] },
+        { id: 'runs', label: '方案对比', target: ['sim', 'compare'], kicker: 'COMPARE', title: '方案结果对比',
+          business: '方案结果与基线对比', dataBasis: '命名基线 / 指标差异 / 字段来源', prov: ['raw', 'derived'] },
+        { id: 'diagnostics', label: '诊断', target: ['sim', 'diagnose'], kicker: 'DIAGNOSE', title: '约束与诊断证据',
+          business: '约束校核与处置证据', dataBasis: 'C1–C7 约束 / 冲突清单 / 报告摘要', prov: ['derived', 'not_modelled', 'not_collected'] }
       ]
     },
-    algo: {
-      id: 'algo', label: '算法', en: 'ALGO', icon: 'compare', idx: '04',
+    system: {
+      id: 'system', label: '数据', en: 'SYSTEM', icon: 'pipeline', idx: '04',
       lenses: [
-        { id: 'experiment', label: '实验', target: ['algo', 'experiment'], kicker: 'EXPERIMENT', title: '这个策略好不好、能复现吗',
-          business: '适应度评估与强化学习环境', dataBasis: 'opt/fitness + rl/gym/*', prov: ['raw', 'derived'] },
-        { id: 'dataset', label: '数据集', target: ['algo', 'dataset'], kicker: 'DATASET', title: '能导出什么数据',
-          business: '数据资产、轨迹索引与导出', dataBasis: 'trainRecords / stationFlow / traceMeta', prov: ['raw'] }
-      ]
-    },
-    data: {
-      id: 'data', label: '数据', en: 'DATA', icon: 'pipeline', idx: '05',
-      lenses: [
-        { id: 'pipeline', label: '管道', target: ['data', 'pipeline'], kicker: 'PIPELINE', title: '数据从哪来',
-          business: '数据生产链路、文件与轨迹', dataBasis: 'engine/info + artifacts + traceMeta', prov: ['raw'] },
-        { id: 'spec', label: '口径', target: ['data', 'spec'], kicker: 'SPEC', title: '这个数字凭什么信',
-          business: '接口目录、能力矩阵与字段可用性', dataBasis: 'capability / data-state / 七态标签', prov: ['raw', 'derived'] }
+        { id: 'pipeline', label: '管道', target: ['data', 'pipeline'], kicker: 'PIPELINE', title: '推演数据管道',
+          business: '数据生产链路与健康状态', dataBasis: '文件 / 引擎 / 管道节点', prov: ['raw'] },
+        { id: 'assets', label: '资产', target: ['data', 'assets'], kicker: 'ARTIFACTS', title: '数据资产与轨迹',
+          business: '数据资产与轨迹索引', dataBasis: '文件清单 / 体积构成 / 轨迹索引', prov: ['raw', 'not_collected'] },
+        { id: 'algo', label: '算法实验', target: ['data', 'algo'], kicker: 'ALGORITHMS', title: '算法接口与数据集生成',
+          business: '算法评估与强化学习实验', dataBasis: '适应度接口 / Gym 环境 / 结构化数据集', prov: ['raw', 'derived', 'not_collected'] },
+        { id: 'api', label: '接口', target: ['data', 'api'], kicker: 'API', title: '接口与能力边界',
+          business: '接口能力与边界核验', dataBasis: 'GET/POST 接口 / 能力矩阵 / 导出', prov: ['raw', 'not_modelled'] }
       ]
     }
   };
 
   var OLD_TO_NEW = {
     'run/wall': ['observe', 'overview'],
-    'run/overview': ['observe', 'overview'],
-    'run/network': ['observe', 'timetable'],
-    'run/demand': ['flow', 'demand'],
-    'run/platform': ['flow', 'station'],
-    'run/timetable': ['observe', 'timetable'],
-    'run/congestion': ['observe', 'congestion'],
-    'explain/demand': ['flow', 'demand'],
-    'explain/platform': ['flow', 'station'],
+    'run/network': ['observe', 'network'],
+    'run/demand': ['explain', 'demand'],
+    'run/platform': ['explain', 'platform'],
     'sim/params': ['simulate', 'scenario'],
-    'sim/scenario': ['simulate', 'scenario'],
-    'sim/compare': ['simulate', 'compare'],
+    'sim/compare': ['simulate', 'runs'],
     'sim/diagnose': ['simulate', 'diagnostics'],
-    'sim/runs': ['simulate', 'compare'],
-    'sim/diagnostics': ['simulate', 'diagnostics'],
-    'data/pipeline': ['data', 'pipeline'],
-    'data/assets': ['data', 'pipeline'],
-    'data/algo': ['algo', 'experiment'],
-    'data/api': ['data', 'spec'],
-    'observe/network': ['observe', 'timetable'],
-    'explain/station': ['flow', 'station']
+    'data/pipeline': ['system', 'pipeline'],
+    'data/assets': ['system', 'assets'],
+    'data/api': ['system', 'api']
   };
 
   function validLens(board, lens) {
     var def = BOARDS[board];
-    if (!def) return null;
+    if (!def) return def;
     return def.lenses.filter(function (x) { return x.id === lens; })[0] || def.lenses[0];
   }
 
@@ -104,6 +78,9 @@
     }
     var mapped = OLD_TO_NEW[board + '/' + lens];
     if (mapped) return resolve(mapped[0], mapped[1]);
+    if (board === 'run') return resolve('observe', 'overview');
+    if (board === 'sim') return resolve('simulate', 'scenario');
+    if (board === 'data') return resolve('system', 'pipeline');
     return resolve('observe', 'overview');
   }
 
@@ -123,15 +100,15 @@
     if (parts[1]) {
       parts[1].split('&').forEach(function (kv) {
         var p = kv.split('=');
-        var k = p[0], v = decodeURIComponent(p[1] || '');
-        if (k === 'station') out.station = +v;
-        if (k === 'sel') out.sel = +v || null;
-        if (k === 't') out.t = +v;
-        if (k === 't0') out.t0 = +v;
-        if (k === 't1') out.t1 = +v;
-        if (k === 'pause') out.pause = v === '1' || v === 'true';
-        if (k === 'mode') out.mode = v;
-        if (k === 'run') out.run = v;
+        if (p[0] === 'station') out.station = +decodeURIComponent(p[1] || '');
+        if (p[0] === 'ptype') out.ptype = decodeURIComponent(p[1] || '');
+        if (p[0] === 'layer') out.layer = decodeURIComponent(p[1] || '');
+        if (p[0] === 'linekind') out.linekind = decodeURIComponent(p[1] || '');
+        if (p[0] === 't') out.t = +decodeURIComponent(p[1] || '');
+        if (p[0] === 'pause') out.pause = p[1] === '1' || p[1] === 'true';
+        if (p[0] === 'moment') out.moment = p[1] || '';
+        if (p[0] === 'intervene') out.intervene = p[1] === '1' || p[1] === 'true';
+        if (p[0] === 'mode') out.mode = p[1] === 'job' ? 'job' : 'replay';
       });
     }
     return out;
@@ -140,14 +117,13 @@
   function routeHash() {
     var r = resolve(S.board, S.lens);
     var q = [];
+    if (r.board === 'explain' && r.lens === 'platform' && S.traceStation) q.push('station=' + S.traceStation);
+    if (r.board === 'explain' && r.lens === 'platform' && S.platTypeOverride) q.push('ptype=' + encodeURIComponent(S.platTypeOverride));
+    if (r.board === 'explain' && r.lens === 'platform' && S.platLayer && S.platLayer !== 'passenger') q.push('layer=' + encodeURIComponent(S.platLayer));
+    if (S.lineKindOverride) q.push('linekind=' + encodeURIComponent(S.lineKindOverride));
     if (S.ready && S.maxT) q.push('t=' + Math.round(S.t || 0));
-    if (S.view && S.view.t1 > S.view.t0 && (S.view.t0 > 0 || S.view.t1 < S.maxT - 1)) {
-      q.push('t0=' + Math.round(S.view.t0));
-      q.push('t1=' + Math.round(S.view.t1));
-    }
-    if (S.selTrain) q.push('sel=' + S.selTrain);
-    if (r.board === 'flow' && r.lens === 'station' && S.traceStation) q.push('station=' + S.traceStation);
     if (!S.playing) q.push('pause=1');
+    if (S.consoleMode === 'job') q.push('mode=job');
     return '#/' + r.board + '/' + r.lens + (q.length ? '?' + q.join('&') : '');
   }
 
@@ -155,7 +131,9 @@
     try { history.replaceState(null, '', routeHash()); } catch (e) {}
   }
 
-  function list() { return [BOARDS.observe, BOARDS.flow, BOARDS.simulate, BOARDS.algo, BOARDS.data]; }
+  function list() {
+    return [BOARDS.observe, BOARDS.explain, BOARDS.simulate, BOARDS.system];
+  }
 
   OR.BOARDS = BOARDS;
   OR.Router = {
