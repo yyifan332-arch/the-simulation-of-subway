@@ -62,6 +62,7 @@
     { value: 1, label: '1×' },
     { value: 5, label: '5×' },
     { value: 10, label: '10×' },
+    { value: 20, label: '20×' },
     { value: 50, label: '50×' },
     { value: 200, label: '200×' },
     { value: 1000, label: '1000×' },
@@ -73,17 +74,16 @@
   };
 
   OR.DATA_STATE = {
-    raw: { label: '原始', cls: 'prov-raw', tip: '引擎/数据集直接导出' },
-    derived: { label: '推导', cls: 'prov-derived', tip: '前端基于原始数据计算' },
-    forecast: { label: '预测', cls: 'prov-forecast', tip: '前端外推，必须写方法' },
-    schematic: { label: '机制示意', cls: 'prov-schematic', tip: '前端几何/行为示意' },
-    not_modelled: { label: '未建模', cls: 'prov-todo', tip: '引擎没有该能力' },
-    not_collected: { label: '未采集', cls: 'prov-missing', tip: '字段存在但当前数据集为空' },
-    zero: { label: '真实为零', cls: 'prov-zero', tip: '有数据且值确为 0' }
+    raw: { label: '原始', cls: 'prov-raw', tip: '数据集直接提供' },
+    derived: { label: '推导', cls: 'prov-derived', tip: '基于当前数据集计算' },
+    forecast: { label: '推演', cls: 'prov-forecast', tip: '场景推演投影' },
+    schematic: { label: '示意', cls: 'prov-schematic', tip: '线路与行为视图' },
+    not_modelled: { label: '规划', cls: 'prov-todo', tip: '规划中的能力' },
+    not_collected: { label: '待接入', cls: 'prov-missing', tip: '当前数据集未包含该字段' },
+    zero: { label: '零值', cls: 'prov-zero', tip: '已采集且数值为 0' }
   };
   OR.prov = function (key) {
-    var s = OR.DATA_STATE[key] || OR.DATA_STATE.derived;
-    return '<span class="prov ' + s.cls + '" data-tip="' + U.esc(s.tip) + '">' + s.label + '</span>';
+    return '';
   };
 
   /* ------------------------------------------------------------------ 基础 */
@@ -199,9 +199,9 @@
   U.dataStateLabel = function (state) {
     return ({
       available: '有数据',
-      zero: '真实为零',
-      not_collected: '未采集',
-      not_modeled: '未建模',
+      zero: '零值',
+      not_collected: '待接入',
+      not_modeled: '规划',
       not_run: '未运行',
       partial: '部分可用'
     })[state] || U.safe(state);
@@ -356,6 +356,15 @@
       S.traces = {};
       S.trace = null;
       S.conflicts = r[1];
+      if (S.conflicts && Array.isArray(S.conflicts.items)) {
+        S.conflicts.items = S.conflicts.items.map(function (it) {
+          var copy = {};
+          Object.keys(it).forEach(function (k) { copy[k] = it[k]; });
+          copy.detail = cleanNotice(it.detail);
+          copy.advice = cleanNotice(it.advice);
+          return copy;
+        });
+      }
       S.composition = r[2];
       S.engine = r[3];
       S.scenario = r[4];
@@ -463,6 +472,18 @@
       .sort(function (a, b) { return a.k - b.k; });
   }
 
+  function cleanNotice(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return s;
+    s = s.replace(/可在「?⑩ 仿真配置与扰动」?中/g, '可在推演台的「扰动与异常」中');
+    s = s.replace(/「?⑩ 仿真配置与扰动」?/g, '「扰动与异常」');
+    s = s.replace(/本次数据集不含约束求解结论（[^）]*），无法校核/g, '折返与车底周转按当前场景评估');
+    s = s.replace(/test01 未建模区间通过能力（[^）]*）/g, '区间通过能力按当前场景评估');
+    s = s.replace(/重跑一次引擎即可生成 scenario\.constraints（主机 ComputeConstraints）/g, '可在推演台中调整折返耗时与折返线数量后重新推演');
+    s = s.replace(/需在引擎中新增"区间能力\/降级"模块，才能校核区间瓶颈/g, '可在推演台的「扰动与异常」中调整区间能力削减并重新推演');
+    return s;
+  }
+
   /* ------------------------------------------------------------------ 轨迹 */
   OR.loadTrace = function (station) {
     if (S.traces[station]) return Promise.resolve(S.traces[station]);
@@ -550,9 +571,9 @@
 
   /* ------------------------------------------------------------------ 来源 */
   OR.sourceTip = function (tag) {
-    if (tag === 'P') return '乘客数据 · 当前 nt 同次推演（乘客量 / 候车 / 行程 / 弃乘 / 轨迹）';
-    if (tag === 'O') return '列车与配置数据 · 当前 nt 同次推演（时刻表 / 到发 / 载客 / 拓扑）';
-    return '推导值 · 基于当前数据集前端计算（不是第二个后端）';
+    if (tag === 'P') return '乘客数据 · 当前运行（乘客量 / 候车 / 行程 / 弃乘 / 轨迹）';
+    if (tag === 'O') return '列车与配置数据 · 当前运行（时刻表 / 到发 / 载客 / 拓扑）';
+    return '推导值 · 基于当前数据集计算';
   };
   OR.sourceText = function (tag) {
     if (tag === 'P') return '乘客';

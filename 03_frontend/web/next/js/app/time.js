@@ -379,10 +379,15 @@
         S.speed = +speed || 20;
       }
       try { localStorage.setItem('orbit:speed', String(speed)); } catch (e) {}
-      U.$$('#speed button').forEach(function (b) {
-        var raw = b.getAttribute('data-speed');
-        b.classList.toggle('on', raw === 'max' ? S.speedMode === 'max' : +raw === S.speed);
-      });
+      var opts = OR.SPEED_OPTIONS || [];
+      var idx = 0;
+      for (var i = 0; i < opts.length; i++) {
+        if (speed === 'max' ? opts[i].value === 'max' : +opts[i].value === +speed) { idx = i; break; }
+      }
+      var rng = U.$('#speedRange');
+      if (rng) rng.value = idx;
+      var out = U.$('#speedOut');
+      if (out) out.textContent = opts[idx] ? opts[idx].label : OR.speedLabel();
       OR.Router.sync();
       updateTransportUI();
     },

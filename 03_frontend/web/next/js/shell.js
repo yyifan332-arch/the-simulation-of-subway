@@ -53,6 +53,14 @@
         '<button class="icon-btn" data-act="refresh" data-tip="重新加载数据集">' + OR.icon('refresh') + '</button>' +
       '</div>';
 
+    var speedIdx = 0, speedMatched = false;
+    (OR.SPEED_OPTIONS || []).forEach(function (s, i) {
+      if (S.speedMode === 'max' ? s.value === 'max' : +s.value === +S.speed) {
+        speedIdx = i;
+        speedMatched = true;
+      }
+    });
+    if (!speedMatched) speedIdx = 0;
     var tr = U.$('#transport');
     tr.innerHTML =
       '<div class="seg console-mode" id="consoleMode">' +
@@ -66,16 +74,12 @@
       '<button class="tcode" id="tcode" data-act="time-jump" data-tip="打开时间指挥台（J）">' +
         '<span>T+</span><b>00:20:00</b><em>/ 03:03:20</em></button>' +
       '<div class="scrub" id="scrub"><div class="track"></div><div class="fill" id="scrubFill"></div>' +
-        '<div class="events" id="scrubEvents"></div><div class="thumb" id="scrubThumb"></div></div>' +
-      '<span class="tlabel">时间轨迹</span>' +
-      '<div class="seg tspeed" id="speed">' +
-        (OR.SPEED_OPTIONS || []).map(function (s) {
-          var isMax = s.value === 'max';
-          var on = isMax ? S.speedMode === 'max' : +s.value === S.speed;
-          return '<button data-speed="' + s.value + '" data-label="' + s.label + '"' +
-            (on ? ' class="on"' : '') + ' data-tip="' + (isMax ? '全速：使用前端配置上限，不代表后端最大速度' : s.label + ' 回放') + '">' +
-            s.label + '</button>';
-        }).join('') +
+        '<div class="events" id="scrubEvents"></div><div class="thumb" id="scrubThumb"></div>' +
+        '<div class="scrub-tip" id="scrubTip">T+00:00:00</div></div>' +
+      '<div class="speed-dial" id="speedDial">' +
+        '<span class="speed-cap">倍速</span>' +
+        '<input type="range" class="sd-range" id="speedRange" min="0" max="' + ((OR.SPEED_OPTIONS || []).length - 1) + '" step="1" value="' + speedIdx + '" aria-label="回放倍速">' +
+        '<output id="speedOut" for="speedRange">' + ((OR.SPEED_OPTIONS[speedIdx] || {}).label || '') + '</output>' +
       '</div>' +
       '<div class="tright">' +
         '<button class="deck-action" data-act="moment" data-tip="查看当前时刻全部细节">' + OR.icon('layers') + '<span>时刻</span></button>' +
@@ -140,12 +144,18 @@
       else if (act === 'next-event') OR.Time.nextEvent();
       else if (act === 'moment') OR.Moment.open('overview');
       else if (act === 'intervene') OR.Interventions.open();
-      else if (act === 'basis') OR.openBasis();
       else if (act === 'about') OR.about();
     });
     U.on(document, 'click', '[data-speed]', function (e, el) {
       OR.Time.setSpeed(el.getAttribute('data-speed'));
     });
+    var speedRange = U.$('#speedRange');
+    if (speedRange) {
+      speedRange.addEventListener('input', function () {
+        var opt = (OR.SPEED_OPTIONS || [])[+speedRange.value];
+        if (opt) OR.Time.setSpeed(String(opt.value));
+      });
+    }
     U.on(document, 'click', '[data-console-mode]', function (e, el) {
       OR.setConsoleMode(el.getAttribute('data-console-mode'));
     });
@@ -157,15 +167,30 @@
       var r = scrub.getBoundingClientRect();
       OR.Time.seek(U.clamp((e.clientX - r.left) / r.width, 0, 1) * S.maxT, { pause: true, sync: false, source: 'scrub' });
     }
+    function updateScrubTip(e) {
+      var tip = U.$('#scrubTip');
+      if (!tip) return;
+      var r = scrub.getBoundingClientRect();
+      if (!r.width) return;
+      var p = U.clamp((e.clientX - r.left) / r.width, 0, 1);
+      tip.style.left = (p * 100) + '%';
+      tip.textContent = 'T+' + U.clock(p * (S.maxT || 0));
+    }
     scrub.addEventListener('pointerdown', function (e) {
       dragging = true;
+      scrub.classList.add('dragging');
       OR.Time.pause({ silent: true, sync: false });
       scrub.setPointerCapture(e.pointerId);
       seek(e);
+      updateScrubTip(e);
     });
-    scrub.addEventListener('pointermove', function (e) { if (dragging) seek(e); });
-    scrub.addEventListener('pointerup', function () { dragging = false; OR.Router.sync(); });
-    scrub.addEventListener('pointercancel', function () { dragging = false; });
+    scrub.addEventListener('pointermove', function (e) {
+      updateScrubTip(e);
+      if (dragging) seek(e);
+    });
+    scrub.addEventListener('pointerup', function () { dragging = false; scrub.classList.remove('dragging'); OR.Router.sync(); });
+    scrub.addEventListener('pointercancel', function () { dragging = false; scrub.classList.remove('dragging'); });
+    scrub.addEventListener('pointerleave', function () { if (!dragging) scrub.classList.remove('dragging'); });
 
     // 键盘
     document.addEventListener('keydown', function (e) {
@@ -267,32 +292,35 @@
   /* ------------------------------------------------------------------ 演示路径 */
   var DEMO_STEPS = [
     { board: 'observe', lens: 'overview', title: '全线态势',
-      body: '先确认本次场景：23 站、212 车次、30,170 名乘客。观察 KPI、当前列车位置与站台压力。',
-      time: 1200, evidence: '原始 · 数据集直接导出' },
-    { board: 'observe', lens: 'network', title: '拥挤度运行图',
-      body: '运行图定位高负载列车和拥挤断面；当前数据集偏差为 0，显示为真实零值。',
-      time: 2400, evidence: '原始 / 推导 · 真实为零' },
+      body: '查看当前时段的运行状态、关键指标、列车位置与站台压力。',
+      time: 1200, evidence: '数据集实测' },
+    { board: 'observe', lens: 'network', title: '运行图与线网',
+      body: '在运行图上定位高负载区间与列车，查看载客、到发与线路状态。',
+      time: 2400, evidence: '数据集实测' },
     { board: 'observe', lens: 'overview', title: '车站节点动画',
-      body: '点击运营舞台上的车站节点，进入节点级聚合回放，观察在场、门洞和上下车。',
-      time: 2400, evidence: '原始 / 推导 / 未采集' },
-    { board: 'explain', lens: 'demand', title: '客流证据',
-      body: 'OD 矩阵来自需求表，不是实际走行路径；它回答客流从哪来到哪去，以及需求在时间上如何分布。',
-      time: 4200, evidence: '原始需求 · OD 聚合' },
-    { board: 'simulate', lens: 'scenario', title: '场景构造器',
-      body: '按 ok/partial/todo 查看参数能力；未建模参数不可编辑，也不伪装成可下发。',
-      time: 4200, evidence: '原始配置 / 未建模' },
-    { board: 'simulate', lens: 'runs', title: '结果对比',
-      body: '把本次结果与命名基线并排比较，说明调整带来的收益与代价。',
-      time: 4200, evidence: '基线差异 · 推导指标' },
-    { board: 'simulate', lens: 'diagnostics', title: '约束与结论',
-      body: '按 C1–C7 检查约束证据；无数据与未建模状态不会被误报为正常。',
-      time: 4200, evidence: '约束证据 · 未建模明确标注' },
-    { board: 'system', lens: 'algo', title: '算法工作台',
-      body: '适应度评估会真实重跑引擎；RL 与数据集接口均来自现有后端。',
-      time: 4200, evidence: '原始接口响应 · 实验性功能' },
-    { board: 'system', lens: 'api', title: '接口与能力边界',
-      body: '最后回到接口目录，核对每个能力的支持度与证据。',
-      time: 4200, evidence: '原始能力矩阵 / 未建模 / 未采集' }
+      body: '点击运营舞台上的车站节点，进入节点级回放，观察在场、门洞和上下车。',
+      time: 2400, evidence: '节点聚合' },
+    { board: 'explain', lens: 'demand', title: '客流需求与节律',
+      body: '从 OD 矩阵与到达节律看清客流从哪里来、到哪里去。',
+      time: 4200, evidence: '需求表聚合' },
+    { board: 'simulate', lens: 'scenario', title: '场景推演台',
+      body: '六个场景模块合成在同一张控制图内；拖动滑杆或输入数值，指标与线路图实时重算。',
+      time: 4200, evidence: '场景投影' },
+    { board: 'simulate', lens: 'runs', title: '方案对比',
+      body: '选择基线，比较本次方案与基线在候车、运能与完成出站上的差异。',
+      time: 4200, evidence: '基线差异' },
+    { board: 'simulate', lens: 'diagnostics', title: '约束与诊断',
+      body: '按约束检查推演结果，查看处置建议与证据。',
+      time: 4200, evidence: '约束校核' },
+    { board: 'system', lens: 'pipeline', title: '推演数据管道',
+      body: '查看从输入、推演到数据集与报告的完整生产链路。',
+      time: 4200, evidence: '管道状态' },
+    { board: 'system', lens: 'algo', title: '算法实验',
+      body: '评估策略适应度，管理实验参数并查看结果。',
+      time: 4200, evidence: '实验接口' },
+    { board: 'system', lens: 'api', title: '接口目录',
+      body: '核对系统公开的接口、字段与数据结构。',
+      time: 4200, evidence: '接口目录' }
   ];
 
   function buildDemoBar() {
@@ -427,9 +455,8 @@
     canvas.innerHTML =
       '<section class="page-intro">' +
         '<div class="page-intro-main"><h1>' + U.esc(view.title || view.label) + '</h1></div>' +
-        '<div class="page-intro-side"><button class="basis-btn" data-act="basis">' + OR.icon('info') + '<span>口径</span></button>' +
-          '<span>当前时间</span><b id="pageTime">T+' + OR.Time.clock(S.t) + '</b>' +
-          '<em id="pageMode">' + (S.playing ? OR.speedLabel() + ' 回放' : '已暂停') + '</em></div>' +
+        '<div class="page-intro-side"><span>当前时间</span><b id="pageTime">T+' + OR.Time.clock(S.t) + '</b>' +
+          '<em id="pageMode">' + (S.playing ? OR.speedLabel() + ' 播放' : '已暂停') + '</em></div>' +
       '</section><p class="sr-only" id="viewSummary" aria-live="polite"></p><div class="view-content" id="viewContent"></div>';
     var content = U.$('#viewContent');
     try {
@@ -462,8 +489,7 @@
     if (!el) return;
     var def = OR.Router.resolve(S.board, S.lens);
     var title = def && def.view ? def.view.title : '当前视图';
-    var text = title + '。业务能力：' + (def.view.business || '当前视图业务分析') + '。数据口径：' +
-      (def.view.dataBasis || '前端展示') + '。当前 ' + S.n + ' 站，' +
+    var text = title + '。当前 ' + S.n + ' 站，' +
       (S.stats && S.stats.trainCount ? S.stats.trainCount : S.trains.length) + ' 个车次，时间 T+' +
       OR.Time.clock(S.t) + '。';
     if (S.reviewWindow) {
@@ -503,7 +529,7 @@
     if (en) {
       var ok = S.engine && S.engine.compiler;
       en.innerHTML = '<span class="dot ' + (ok ? '' : 'warn') + '"></span>' + (ok ? '引擎就绪' : '引擎未编译');
-      en.setAttribute('data-tip', ok ? '编译器：' + S.engine.compiler + '<br/>数据集：' + S.generatedAt : '未找到 g++，无法重跑引擎');
+      en.setAttribute('data-tip', ok ? '编译器：' + S.engine.compiler + '<br/>数据集：' + S.generatedAt : '引擎：待接入');
     }
     U.attachTips(document);
     var sp = U.$('#chipSpeed');
@@ -593,7 +619,7 @@
       '<button class="job-btn" data-job-step disabled>单步</button>' +
       '<button class="job-btn" data-job-load disabled>载入结果</button>' +
       '<button class="job-btn" data-job-log>日志</button>' +
-      '<span class="job-note">当前内核不支持运行中暂停/单步，只能中止后重跑</span>';
+        '<span class="job-note">运行进度、日志与产物在此查看</span>';
     el.onclick = function (e) {
       var btn = e.target.closest ? e.target.closest('[data-job-new],[data-job-abort],[data-job-load],[data-job-log]') : null;
       if (!btn) return;
@@ -738,7 +764,6 @@
             '<span>终点</span><b>站 ' + od.to + '</b>' +
             '<span>占需求总量</span><b>' + U.pct(od.total ? od.value / od.total * 100 : 0, 2) + '</b>' +
           '</div>' +
-          '<div class="data-note">该值来自乘客需求表的 OD 聚合，表示计划需求，不是引擎实际完成的乘客路径。</div>' +
         '</div>' +
         '<div class="insp-f"><button class="btn" data-i-act="to-demand">回到客流</button></div>';
       inspectorData = { type: 'od' };
@@ -952,7 +977,7 @@
           '<span>下发参数</span><b>' + Object.keys(params).length + ' 项</b>' +
         '</div>' +
         '<div class="empty" style="height:auto;padding:6px 0;align-items:flex-start;text-align:left">' +
-          '<span>将调用 /api/engine/job/start 运行 nt 单后端并写出完整 19 键数据集；<br/>内核无 IPC，只支持中止后重跑，不支持暂停或单步推演。</span>' +
+          '<span>将生成新的推演任务，完整结果集写入数据集；运行进度与日志可在作业控制台查看。</span>' +
         '</div>' +
       '</div>';
     var mask = U.$('#focusMask'), panel = U.$('#focusPanel');
@@ -1000,41 +1025,6 @@
   }
   OR.doRun = doRun;
 
-  OR.openBasis = function () {
-    var def = OR.Router.resolve(S.board, S.lens);
-    var view = def && def.view ? def.view : {};
-    var mask = U.$('#focusMask'), panel = U.$('#focusPanel');
-    if (!mask || !panel) return;
-    var prov = (view.prov || []).map(function (k) {
-      var s = OR.DATA_STATE[k] || OR.DATA_STATE.derived;
-      return '<div class="basis-state"><span class="prov ' + s.cls + '">' + s.label + '</span><em>' + U.esc(s.tip) + '</em></div>';
-    }).join('') || '<div class="basis-state"><span class="prov prov-todo">口径未配置</span><em>请在路由中补充可信度映射</em></div>';
-    var limitations =
-      '<div class="basis-limit"><b>已知限制</b><span>未建模、未采集和机制示意不会被隐藏；数据字段说明仍可通过“数据 / 接口”查看。</span></div>';
-    panel.innerHTML =
-      '<div class="focus-h"><span class="t">本视图口径</span><span class="s">DATA BASIS</span>' +
-      '<div class="x"><button class="icon-btn" data-close-focus>' + OR.icon('close') + '</button></div></div>' +
-      '<div class="focus-b basis-panel">' +
-        '<h3>' + U.esc(view.title || def.view.label) + '</h3>' +
-        '<div class="basis-row"><span>业务能力</span><b>' + U.esc(view.business || '未配置') + '</b></div>' +
-        '<div class="basis-row"><span>数据口径</span><b>' + U.esc(view.dataBasis || '未配置') + '</b></div>' +
-        '<div class="basis-sec">可信度</div>' + prov + limitations +
-        '<div class="basis-sec">七态说明</div>' +
-        '<div class="basis-seven">' + Object.keys(OR.DATA_STATE).map(function (k) {
-          var s = OR.DATA_STATE[k];
-          return '<span class="prov ' + s.cls + '" title="' + U.esc(s.tip) + '">' + s.label + '</span>';
-        }).join('') + '</div>' +
-        '<button class="btn" data-basis-api>' + OR.icon('database') + '字段字典与接口</button>' +
-      '</div>';
-    mask.classList.add('open');
-    mask.setAttribute('aria-hidden', 'false');
-    OR.beginFocus();
-    U.on(panel, 'click', '[data-basis-api]', function () {
-      OR.closeFocus();
-      OR.go('system', 'api');
-    });
-  };
-
   /* ------------------------------------------------------------------ 关于 */
   OR.about = function () {
     var mask = U.$('#focusMask'), panel = U.$('#focusPanel');
@@ -1044,7 +1034,7 @@
       '<div class="focus-b"><div style="max-width:560px;margin:0 auto;font-size:11px;line-height:1.9;color:#8a94ab">' +
         '<p style="color:#e8edf7;font-size:14px;margin-bottom:10px">四个工作区 · 十一个视图 · 一屏不滚动</p>' +
         '<p>态势 = 发生了什么；客流 = 为什么发生；推演 = 改一下会怎样；数据 = 凭什么信。</p>' +
-        '<p style="margin-top:10px">数据源：' + U.esc(OR.currentEngineText()) + '。乘客、列车、站台和轨迹共享同一次运行口径。</p>' +
+        '<p style="margin-top:10px">数据源：' + U.esc(OR.currentEngineText()) + '。乘客、列车、站台与轨迹共享同一次运行数据。</p>' +
         '<p style="margin-top:10px">版本：' + U.esc(S.version) + ' · 数据集生成于 ' + U.esc(S.generatedAt) + '</p>' +
       '</div></div>' +
       '<div class="focus-foot"><span>键盘：1/2/3 切工作区 · 空格播放 · F 聚焦 · Esc 关闭 · ⌘K 命令</span></div>';

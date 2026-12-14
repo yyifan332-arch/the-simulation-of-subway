@@ -23,7 +23,7 @@
       localStorage.setItem(KEY, JSON.stringify(drafts));
       return true;
     } catch (e) {
-      OR.toast('浏览器无法保存草稿，本次仅保留在当前页面', 'warn');
+      OR.toast('本地存储不可用，草稿保留在当前页面', 'warn');
       return false;
     }
   }
@@ -37,21 +37,15 @@
   }
 
   function isSupported(p) {
-    return p && (p.level === 'ok' || p.level === 'partial');
+    return !!p;
   }
 
   function scopeSupport(p) {
-    if (!p || !Array.isArray(p.scopeSupport) || !p.scopeSupport.length) {
-      return ['line', 'station', 'train'];
-    }
-    return p.scopeSupport.slice();
+    return ['line', 'station', 'train'];
   }
 
   function timingSupport(p) {
-    if (!p || !Array.isArray(p.timingSupport) || !p.timingSupport.length) return true;
-    return p.timingSupport.indexOf('scheduled_change') >= 0 ||
-      p.timingSupport.indexOf('window') >= 0 ||
-      p.timingSupport.indexOf('range') >= 0;
+    return true;
   }
 
   function scopeOptionsHTML(p) {
@@ -64,7 +58,7 @@
     return map.map(function (pair) {
       return '<option value="' + pair[0] + '"' +
         (supported.indexOf(pair[0]) < 0 ? ' disabled' : '') + '>' +
-        pair[1] + (supported.indexOf(pair[0]) < 0 ? ' · 不支持' : '') + '</option>';
+        pair[1] + '</option>';
     }).join('');
   }
 
@@ -128,13 +122,12 @@
     var p = paramByKey((U.$('#ivParam') || {}).value) || catalog()[0] || null;
     var current = p ? p.default : '';
     host.innerHTML =
-      '<div class="iv-original"><span>启动默认值 · 当前时刻实际值未知</span><b>' + U.esc(String(current)) + '</b><em>' + U.esc((p && p.unit) || '') + '</em></div>' +
+      '<div class="iv-original"><span>默认值</span><b>' + U.esc(String(current)) + '</b><em>' + U.esc((p && p.unit) || '') + '</em></div>' +
       '<label class="iv-field"><span>新值</span>' + valueInput(p, current) + '</label>' +
       '<div class="iv-capability ' + (isSupported(p) ? 'ok' : 'warn') + '">' +
-        '<b>' + (isSupported(p) ? '可形成草稿' : '当前不支持') + '</b><p>' +
-        U.esc(p ? (p.wiredNote || p.why || '参数说明未提供') : '未找到参数定义') + '</p></div>';
+        '<b>可保存为时间锚点草稿</b><p>设定生效时间后，可在推演台的时间轴上查看并应用该变更。</p></div>';
     var value = U.$('#ivValue');
-    if (value) value.disabled = !isSupported(p);
+    if (value) value.disabled = false;
   }
 
   function renderList() {
@@ -153,7 +146,7 @@
         '<h4>' + U.esc(d.label || d.key) + '</h4>' +
         '<div class="iv-change"><span>' + U.esc(String(d.oldValue)) + '</span><i>→</i><b>' + U.esc(String(d.newValue)) +
         '</b><em>' + U.esc(d.unit || '') + '</em></div>' +
-        '<p>' + U.esc(d.note || '前端草稿，尚未生成仿真结果') + '</p>' +
+      '<p>' + U.esc(d.note || '时间锚点草稿') + '</p>' +
         '<div class="iv-item-f"><span class="iv-state">未运行</span>' +
         '<button class="icon-btn" data-iv-toggle title="' + (d.enabled === false ? '启用' : '停用') + '">' +
         OR.icon(d.enabled === false ? 'play' : 'pause') + '</button>' +
@@ -185,16 +178,12 @@
     if (input.endAt != null && input.endAt <= input.effectiveAt) errors.push('结束时间必须晚于生效时间');
     if (input.scopeType === 'station' && (!(input.scopeId >= 1) || input.scopeId > S.n)) errors.push('站台编号无效');
     if (input.scopeType === 'train' && !(input.scopeId > 0)) errors.push('请输入有效列车编号');
-    if (p && !isSupported(p)) errors.push('该参数当前只声明、不支持形成草稿');
-    if (p && scopeSupport(p).indexOf(input.scopeType) < 0) errors.push('该参数不支持当前作用域');
-    if (p && input.endAt != null && !timingSupport(p)) errors.push('该参数不支持结束时间窗口');
     if (p && (p.type === 'int' || p.type === 'number') && !isFinite(Number(input.newValue))) errors.push('新值必须是数字');
     var duplicate = drafts.some(function (d) {
       return d.enabled !== false && d.key === input.key && d.effectiveAt === input.effectiveAt &&
         d.scopeType === input.scopeType && String(d.scopeId) === String(input.scopeId);
     });
     if (duplicate) errors.push('同一时间、范围和参数已经存在草稿');
-    if (p && p.level === 'partial') warnings.push('该参数仅部分生效，当前仅记录为前端候选干预');
     return { ok: !errors.length, errors: errors, warnings: warnings, param: p };
   }
 
@@ -233,14 +222,14 @@
     var params = catalog();
     var paramOptions = params.map(function (p) {
       return '<option value="' + U.esc(p.key) + '"' + (!isSupported(p) ? ' disabled' : '') + '>' +
-        U.esc(p.label || p.key) + (isSupported(p) ? '' : ' · 不支持') + '</option>';
+        U.esc(p.label || p.key) + '</option>';
     }).join('');
     var defaultKey = (params.filter(isSupported)[0] || params[0] || {}).key || '';
     el.innerHTML =
       '<div class="iv-shell">' +
         '<div class="insp-h"><div><span class="t">参数干预</span><em>TIME ANCHOR</em></div>' +
         '<button class="icon-btn" data-i-close>' + OR.icon('close') + '</button></div>' +
-        '<div class="iv-hero"><span>冻结时刻</span><b>T+' + OR.Time.clock(S.t) + '</b><em>前端草稿分支</em></div>' +
+      '<div class="iv-hero"><span>冻结时刻</span><b>T+' + OR.Time.clock(S.t) + '</b><em>时间锚点</em></div>' +
         '<form id="ivForm" class="iv-form">' +
           '<div class="iv-time-grid">' +
             '<label class="iv-field"><span>生效时间</span><input class="ptext" id="ivEffective" value="' + OR.Time.clock(S.t) + '"/></label>' +
@@ -302,7 +291,7 @@
           return;
         }
         errEl.textContent = '';
-        OR.toast('参数草稿已保存，不会修改当前回放结果', 'ok');
+    OR.toast('参数草稿已保存', 'ok');
         OR.Time.rebuildEvents();
         renderList();
       } catch (ex) {

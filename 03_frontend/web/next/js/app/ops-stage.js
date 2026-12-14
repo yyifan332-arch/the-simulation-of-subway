@@ -64,7 +64,7 @@
         '<div><span>折返线</span><b>' + (OR.charts.ops.lineMeta().kind === 'loop' ? 0 : 2) + '</b></div>' +
         '<div><span>停车线</span><b>' + infra.parking.length + '</b></div>' +
         '<div><span>越行线</span><b>' + infra.passing.length + '</b></div>' +
-        '<em>' + (infra.supplied ? '站场数据' : '机制示意') + '</em>' +
+        '<em>' + (infra.supplied ? '站场数据' : '线路拓扑') + '</em>' +
       '</div>' +
       '<div class="ops-summary-entry">' +
         '<button data-focus="wall-heat" data-tip="查看全线站台压力热区">' +
@@ -106,7 +106,7 @@
       '</div>' +
       '<button class="ops-platform-link" data-ops-platform="' + (traceable ? station : '') + '"' +
         (traceable ? '' : ' disabled') + '>' + OR.icon('platform') + '<span>查看站台微观</span><em>' +
-        (traceable ? '可回放' : '该站无轨迹') + '</em></button>' +
+          (traceable ? '可回放' : '聚合视图') + '</em></button>' +
       '<div class="ops-events"><div class="ops-sec"><span>临近事件</span><em>自动筛选</em></div>' +
         (detail.eventRows.length ? detail.eventRows.slice(0, 3).map(function (e) {
           return '<button data-ops-event="' + e.trainID + '"><i class="' + e.type + '"></i>' +
@@ -132,15 +132,15 @@
           '<div><span>冲突</span><b data-count="conflicts">—</b></div>' +
         '</div>' +
         '<div class="ops-tools">' +
-          '<span class="ops-scenario-tag" data-scenario-tag hidden>机制示意</span>' +
-          '<span class="ops-frame-chip" data-frame-chip data-tip="动画只表达空间关系；高倍速时以计数和状态带为准">快照 T+—</span>' +
+          '<span class="ops-scenario-tag" data-scenario-tag hidden>运行视图</span>' +
+          '<span class="ops-frame-chip" data-frame-chip data-tip="当前快照与回放倍速">快照 T+—</span>' +
           '<button class="ops-tool" data-ops-act="demo" data-tip="自动演示运行链、短交路、折返、避让和扰动">' + OR.icon('play') + '<span>自动演示</span></button>' +
           '<button class="ops-tool" data-ops-act="chain" data-tip="定位当前负载最高的运行链">' + OR.icon('network') + '<span>运行链</span></button>' +
           '<button class="ops-tool" data-ops-act="short" data-tip="定位短交路列车">' + OR.icon('compare') + '<span>短交路</span></button>' +
           '<button class="ops-tool" data-ops-act="turnback" data-tip="跳转到最近的折返">' + OR.icon('refresh') + '<span>折返镜头</span></button>' +
-          '<button class="ops-tool" data-ops-act="hold" data-tip="切换待避线与正线越行机制示意">' + OR.icon('platform') + '<span>待避 / 越行</span></button>' +
+          '<button class="ops-tool" data-ops-act="hold" data-tip="切换待避线与正线越行视图">' + OR.icon('platform') + '<span>待避 / 越行</span></button>' +
           '<button class="ops-tool" data-ops-act="conflict" data-tip="校核同方向列车间隔和折返喉区占用">' + OR.icon('alert') + '<span>冲突校核</span></button>' +
-          '<button class="ops-tool" data-ops-act="disturb" data-tip="切换扰动传播示意">' + OR.icon('diagnose') + '<span>扰动传播</span></button>' +
+          '<button class="ops-tool" data-ops-act="disturb" data-tip="切换扰动传播视图">' + OR.icon('diagnose') + '<span>扰动传播</span></button>' +
           '<button class="ops-tool ops-side-toggle" data-ops-act="side" data-tip="打开或关闭摘要侧栏">' + OR.icon('info') + '<span>详情</span></button>' +
           (overview ? '<button class="ops-tool" data-focus="wall-ribbon" data-tip="全屏演示运营舞台">' + OR.icon('expand') + '<span>全屏</span></button>' : '') +
         '</div>' +
@@ -158,9 +158,6 @@
           '<span><i class="infra-park"></i>停车线</span><span><i class="infra-pass"></i>越行线</span></div>' +
         '<div class="ops-legend-group"><b>事件</b><span><i class="short"></i>短交路</span>' +
           '<span><i class="conflict"></i>间隔冲突</span><span><i class="disturb"></i>扰动</span></div>' +
-        '<div class="ops-legend-group"><b>口径</b><span><i class="origin raw"></i>原始</span>' +
-          '<span><i class="origin derived"></i>推导</span><span data-tip="当前数据集未提供预测结果"><i class="origin forecast"></i>预测</span>' +
-          '<span><i class="origin mechanism"></i>机制示意</span></div>' +
       '</div>' +
     '</div>';
   }
@@ -219,9 +216,9 @@
       if (chart) chart.setScenario(scenarioName);
       if (scenarioTag) {
         scenarioTag.hidden = !scenarioName;
-        scenarioTag.textContent = scenarioName === 'hold' ? '机制示意 · 待避 / 越行' :
-          (scenarioName === 'conflict' ? '推导 · 间隔校核' :
-            (scenarioName === 'disturb' ? '机制示意 · 扰动' : '机制示意'));
+        scenarioTag.textContent = scenarioName === 'hold' ? '待避 / 越行' :
+          (scenarioName === 'conflict' ? '间隔校核' :
+            (scenarioName === 'disturb' ? '扰动传播' : '运行视图'));
       }
       Array.prototype.forEach.call(root.querySelectorAll('[data-ops-act="hold"],[data-ops-act="conflict"],[data-ops-act="disturb"]'), function (btn) {
         var act = btn.getAttribute('data-ops-act');
@@ -326,8 +323,8 @@
       if (btn) btn.classList.remove('on');
       if (scenarioTag) {
         scenarioTag.hidden = !scenarioName;
-        if (scenarioName) scenarioTag.textContent = scenarioName === 'hold' ? '机制示意 · 待避 / 越行' :
-          (scenarioName === 'conflict' ? '推导 · 间隔校核' : '机制示意 · 扰动');
+        if (scenarioName) scenarioTag.textContent = scenarioName === 'hold' ? '待避 / 越行' :
+          (scenarioName === 'conflict' ? '间隔校核' : '扰动传播');
       }
     }
     function startDemo() {

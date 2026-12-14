@@ -1693,7 +1693,7 @@
       ctx.fillStyle = 'rgba(110,141,153,.58)';
       ctx.font = font(6.6, 500);
       ctx.textAlign = 'left';
-      ctx.fillText(infrastructure.supplied ? '站场配线 · 数据' : '站场配线 · 前端机制示意', g.l, laneY(1) - 42);
+    ctx.fillText(infrastructure.supplied ? '站场配线 · 数据' : '站场配线 · 线路拓扑', g.l, laneY(1) - 42);
       ctx.restore();
       infrastructure.parking.forEach(function (item) {
         item.supplied = infrastructure.supplied;
@@ -2420,7 +2420,7 @@
           if (state.nextTrainID) tip += '<br/>下一 #' + state.nextTrainID +
             (state.etaSec != null ? ' · ' + state.etaSec + 's 后' : '');
           if (state.short) tip += '<br/>短交路';
-          if (state.alertKind) tip += '<br/>机制示意 · ' + (state.alertKind === 'hold' ? '避让' : '扰动');
+      if (state.alertKind) tip += '<br/>运行视图 · ' + (state.alertKind === 'hold' ? '避让' : '扰动');
           OR.tip(tip, xAt(row.station), statusBandBox.top - 6);
           api.cv.style.cursor = 'pointer';
           return;
@@ -2443,7 +2443,7 @@
         var cr = bestConflict.row;
         OR.tip('<b>' + cr.label + '</b><br/>#' + cr.trainA + ' / #' + cr.trainB +
           '<br/>间隔 ' + Math.max(0.1, cr.gap).toFixed(2) + ' 站间' +
-          (cr.mechanism ? '<br/>机制示意' : '<br/>前端推导'), bestConflict.x, bestConflict.y - 10);
+        (cr.mechanism ? '<br/>运营视图' : '<br/>推演投影'), bestConflict.x, bestConflict.y - 10);
         api.cv.style.cursor = 'pointer';
         return;
       }
@@ -3002,7 +3002,7 @@
             '<br/>峰值载客 ' + Math.round(peak) + ' / ' + refCapacity +
             '<br/>均值载客 ' + Math.round(avg) +
             '<br/>拥挤度 ' + (ratio * 100).toFixed(0) + '% · ' + congestionBand(ratio) +
-            '<br/>样本列车 ' + heatBins.cnt[hidx] + ' 列 · 口径：' + (heatMode === 'peak' ? '峰值' : '均值'), mx, my - 12);
+        '<br/>样本列车 ' + heatBins.cnt[hidx] + ' 列 · 统计：' + (heatMode === 'peak' ? '峰值' : '均值'), mx, my - 12);
           hover = null;
           api.cv.style.cursor = 'crosshair';
           return;
@@ -3122,7 +3122,7 @@
     var n = matrix ? matrix.length : 0;
     var nodes = [], arcs = [], parts = [];
     var hover = -1;
-    if (!n) { el.innerHTML = '<div class="empty"><b>OD 矩阵未导出</b><span>需求表未提供时无法绘制弧流</span></div>'; return { destroy: function () {} }; }
+    if (!n) { el.innerHTML = '<div class="empty"><b>暂无 OD 矩阵</b><span>载入需求数据后显示弧流</span></div>'; return { destroy: function () {} }; }
 
     function build() {
       nodes = [];

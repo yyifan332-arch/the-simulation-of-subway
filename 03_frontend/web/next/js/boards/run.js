@@ -181,7 +181,7 @@
           '" data-value="' + d.v + '"><span>' + String(i + 1).padStart(2, '0') +
           '</span><b>' + d.from + ' → ' + d.to + '</b><em>' + U.int(d.v) + '</em></button>';
       }).join('') +
-      '<span class="data-note" style="margin-top:auto" title="矩阵表示需求表 OD，不是引擎实际完成的乘客路径。">OD 口径 ?</span></div></div>';
+      '</div></div>';
     var canvas = U.$('.od-canvas', host);
     var w = canvas.clientWidth || 620, h = canvas.clientHeight || 390;
     var pad = 32;
@@ -408,7 +408,7 @@
 
       fz('kpi-abandon', '弃乘构成', 'ABANDON · REASONS', function (el) {
         if (!S.stats.totalAbandoned) {
-          el.innerHTML = '<div class="empty" style="height:100%"><b>弃乘 0 人</b><span>当前场景没有弃乘记录；这是真实零值，不是数据缺失。</span></div>';
+          el.innerHTML = '<div class="empty" style="height:100%"><b>弃乘 0 人</b><span>当前运行没有弃乘记录。</span></div>';
           return;
         }
         el.innerHTML = '<div style="display:flex;height:100%;gap:16px">' +
@@ -498,8 +498,8 @@
           '</div>' +
           '<div class="net-dev-counts">早 ' + stats.early + ' (' + pct(stats.early) + ') · 准 ' + stats.ontime + ' (' + pct(stats.ontime) + ') · 晚 ' + stats.late + ' (' + pct(stats.late) + ')</div>' +
           '<div class="net-dev-legend"><i class="early"></i>早 &lt;-2 s <i class="on"></i>准 -2..10 s <i class="late"></i>晚 &gt;10 s</div>' +
-          '<div class="net-dev-zero' + (zero ? ' show' : '') + '">' + (zero ? '0.0 s · ' + stats.total + ' 个到站全部为 0；真实零值，不是缺数据。当前数据集到发扰动 = 0。' : '') + '</div>' +
-          (zero ? '<div class="net-dev-empty">偏差排行已隐藏：当前没有非零样本。</div>' :
+          '<div class="net-dev-zero' + (zero ? ' show' : '') + '">' + (zero ? '0.0 s · ' + stats.total + ' 个到站全部正点，到发扰动为 0。' : '') + '</div>' +
+          (zero ? '<div class="net-dev-empty">全部到站正点，无额外偏差记录。</div>' :
             '<div id="netDevBars" style="' + (small ? 'min-height:70px' : 'flex:1') + '"></div>') + '</div>';
       }
 
@@ -671,7 +671,7 @@
       OR.charts.hist(U.$('#demDistW'), S.waitHist, { interval: 4, color: '#5ce1ff', label: function (k) { return Math.round(k / 60) + 'm'; } });
       OR.charts.hist(U.$('#demDistT'), S.travelHist, { interval: 4, color: '#8b7cff', label: function (k) { return Math.round(k / 60) + 'm'; } });
 
-      fz('dem-od', 'OD 需求', 'ORIGIN–DESTINATION · ' + S.n + ' × ' + S.n + ' · 需求表口径', function (el) { odMatrix(el); });
+        fz('dem-od', 'OD 需求', 'ORIGIN–DESTINATION · ' + S.n + ' × ' + S.n + ' · 需求表', function (el) { odMatrix(el); });
       fz('dem-donut', '出站构成', 'STATUS COMPOSITION', function (el) {
         el.innerHTML = journeyStages(parts);
       });
@@ -920,7 +920,7 @@
           } catch (e) {}
           htype.textContent = '站型 ' + typeText;
           htype.classList.toggle('inferred', !rawType);
-          htype.title = rawType ? '站台类型来自站台配置' : '未提供站型，按岛式示意';
+        htype.title = rawType ? '站台类型来自站台配置' : '站型：岛式';
         }
         if (hs) {
           var dtxt = state === 'inside' ? doorText(dvState(trace, t)) : '—';

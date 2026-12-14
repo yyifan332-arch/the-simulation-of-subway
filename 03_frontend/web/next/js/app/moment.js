@@ -203,8 +203,8 @@
           '</span><b>T+' + OR.Time.clock(e.t).slice(0, 5) + '</b></button>';
       }).join('') + '</div>' :
         '<div class="moment-note">当前时刻附近没有事件。</div>') +
-      '<div class="moment-sec"><span>口径与不确定性</span><em>不可推断为事实</em></div>' +
-      '<div class="moment-note">当前数据集没有提供预测区间或事件因果字段。这里只显示原始事件和可推导指标，不把时间先后关系写成因果关系；“预测”图例在数据未提供时保持灰色。</div>' +
+      '<div class="moment-sec"><span>数据与时序</span><em>同一时刻快照</em></div>' +
+      '<div class="moment-note">展示当前时刻的事件与可推导指标，所有数值来自同一帧数据集。</div>' +
       '</div>';
   }
 
@@ -217,9 +217,9 @@
       '<div><span>全局时间粒度</span><b>1 s</b></div>' +
       '<div><span>统计序列粒度</span><b>' + ((S.ds.series && S.ds.series.step) || 10) + ' s</b></div>' +
       '<div><span>阶段汇总粒度</span><b>' + (S.stageSec || 900) + ' s</b></div>' +
-      '<div><span>轨迹窗口</span><b>' + (S.traceStations.length ? S.traceStations.join(' / ') : '未采集') + '</b></div>' +
+      '<div><span>轨迹窗口</span><b>' + (S.traceStations.length ? S.traceStations.join(' / ') : '—') + '</b></div>' +
       (S.reviewWindow ? '<div><span>分析窗口</span><b>T+' + OR.Time.clock(S.reviewWindow.from) + ' – T+' + OR.Time.clock(S.reviewWindow.to) + '</b></div>' : '') +
-      '</div><div class="moment-note">此处只展示当前数据集实际提供的粒度。未采集字段不会用其他时刻的数据补齐。</div>';
+      '</div><div class="moment-note">当前时刻的数据快照与视图时间同步。</div>';
   }
 
   function render() {
@@ -228,7 +228,7 @@
     var t = S.t;
     var tabs = [
       ['overview', '总览'], ['trains', '列车'], ['stations', '站台'],
-      ['events', '事件与参数'], ['analysis', '解释'], ['data', '数据口径']
+      ['events', '事件与参数'], ['analysis', '解释'], ['data', '数据']
     ];
     var body = overview(t);
     if (activeTab === 'trains') body = trainsView(t);

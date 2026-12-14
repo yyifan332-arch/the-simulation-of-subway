@@ -86,10 +86,10 @@
     ctx.font = '10px "Segoe UI",system-ui';
     ctx.fillText('在场 ' + shownPool, cx + maxR + 20, cy - 42);
     ctx.fillStyle = waitingMissing ? '#f2bd72' : 'rgba(180,207,218,.9)';
-    ctx.fillText(waitingMissing ? '候车：未采集（waiting 字段全为 0）' : '候车 ' + shownWait, cx + maxR + 20, cy - 24);
+    ctx.fillText(waitingMissing ? '候车 —' : '候车 ' + shownWait, cx + maxR + 20, cy - 24);
     ctx.fillStyle = over > 0 ? '#ff7185' : 'rgba(154,175,189,.75)';
     ctx.fillText('超容在场 ' + over + (over > 0 ? ' · 推导' : ' · 无超容'), cx + maxR + 20, cy - 6);
-    if (door == null) ctx.fillText('门洞：未采集', cx + maxR + 20, cy + 12);
+    if (door == null) ctx.fillText('门洞 —', cx + maxR + 20, cy + 12);
     else ctx.fillText('门洞：' + (door ? '开 · 值 ' + door : '关 · 值 0') + ' · 10 s 采样', cx + maxR + 20, cy + 12);
     var stageIdx = U.clamp(Math.floor(t / (S.stageSec || 900)), 0, Math.max(0, (stat.stages || []).length - 1));
     var stage = (stat.stages || [])[stageIdx] || {};

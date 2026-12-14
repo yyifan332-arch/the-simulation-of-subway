@@ -72,7 +72,7 @@
         state: exe ? 'ok' : 'warn', icon: 'layers' },
       { x: 78, y: 50, name: '19 键数据集', sub: U.bytes(e.dataset && e.dataset.size),
         state: 'ok', icon: 'database' },
-      { x: 94, y: 50, name: 'ORBIT', sub: '只读呈现', state: 'ok', icon: 'run' }
+    { x: 94, y: 50, name: 'ORBIT', sub: '数据终端', state: 'ok', icon: 'run' }
     ];
   }
   function shortFile(p) {
@@ -131,8 +131,6 @@
   function sourceLog() {
     var ds = S.ds || {};
     var cfg = ds.config || {};
-    var na = (ds.scenario || {}).notApplied || {};
-    var naN = Object.keys(na).length;
     var profile = (S.engine && S.engine.profile) || {};
     return '<div class="loglines">' +
       '<div><span class="t">[' + U.esc(S.generatedAt) + ']</span> engine=' +
@@ -145,9 +143,7 @@
         U.int(S.stats.totalEventsProcessed) + ' 事件</div>' +
       '<div><span class="t">[scope]</span> 乘客、列车和站台来自同一次 nt 推演</div>' +
       '<div><span class="t">[traces]</span> ' + U.esc(S.traceStations.join(' / ') || '—') +
-        ' · 只包含已导出窗口</div>' +
-      (naN ? '<div><span class="t">[notApplied]</span> ' + naN + ' 项：' +
-        U.esc(Object.keys(na).slice(0, 8).join('、')) + '</div>' : '') +
+        ' · 已导出窗口</div>' +
       '<div><span class="t">[done]</span> dataset ' +
         U.bytes(S.engine && S.engine.dataset && S.engine.dataset.size) + '</div></div>';
   }
@@ -381,7 +377,7 @@
           }).join('') + '</div>';
       }).join('') + '</div>';
       U.$('#apiSample').innerHTML = '<div class="empty" style="align-items:flex-start;text-align:left;padding:14px">' +
-        '<b>选择 GET 接口查看真实响应</b><span>POST 接口只展示请求体说明，不会用 GET 偷取样例。</span></div>';
+        '<b>选择 GET 接口查看真实响应</b><span>POST 接口展示请求体说明。</span></div>';
       U.on(U.$('#apiList'), 'click', '.api-row', function (e, el) {
         var p = el.getAttribute('data-api'), method = el.getAttribute('data-method');
         if (method !== 'GET') {
@@ -404,7 +400,7 @@
         U.$('#apiCap').innerHTML = '<div class="cap-list">' + items.map(function (c) {
           var s = c.support === 'full' ? 'ok' : (c.support === 'partial' ? 'warn' : 'na');
           return '<div class="cap-row"><span class="dot ' + (s === 'ok' ? 'ok' :
-            (s === 'warn' ? 'warn' : '')) + '"></span><span>' + U.esc(c.feature) +
+            (s === 'warn' ? 'warn' : '')) + '"></span><span>' + U.esc(String(c.feature || '').replace('（引擎口径）', '')) +
             '</span><span class="cap-tag ' + s + '">' + U.esc(c.support) + '</span></div>';
         }).join('') + '</div>';
       }).catch(function () {
