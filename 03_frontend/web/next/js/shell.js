@@ -9,6 +9,39 @@
 
   function boardList() { return OR.Router.list(); }
 
+  function timeMax() {
+    if (OR.ResultSource && OR.ResultSource.timeMax) {
+      var m = OR.ResultSource.timeMax();
+      if (m > 0) return m;
+    }
+    return S.maxT || 0;
+  }
+
+  function rebuildScrubTicks() {
+    var scrub = U.$('#scrub');
+    if (!scrub) return;
+    U.$$('.tick', scrub).forEach(function (t) { if (t.parentNode) t.parentNode.removeChild(t); });
+    var max = timeMax() || 1;
+    for (var t = 900; t < max; t += 900) {
+      var tick = document.createElement('i');
+      tick.className = 'tick';
+      tick.style.left = (t / max * 100) + '%';
+      scrub.appendChild(tick);
+    }
+  }
+
+  OR.refreshTimeScale = function () {
+    var tm = timeMax();
+    if (S.t > tm) { S.t = tm; S.tF = tm; }
+    rebuildScrubTicks();
+    if (OR.Time && OR.Time.rebuildEvents) OR.Time.rebuildEvents();
+    if (OR.Time && OR.Time.update) OR.Time.update();
+  };
+
+  OR.onResultSource = function () {
+    OR.refreshTimeScale();
+  };
+
   /* ------------------------------------------------------------------ 构建外壳 */
   OR.buildShell = function () {
     var rail = U.$('#rail');
@@ -41,7 +74,7 @@
         '<button class="searchbtn motion-toggle" data-act="motion" data-motion-mode="system" title="动画：跟随系统">' +
           OR.icon('settings') + '<span class="motion-label">跟随系统</span></button>' +
         '<button class="searchbtn" data-act="palette">' + OR.icon('search') + '<kbd>⌘K</kbd></button>' +
-        '<button class="btn-run" data-act="run">' + OR.icon('bolt') + '<span>新建推演</span></button>' +
+        '<button class="btn-run" data-act="run">' + OR.icon('params') + '<span>新建场景</span></button>' +
       '</div>';
 
     U.$('#boardhead').innerHTML =
@@ -49,7 +82,15 @@
       '<span class="bh-name"><b id="bhName">运行</b><em id="bhEn">OPERATIONS</em></span>' +
       '<div class="lenses" id="lenses"></div>' +
       '<div class="bh-spacer"></div>' +
-      '<div class="bh-right"><span class="bh-context" id="bhContext">T+ 00:20:00 · 已暂停</span><span id="bhSlot"></span>' +
+      '<div class="bh-right">' +
+        '<div class="result-source off" id="resultSourceSwitch" role="group" aria-label="结果源">' +
+          '<span class="rs-cap">结果源</span>' +
+          '<button type="button" data-result-source="actual">实测回放</button>' +
+          '<button type="button" data-result-source="projection">场景投影</button>' +
+        '</div>' +
+        '<button type="button" class="task-chip" id="taskChip" data-act="tasks" title="后台任务">' +
+          '<i class="task-dot"></i><span>任务</span><em id="taskBadge">—</em></button>' +
+        '<span class="bh-context" id="bhContext">T+ 00:20:00 · 已暂停</span><span id="bhSlot"></span>' +
         '<button class="icon-btn" data-act="refresh" data-tip="重新加载数据集">' + OR.icon('refresh') + '</button>' +
       '</div>';
 
@@ -63,9 +104,6 @@
     if (!speedMatched) speedIdx = 0;
     var tr = U.$('#transport');
     tr.innerHTML =
-      '<div class="seg console-mode" id="consoleMode">' +
-        '<button data-console-mode="replay" class="on">回放</button><button data-console-mode="job">作业</button>' +
-      '</div>' +
       '<div class="transport-controls">' +
         '<button class="event-step prev" data-act="prev-event" data-tip="上一事件（Shift+←）">' + OR.icon('chevron') + '</button>' +
         '<button class="play" data-act="play" data-tip="开始播放（空格）">' + OR.icon('play') + '</button>' +
@@ -78,24 +116,29 @@
         '<div class="scrub-tip" id="scrubTip">T+00:00:00</div></div>' +
       '<div class="speed-dial" id="speedDial">' +
         '<span class="speed-cap">倍速</span>' +
-        '<input type="range" class="sd-range" id="speedRange" min="0" max="' + ((OR.SPEED_OPTIONS || []).length - 1) + '" step="1" value="' + speedIdx + '" aria-label="回放倍速">' +
+        '<input type="range" class="sd-range" id="speedRange" min="0" max="' + ((OR.SPEED_OPTIONS || []).length - 1) + '" step="1" value="' + speedIdx + '" aria-label="播放倍速">' +
         '<output id="speedOut" for="speedRange">' + ((OR.SPEED_OPTIONS[speedIdx] || {}).label || '') + '</output>' +
       '</div>' +
       '<div class="tright">' +
         '<button class="deck-action" data-act="moment" data-tip="查看当前时刻全部细节">' + OR.icon('layers') + '<span>时刻</span></button>' +
         '<button class="deck-action accent" data-act="intervene" data-tip="在冻结时刻设置参数干预">' + OR.icon('params') + '<span>干预</span></button>' +
         '<span class="chip mute" id="chipSpeed">已暂停</span>' +
-      '</div>' +
-      '<div class="job-console" id="jobConsole" hidden></div>';
+      '</div>';
 
     // 刻度
-    var scrub = U.$('#scrub');
-    for (var t = 900; t < S.maxT; t += 900) {
-      var tick = document.createElement('i');
-      tick.className = 'tick';
-      tick.style.left = (t / S.maxT * 100) + '%';
-      scrub.appendChild(tick);
-    }
+    rebuildScrubTicks();
+
+    // 全局任务抽屉：任务不是一种视图模式，不改变当前结果源与时间轴
+    var oldDrawer = U.$('#jobDrawer');
+    if (oldDrawer) oldDrawer.parentNode.removeChild(oldDrawer);
+    var drawer = document.createElement('div');
+    drawer.className = 'job-drawer';
+    drawer.id = 'jobDrawer';
+    drawer.innerHTML =
+      '<div class="job-drawer-h"><span>任务</span>' +
+        '<button type="button" class="icon-btn" id="jobDrawerClose" aria-label="关闭任务面板">' + OR.icon('close') + '</button></div>' +
+      '<div class="job-console" id="jobConsole"></div>';
+    document.body.appendChild(drawer);
 
     try {
       var savedMotion = localStorage.getItem('orbit:motion-mode');
@@ -108,12 +151,10 @@
     OR.Time.start();
     if (OR.Time.restoreSpeed) OR.Time.restoreSpeed();
     try {
-      var savedMode = sessionStorage.getItem('orbit:console-mode');
       var savedJob = sessionStorage.getItem('orbit:job-id');
-      if (savedMode) OR.setConsoleMode(savedMode, true);
       if (savedJob) S.jobId = savedJob;
     } catch (e) {}
-    if (S.consoleMode === 'job') OR.renderJobConsole();
+    OR.renderJobConsole();
     OR.ensureReadableText(document);
     if (window.MutationObserver) {
       var readabilityObserver = new MutationObserver(U.debounce(function () {
@@ -137,7 +178,10 @@
       else if (act === 'demo') OR.demoStart();
       else if (act === 'motion') OR.cycleMotion();
       else if (act === 'refresh') OR.reload();
-      else if (act === 'run') OR.confirmRun();
+      else if (act === 'run') {
+        if (S.board === 'simulate' && S.lens === 'scenario') OR.toast('当前已在场景编辑', 'ok');
+        else OR.go('simulate', 'scenario');
+      }
       else if (act === 'play') OR.Time.toggle();
       else if (act === 'time-jump') OR.Time.openJump();
       else if (act === 'prev-event') OR.Time.previousEvent();
@@ -145,6 +189,7 @@
       else if (act === 'moment') OR.Moment.open('overview');
       else if (act === 'intervene') OR.Interventions.open();
       else if (act === 'about') OR.about();
+      else if (act === 'tasks') OR.toggleTaskDrawer();
     });
     U.on(document, 'click', '[data-speed]', function (e, el) {
       OR.Time.setSpeed(el.getAttribute('data-speed'));
@@ -156,16 +201,18 @@
         if (opt) OR.Time.setSpeed(String(opt.value));
       });
     }
-    U.on(document, 'click', '[data-console-mode]', function (e, el) {
-      OR.setConsoleMode(el.getAttribute('data-console-mode'));
+    U.on(document, 'click', '[data-result-source]', function (e, el) {
+      if (OR.ResultSource) OR.ResultSource.set(el.getAttribute('data-result-source'));
     });
+    var jobDrawerClose = U.$('#jobDrawerClose');
+    if (jobDrawerClose) jobDrawerClose.addEventListener('click', function () { OR.closeTaskDrawer(); });
 
     // 时间轴
     var scrub = U.$('#scrub');
     var dragging = false;
     function seek(e) {
       var r = scrub.getBoundingClientRect();
-      OR.Time.seek(U.clamp((e.clientX - r.left) / r.width, 0, 1) * S.maxT, { pause: true, sync: false, source: 'scrub' });
+      OR.Time.seek(U.clamp((e.clientX - r.left) / r.width, 0, 1) * timeMax(), { pause: true, sync: false, source: 'scrub' });
     }
     function updateScrubTip(e) {
       var tip = U.$('#scrubTip');
@@ -174,7 +221,7 @@
       if (!r.width) return;
       var p = U.clamp((e.clientX - r.left) / r.width, 0, 1);
       tip.style.left = (p * 100) + '%';
-      tip.textContent = 'T+' + U.clock(p * (S.maxT || 0));
+      tip.textContent = 'T+' + U.clock(p * (timeMax() || 0));
     }
     scrub.addEventListener('pointerdown', function (e) {
       dragging = true;
@@ -208,7 +255,7 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); OR.Time.step(e.shiftKey ? -60 : -10); return; }
       if (e.key === 'ArrowRight') { e.preventDefault(); OR.Time.step(e.shiftKey ? 60 : 10); return; }
       if (e.key === 'Home') { e.preventDefault(); OR.Time.seek(0, { pause: true, sync: true }); return; }
-      if (e.key === 'End') { e.preventDefault(); OR.Time.seek(S.maxT, { pause: true, sync: true }); return; }
+      if (e.key === 'End') { e.preventDefault(); OR.Time.seek(timeMax(), { pause: true, sync: true }); return; }
       if (e.key === '1') OR.go('observe');
       if (e.key === '2') OR.go('explain');
       if (e.key === '3') OR.go('simulate');
@@ -229,6 +276,11 @@
         if (r.linekind) S.lineKindOverride = r.linekind;
         if (r.t != null) OR.Time.seek(r.t, { pause: r.pause !== false, sync: false });
         if (r.mode) OR.setConsoleMode(r.mode);
+        if (r.source) {
+          S.resultSource = r.source;
+          try { localStorage.setItem('orbit:result-source', r.source); } catch (e) {}
+        }
+        if (OR.ResultSource) OR.ResultSource.syncBody();
         OR.render();
       }
     });
@@ -303,11 +355,11 @@
     { board: 'explain', lens: 'demand', title: '客流需求与节律',
       body: '从 OD 矩阵与到达节律看清客流从哪里来、到哪里去。',
       time: 4200, evidence: '需求表聚合' },
-    { board: 'simulate', lens: 'scenario', title: '场景推演台',
-      body: '六个场景模块合成在同一张控制图内；拖动滑杆或输入数值，指标与线路图实时重算。',
+    { board: 'simulate', lens: 'scenario', title: '场景编辑',
+      body: '六个场景模块合成在同一张控制图内；拖动滑杆或输入数值，影响摘要即时更新；查看投影进入结果视图，提交推演生成完整运行。',
       time: 4200, evidence: '场景投影' },
     { board: 'simulate', lens: 'runs', title: '方案对比',
-      body: '选择基线，比较本次方案与基线在候车、运能与完成出站上的差异。',
+      body: '选择基线，比较当前结果与基线在候车、运能与完成出站上的差异。',
       time: 4200, evidence: '基线差异' },
     { board: 'simulate', lens: 'diagnostics', title: '约束与诊断',
       body: '按约束检查推演结果，查看处置建议与证据。',
@@ -426,6 +478,10 @@
     var view = route.view;
     var target = OR.Router.target(S.board, S.lens);
     document.body.setAttribute('data-view', S.board + '-' + S.lens);
+    if (OR.ResultSource) {
+      OR.ResultSource.syncBody();
+      OR.ResultSource.syncUI();
+    }
 
     U.$$('#railNav .nav').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-board') === S.board);
@@ -452,9 +508,11 @@
     var lens = defs[target.lens];
     if (!lens) { canvas.innerHTML = '<div class="empty"><b>透镜未装配</b></div>'; return; }
 
+    var showSourceBadge = !!(OR.ResultSource && OR.ResultSource.applies(S.board, S.lens));
+    var sourceBadge = showSourceBadge ? '<span class="page-source-badge" data-source="' + U.esc(OR.ResultSource.get()) + '"><i></i>' + U.esc(OR.ResultSource.label()) + '</span>' : '';
     canvas.innerHTML =
       '<section class="page-intro">' +
-        '<div class="page-intro-main"><h1>' + U.esc(view.title || view.label) + '</h1></div>' +
+        '<div class="page-intro-main"><h1>' + U.esc(view.title || view.label) + sourceBadge + '</h1></div>' +
         '<div class="page-intro-side"><span>当前时间</span><b id="pageTime">T+' + OR.Time.clock(S.t) + '</b>' +
           '<em id="pageMode">' + (S.playing ? OR.speedLabel() + ' 播放' : '已暂停') + '</em></div>' +
       '</section><p class="sr-only" id="viewSummary" aria-live="polite"></p><div class="view-content" id="viewContent"></div>';
@@ -476,6 +534,7 @@
       checkNoScroll();
       OR.ensureReadableText(canvas);
     });
+    if (OR.refreshTimeScale) OR.refreshTimeScale();
     OR.Time.update();
   };
 
@@ -491,7 +550,7 @@
     var title = def && def.view ? def.view.title : '当前视图';
     var text = title + '。当前 ' + S.n + ' 站，' +
       (S.stats && S.stats.trainCount ? S.stats.trainCount : S.trains.length) + ' 个车次，时间 T+' +
-      OR.Time.clock(S.t) + '。';
+      OR.Time.clock(S.t) + '。' + (OR.ResultSource ? '结果源：' + OR.ResultSource.label() + '。' : '');
     if (S.reviewWindow) {
       text += '分析窗口 T+' + OR.Time.clock(S.reviewWindow.from) + ' 至 T+' +
         OR.Time.clock(S.reviewWindow.to) + '。';
@@ -512,7 +571,7 @@
     var pt = U.$('#pageTime');
     var pm = U.$('#pageMode');
     if (pt) pt.textContent = 'T+' + OR.Time.clock(S.t);
-    if (pm) pm.textContent = S.playing ? OR.speedLabel() + ' 回放' : '已暂停';
+    if (pm) pm.textContent = S.playing ? OR.speedLabel() + ' 播放' : '已暂停';
     var bc = U.$('#bhContext');
     if (bc) bc.textContent = 'T+' + OR.Time.clock(S.t) + ' · ' + (S.playing ? OR.speedLabel() + ' 播放' : '已暂停');
   }
@@ -524,7 +583,10 @@
   function updateChips() {
     if (!S.ready) return;
     var ds = U.$('#chipDataset');
-    if (ds) ds.innerHTML = '<span class="dot"></span>' + S.n + ' 站 · ' + (S.stats.trainCount || S.trains.length) + ' 列 · ' + U.clock(S.maxT).slice(0, 5);
+    if (ds) {
+      ds.innerHTML = '<span class="dot"></span>' + S.n + ' 站 · ' + (S.stats.trainCount || S.trains.length) + ' 列 · ' + U.clock(S.maxT).slice(0, 5);
+      ds.setAttribute('data-tip', '数据集生成于 ' + (S.generatedAt || '—') + '<br/>版本 ' + (S.version || '—'));
+    }
     var en = U.$('#chipEngine');
     if (en) {
       var ok = S.engine && S.engine.compiler;
@@ -540,14 +602,46 @@
     mode = mode === 'job' ? 'job' : 'replay';
     S.consoleMode = mode;
     try { sessionStorage.setItem('orbit:console-mode', mode); } catch (e) {}
-    U.$$('#consoleMode button').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-console-mode') === mode);
-    });
-    document.body.setAttribute('data-console-mode', mode);
-    var jobEl = U.$('#jobConsole');
-    if (jobEl) jobEl.hidden = mode !== 'job';
-    if (mode === 'job') OR.renderJobConsole();
+    if (mode === 'job') OR.openTaskDrawer();
     if (!silent) OR.Router.sync();
+  };
+
+  OR.openTaskDrawer = function () {
+    var d = U.$('#jobDrawer');
+    if (!d) return;
+    d.classList.add('open');
+    d.setAttribute('aria-hidden', 'false');
+    OR.renderJobConsole();
+  };
+  OR.closeTaskDrawer = function () {
+    var d = U.$('#jobDrawer');
+    if (!d) return;
+    d.classList.remove('open');
+    d.setAttribute('aria-hidden', 'true');
+  };
+  OR.toggleTaskDrawer = function () {
+    var d = U.$('#jobDrawer');
+    if (!d) return;
+    if (d.classList.contains('open')) OR.closeTaskDrawer();
+    else OR.openTaskDrawer();
+  };
+
+  OR.updateTaskChip = function (state) {
+    var chip = U.$('#taskChip'), badge = U.$('#taskBadge');
+    if (!chip || !badge) return;
+    if (!S.jobId) {
+      chip.classList.remove('running', 'done', 'failed');
+      badge.textContent = '—';
+      chip.setAttribute('title', '后台任务');
+      return;
+    }
+    var key = state && state.key ? state.key : 'queued';
+    var label = state && state.label ? state.label : '处理中';
+    chip.classList.toggle('running', key === 'queued' || key === 'running');
+    chip.classList.toggle('done', key === 'done');
+    chip.classList.toggle('failed', key === 'failed' || key === 'aborted' || key === 'invalid');
+    badge.textContent = label;
+    chip.setAttribute('title', '任务 ' + S.jobId + ' · ' + label);
   };
 
   var jobPollTimer = null;
@@ -578,6 +672,7 @@
     OR.jobStatus(id, 400).then(function (st) {
       if (S.jobId !== id) return;
       var state = jobState(st);
+      OR.updateTaskChip(state);
       var statusEl = U.$('#jobStatus');
       if (!statusEl) return;
       var pct = st && st.progress ? st.progress.percent : 0;
@@ -601,6 +696,7 @@
       }
     }).catch(function (e) {
       if (S.jobId !== id) return;
+      OR.updateTaskChip({ key: 'invalid', label: '失效' });
       var statusEl = U.$('#jobStatus');
       if (statusEl) statusEl.innerHTML = '<span>作业</span><b>' + U.esc(id) + '</b><em>作业已失效</em>';
       OR.jobPollStop();
@@ -613,19 +709,16 @@
     el.hidden = false;
     el.innerHTML =
       '<div class="job-status" id="jobStatus"><span>作业</span><b>无运行作业</b><em>未发起</em></div>' +
-      '<button class="job-btn" data-job-new>新建作业</button>' +
       '<button class="job-btn" data-job-abort disabled>中止</button>' +
-      '<button class="job-btn" data-job-pause disabled>暂停</button>' +
-      '<button class="job-btn" data-job-step disabled>单步</button>' +
       '<button class="job-btn" data-job-load disabled>载入结果</button>' +
       '<button class="job-btn" data-job-log>日志</button>' +
-        '<span class="job-note">运行进度、日志与产物在此查看</span>';
+      '<button class="job-btn" data-job-goto-scene>去场景提交</button>';
     el.onclick = function (e) {
-      var btn = e.target.closest ? e.target.closest('[data-job-new],[data-job-abort],[data-job-load],[data-job-log]') : null;
+      var btn = e.target.closest ? e.target.closest('[data-job-abort],[data-job-load],[data-job-log],[data-job-goto-scene]') : null;
       if (!btn) return;
-      if (btn.hasAttribute('data-job-new')) {
-        if (S.jobId && jobPollTimer) return;
-        OR.confirmRun({ simSeconds: S.maxT });
+      if (btn.hasAttribute('data-job-goto-scene')) {
+        OR.closeTaskDrawer();
+        OR.go('simulate', 'scenario');
       } else if (btn.hasAttribute('data-job-abort')) {
         if (!S.jobId || !confirm('确认中止作业 ' + S.jobId + '？')) return;
         OR.abortJob(S.jobId).then(function (r) {
@@ -656,6 +749,7 @@
       }
     };
     if (S.jobId) OR.jobPollStart(S.jobId);
+    else OR.updateTaskChip(null);
   };
 
   OR.checkNoScroll = checkNoScroll;
@@ -750,7 +844,7 @@
           '<div class="insp-sec">建议</div><div style="font-size:10px;line-height:1.6;color:#8a94ab">' + U.esc(c.advice || '—') + '</div>' +
           '<div class="insp-kv"><span>位置</span><b>' + U.esc(c.where || '—') + '</b><span>严重度</span><b>' + U.esc(c.severity) + '</b></div>' +
         '</div>' +
-        '<div class="insp-f"><button class="btn" data-i-act="close">关闭</button></div>';
+        '<div class="insp-f"><button class="btn" data-i-act="to-scenario">去场景调整</button><button class="btn ghost" data-i-act="close">关闭</button></div>';
       inspectorData = { type: 'constraint' };
     } else if (type === 'od') {
       var od = payload;
@@ -815,6 +909,7 @@
     }
     if (act === 'to-network') { OR.closeInspector(); OR.go('run', 'network'); }
     if (act === 'to-demand') { OR.closeInspector(); OR.go('run', 'demand'); }
+    if (act === 'to-scenario') { OR.closeInspector(); OR.go('simulate', 'scenario'); }
     if (act === 'focus-station') { OR.closeInspector(); OR.go('run', 'demand'); }
     if (act === 'download-artifact' && inspectorData && inspectorData.data) {
       var a = inspectorData.data;
@@ -909,15 +1004,22 @@
         items.push({ label: b.label + ' / ' + l.label, en: b.en, kind: 'GO', act: function () { OR.closePalette(); OR.go(b.id, l.id); } });
       });
     });
-    items.push({ label: '运行推演', en: 'RUN', kind: 'ACT', act: function () { OR.closePalette(); OR.confirmRun(); } });
+    items.push({ label: '提交推演', en: 'RUN', kind: 'ACT', act: function () {
+      OR.closePalette();
+      if (OR.ScenarioDeck && OR.ScenarioDeck.runParams) OR.confirmRun(OR.ScenarioDeck.runParams());
+      else OR.confirmRun();
+    } });
     items.push({ label: '重新加载数据集', en: 'RELOAD', kind: 'ACT', act: function () { OR.closePalette(); OR.reload(); } });
-    items.push({ label: '暂停 / 继续回放', en: 'CLOCK', kind: 'ACT', act: function () { OR.closePalette(); OR.Time.toggle(); } });
+    items.push({ label: '播放 / 暂停', en: 'CLOCK', kind: 'ACT', act: function () { OR.closePalette(); OR.Time.toggle(); } });
     items.push({ label: '跳转到指定时间', en: 'TIME', kind: 'ACT', act: function () { OR.closePalette(); OR.Time.openJump(); } });
     items.push({ label: '查看当前时刻全部细节', en: 'MOMENT', kind: 'ACT', act: function () { OR.closePalette(); OR.Moment.open('overview'); } });
     items.push({ label: '在当前时刻设置参数干预', en: 'INTERVENE', kind: 'ACT', act: function () { OR.closePalette(); OR.Interventions.open(); } });
     items.push({ label: '打开站台节点动画', en: 'STATION ANIMATION', kind: 'ACT', act: function () { OR.closePalette(); if (OR.StationAnim && S.busiest) OR.StationAnim.open(S.busiest.id); } });
     items.push({ label: '打开算法实验', en: 'ALGORITHMS', kind: 'GO', act: function () { OR.closePalette(); OR.go('system', 'algo'); } });
-    items.push({ label: '切换到作业模式', en: 'JOB CONSOLE', kind: 'ACT', act: function () { OR.closePalette(); OR.setConsoleMode('job'); } });
+    items.push({ label: '打开任务面板', en: 'TASKS', kind: 'ACT', act: function () { OR.closePalette(); OR.openTaskDrawer(); } });
+    items.push({ label: '结果源：实测回放', en: 'SOURCE ACTUAL', kind: 'ACT', act: function () { OR.closePalette(); if (OR.ResultSource) OR.ResultSource.set('actual'); } });
+    items.push({ label: '结果源：场景投影', en: 'SOURCE PROJECTION', kind: 'ACT', act: function () { OR.closePalette(); if (OR.ResultSource) OR.ResultSource.set('projection'); } });
+    items.push({ label: '在总览中查看场景投影', en: 'VIEW PROJECTION', kind: 'ACT', act: function () { OR.closePalette(); if (OR.ResultSource) OR.ResultSource.set('projection', { render: false, sync: false }); OR.go('observe', 'overview'); } });
     items.push({ label: '回到态势总览', en: 'HOME', kind: 'GO', act: function () { OR.closePalette(); OR.go('observe', 'overview'); } });
     palItems = items.filter(function (it) {
       return !q || it.label.toLowerCase().indexOf(q) >= 0 || it.en.toLowerCase().indexOf(q) >= 0;
@@ -977,15 +1079,15 @@
           '<span>下发参数</span><b>' + Object.keys(params).length + ' 项</b>' +
         '</div>' +
         '<div class="empty" style="height:auto;padding:6px 0;align-items:flex-start;text-align:left">' +
-          '<span>将生成新的推演任务，完整结果集写入数据集；运行进度与日志可在作业控制台查看。</span>' +
+          '<span>将提交一次完整推演并生成结果集；进度、日志与产物可在全局任务面板查看。</span>' +
         '</div>' +
       '</div>';
     var mask = U.$('#focusMask'), panel = U.$('#focusPanel');
     panel.innerHTML =
-      '<div class="focus-h"><span class="t">运行推演</span><span class="s">PIPELINE</span>' +
+      '<div class="focus-h"><span class="t">提交推演</span><span class="s">PIPELINE</span>' +
       '<div class="x"><button class="icon-btn" data-close-focus>' + OR.icon('close') + '</button></div></div>' +
       '<div class="focus-b" style="max-width:560px;margin:0 auto">' + body + '</div>' +
-      '<div class="focus-foot"><button class="btn primary" data-run-go>确认运行</button><button class="btn ghost" data-close-focus>取消</button></div>';
+      '<div class="focus-foot"><button class="btn primary" data-run-go>提交并启动</button><button class="btn ghost" data-close-focus>取消</button></div>';
     mask.classList.add('open');
     mask.setAttribute('aria-hidden', 'false');
     OR.beginFocus();
@@ -1015,12 +1117,11 @@
     OR.toast('正在启动作业…', 'warn');
     OR.startJob(params).then(function (r) {
       if (!r || !r.ok) { OR.toast('启动失败：' + ((r && r.error) || '未知错误'), 'err'); return; }
-      var chip = U.$('#chipEngine');
       S.jobId = r.jobId;
       try { sessionStorage.setItem('orbit:job-id', String(r.jobId)); } catch (e) {}
-      OR.setConsoleMode('job', true);
       OR.toast('作业 ' + r.jobId + ' 已启动', 'ok');
       OR.jobPollStart(r.jobId);
+      OR.openTaskDrawer();
     }).catch(function (e) { OR.toast('启动失败：' + e.message, 'err'); });
   }
   OR.doRun = doRun;
@@ -1034,10 +1135,11 @@
       '<div class="focus-b"><div style="max-width:560px;margin:0 auto;font-size:11px;line-height:1.9;color:#8a94ab">' +
         '<p style="color:#e8edf7;font-size:14px;margin-bottom:10px">四个工作区 · 十一个视图 · 一屏不滚动</p>' +
         '<p>态势 = 发生了什么；客流 = 为什么发生；推演 = 改一下会怎样；数据 = 凭什么信。</p>' +
+        '<p style="margin-top:10px">结果源：顶部切换「实测回放 / 场景投影」。场景编辑只负责输入与影响摘要，结果视图统一读取全局结果源，后台任务在任务面板中查看。</p>' +
         '<p style="margin-top:10px">数据源：' + U.esc(OR.currentEngineText()) + '。乘客、列车、站台与轨迹共享同一次运行数据。</p>' +
         '<p style="margin-top:10px">版本：' + U.esc(S.version) + ' · 数据集生成于 ' + U.esc(S.generatedAt) + '</p>' +
       '</div></div>' +
-      '<div class="focus-foot"><span>键盘：1/2/3 切工作区 · 空格播放 · F 聚焦 · Esc 关闭 · ⌘K 命令</span></div>';
+      '<div class="focus-foot"><span>键盘：1/2/3/4 切工作区 · 空格播放 · F 聚焦 · Esc 关闭 · ⌘K 命令</span></div>';
     mask.classList.add('open');
     mask.setAttribute('aria-hidden', 'false');
     OR.beginFocus();

@@ -181,6 +181,9 @@
     var pool = poolAt(t);
     var w = windowStats();
     var rows = (S.compare && S.compare.rows) || [];
+    if (!rows.length && S.compare && S.compare.baseline && S.compare.baseline.metrics && OR.ResultSource) {
+      rows = OR.ResultSource.diffRows(S.compare.baseline.metrics);
+    }
     var events = nearEvents(t).slice(0, 6);
     return '<div class="moment-explain">' +
       '<div class="moment-sec"><span>当前解释</span><em>观测 → 推导 → 结论</em></div>' +

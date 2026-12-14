@@ -400,7 +400,7 @@
         U.$('#apiCap').innerHTML = '<div class="cap-list">' + items.map(function (c) {
           var s = c.support === 'full' ? 'ok' : (c.support === 'partial' ? 'warn' : 'na');
           return '<div class="cap-row"><span class="dot ' + (s === 'ok' ? 'ok' :
-            (s === 'warn' ? 'warn' : '')) + '"></span><span>' + U.esc(String(c.feature || '').replace('（引擎口径）', '')) +
+            (s === 'warn' ? 'warn' : '')) + '"></span><span>' + U.esc(String(c.feature || '').replace('（引擎口径）', '').replace('（口径）', '')) +
             '</span><span class="cap-tag ' + s + '">' + U.esc(c.support) + '</span></div>';
         }).join('') + '</div>';
       }).catch(function () {

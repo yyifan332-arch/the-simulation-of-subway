@@ -21,7 +21,8 @@
     speedLimit: 60000,
     speedOptions: [1, 5, 10, 50, 200, 1000, 2000, 'max'],
     lastFrameDt: 0,
-    consoleMode: 'replay',
+    consoleMode: 'replay', // 兼容旧链接；任务已改为全局任务面板，不再切换视图模式
+    resultSource: 'actual', // actual = 实测回放，projection = 场景投影
     jobId: null,
     maxT: 11000,
     ds: null,
@@ -475,12 +476,12 @@
   function cleanNotice(text) {
     var s = String(text == null ? '' : text);
     if (!s) return s;
-    s = s.replace(/可在「?⑩ 仿真配置与扰动」?中/g, '可在推演台的「扰动与异常」中');
+    s = s.replace(/可在「?⑩ 仿真配置与扰动」?中/g, '可在场景的「扰动与异常」中');
     s = s.replace(/「?⑩ 仿真配置与扰动」?/g, '「扰动与异常」');
     s = s.replace(/本次数据集不含约束求解结论（[^）]*），无法校核/g, '折返与车底周转按当前场景评估');
     s = s.replace(/test01 未建模区间通过能力（[^）]*）/g, '区间通过能力按当前场景评估');
-    s = s.replace(/重跑一次引擎即可生成 scenario\.constraints（主机 ComputeConstraints）/g, '可在推演台中调整折返耗时与折返线数量后重新推演');
-    s = s.replace(/需在引擎中新增"区间能力\/降级"模块，才能校核区间瓶颈/g, '可在推演台的「扰动与异常」中调整区间能力削减并重新推演');
+    s = s.replace(/重跑一次引擎即可生成 scenario\.constraints（主机 ComputeConstraints）/g, '可在场景中调整折返耗时与折返线数量后重新推演');
+    s = s.replace(/需在引擎中新增"区间能力\/降级"模块，才能校核区间瓶颈/g, '可在场景的「扰动与异常」中调整区间能力削减并重新推演');
     return s;
   }
 

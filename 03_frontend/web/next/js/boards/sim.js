@@ -31,6 +31,82 @@
     });
   }
 
+  var LOCAL_SNAP_KEY = 'orbit:local-snapshots';
+
+  function localSnapshots() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LOCAL_SNAP_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+
+  function allSnapshots() {
+    return localSnapshots().concat(S.snapshots || []);
+  }
+
+  function saveLocalSnapshot(name) {
+    var metrics = OR.ResultSource ? OR.ResultSource.metrics() : {};
+    var snap = {
+      id: 'proj-' + Date.now(),
+      name: name,
+      local: true,
+      source: 'projection',
+      createdAt: new Date().toISOString().slice(0, 19).replace('T', ' '),
+      datasetGeneratedAt: S.generatedAt || '',
+      metrics: metrics,
+      note: '从场景投影创建'
+    };
+    var all = localSnapshots();
+    all.unshift(snap);
+    try { localStorage.setItem(LOCAL_SNAP_KEY, JSON.stringify(all.slice(0, 30))); } catch (e) {}
+    return snap;
+  }
+
+  function compareRows() {
+    var b = S.compare && S.compare.baseline;
+    if (b && b.metrics && OR.ResultSource && OR.ResultSource.diffRows) {
+      return OR.ResultSource.diffRows(b.metrics);
+    }
+    return (S.compare && S.compare.rows) || [];
+  }
+
+  function ensureCompare() {
+    var snaps = allSnapshots();
+    if (!S.compare && snaps.length) {
+      S.compare = { baseline: snaps[0], rows: [] };
+    } else if (S.compare && S.compare.baseline) {
+      var id = S.compare.baseline.id;
+      var found = snaps.filter(function (s) { return s.id === id; })[0];
+      if (found) S.compare.baseline = found;
+    }
+    if (S.compare) S.compare.rows = compareRows();
+    return S.compare;
+  }
+
+  function reportSections() {
+    if (OR.ResultSource && OR.ResultSource.isProjection()) {
+      var ch = OR.ResultSource.changes ? OR.ResultSource.changes() : [];
+      var metrics = OR.ResultSource.metrics();
+      var conflicts = OR.ResultSource.conflicts ? OR.ResultSource.conflicts() : { items: [] };
+      var labels = {
+        totalDeparted: '完成出站', totalAbandoned: '弃乘', averageWaitTime: '平均候车',
+        averageTravelTime: '平均行程', peakOnboard: '峰值载客', trainCount: '列车数'
+      };
+      return [
+        { id: 'scenario', title: '场景参数', rows: ch.map(function (c) {
+          return { label: c.label, value: c.defaultDisplay + ' → ' + c.display };
+        }) },
+        { id: 'projection', title: '场景投影指标', rows: Object.keys(labels).map(function (k) {
+          return { label: labels[k], value: metrics[k] == null ? '—' : metrics[k] };
+        }) },
+        { id: 'constraints', title: '约束摘要', rows: (conflicts.items || []).map(function (it) {
+          return { label: it.code + ' · ' + it.category, value: it.detail };
+        }) }
+      ];
+    }
+    return ((S.report && S.report.sections) || []).filter(function (s) { return s.id !== 'capability'; });
+  }
+
   /* ========================================================================
      参数
      ===================================================================== */
@@ -156,7 +232,7 @@
 
   R.builder = {
     render: function (root) {
-      // 单屏场景推演台（app/scenario-deck.js）：六模块合图 + 参数橱窗 + 线路推演图
+      // 场景编辑（app/scenario-deck.js）：六模块合图 + 参数橱窗 + 影响摘要 + 查看投影 / 提交推演
       if (OR.ScenarioDeck) return OR.ScenarioDeck.render(root);
       var draft = scenarioDraft();
       var sections = SCENARIO_SECTIONS.map(function (sec) {
@@ -491,29 +567,12 @@
   /* ========================================================================
      对比
      ===================================================================== */
-  function compareRows() {
-    return (S.compare && S.compare.rows) || [];
-  }
   R.compare = {
     render: function (root) {
-      var snaps = S.snapshots || [];
-      if (snaps.length && !S.compare && !S.compareLoading) {
-        S.compareLoading = true;
-        root.innerHTML = '<div class="empty" style="height:100%"><b>正在载入命名基线</b><span>' +
-          U.esc(snaps[0].name || snaps[0].id) + '</span></div>';
-        OR.getJSON('/api/report/diff?baselineId=' + encodeURIComponent(snaps[0].id)).then(function (j) {
-          S.compareLoading = false;
-          S.compare = j && j.ok ? j : null;
-          if (S.board === 'simulate' && S.lens === 'runs') OR.render();
-        }).catch(function () {
-          S.compareLoading = false;
-        });
-        return {};
-      }
-      S.compareLoading = false;
+      ensureCompare();
       var rows = compareRows();
       root.innerHTML = '<div class="grid">' +
-        T({ id: 'cmp-main', cls: 's8', k: 'BASELINE', title: '本次运行 vs 选定基线', src: 'C', body: 'cmpMain' }) +
+        T({ id: 'cmp-main', cls: 's8', k: 'BASELINE', title: '当前结果 vs 选定基线', src: 'C', body: 'cmpMain' }) +
         T({ id: 'cmp-side', cls: 's4', k: 'SELECT', title: '基线与差值', src: 'C', body: 'cmpSide' }) +
         T({ id: 'cmp-pair', cls: 's12', k: 'ABSOLUTE', title: '绝对指标', src: 'P', body: 'cmpPair' }) +
       '</div>';
@@ -521,7 +580,7 @@
       bindSnapshotPanel();
       renderCompareMain(rows);
       U.$('#cmpPair').innerHTML = absolutePanel(rows);
-      fz('cmp-main', '本次运行 vs 基线', 'BASELINE COMPARISON', function (el) {
+      fz('cmp-main', '当前结果 vs 基线', 'BASELINE COMPARISON', function (el) {
         el.innerHTML = '<div class="dumbbell">' + dumbbells(rows) + '</div>';
       });
       fz('cmp-side', '命名快照', 'SNAPSHOTS', function (el) {
@@ -533,26 +592,30 @@
   };
 
   function snapshotPanel(big) {
-    var snaps = S.snapshots || [];
+    var snaps = allSnapshots();
     var selected = S.compare && S.compare.baseline && S.compare.baseline.id;
+    var isProj = !!(OR.ResultSource && OR.ResultSource.isProjection());
+    var rows = compareRows();
+    var st = OR.ResultSource ? OR.ResultSource.stats() : S.stats;
     return '<div style="padding:12px 13px;display:flex;flex-direction:column;gap:10px;height:100%">' +
       '<div class="insp-sec">选择基线快照</div>' +
       '<select class="sel" id="cmpBaselineSel" style="width:100%">' +
         '<option value="">' + (snaps.length ? '请选择…' : '还没有命名快照') + '</option>' +
         snaps.map(function (s) {
           return '<option value="' + U.esc(s.id) + '"' + (selected === s.id ? ' selected' : '') + '>' +
-            U.esc(s.name) + ' · ' + U.esc(s.createdAt || '') + '</option>';
+            U.esc(s.name) + (s.local ? ' · 场景投影' : '') + ' · ' + U.esc(s.createdAt || '') + '</option>';
         }).join('') + '</select>' +
-      '<button class="btn primary" id="cmpCreateSnap">' + OR.icon('database') + '将本次运行设为基线</button>' +
-      (S.compare && S.compare.rows ? '<div class="insp-sec" style="margin-top:4px">变化摘要</div>' +
-        '<div class="insp-kv">' + S.compare.rows.slice(0, 6).map(function (r) {
+      '<button class="btn primary" id="cmpCreateSnap">' + OR.icon('database') +
+        (isProj ? '将当前投影设为基线' : '将本次运行设为基线') + '</button>' +
+      (rows.length ? '<div class="insp-sec" style="margin-top:4px">变化摘要</div>' +
+        '<div class="insp-kv">' + rows.slice(0, 6).map(function (r) {
           var cls = better(r.key, r.delta) ? 'db-delta up' : 'db-delta down';
           return '<span>' + U.esc(r.label) + '</span><b class="' + cls + '">' +
             (r.delta == null ? '—' : U.signed(r.delta, 1)) + '</b>';
         }).join('') + '</div>' : '') +
-      '<div class="data-note" style="margin-top:auto">当前：' + U.int(S.stats.totalDeparted) +
-        ' 出站 · ' + U.int(S.stats.totalAbandoned) + ' 弃乘 · ' +
-        U.dec(S.stats.averageWaitTime, 1) + ' s 平均候车</div></div>';
+      '<div style="margin-top:auto;font-size:10px;color:#7f98ac">当前：' + U.int(st.totalDeparted) +
+        ' 出站 · ' + U.int(st.totalAbandoned) + ' 弃乘 · ' +
+        U.dec(st.averageWaitTime, 1) + ' s 平均候车</div></div>';
   }
 
   function bindSnapshotPanel() {
@@ -560,15 +623,22 @@
     if (sel) sel.addEventListener('change', function () {
       var id = this.value;
       if (!id) { S.compare = null; OR.render(); return; }
-      OR.getJSON('/api/report/diff?baselineId=' + encodeURIComponent(id)).then(function (j) {
-        S.compare = j && j.ok ? j : null;
-        OR.render();
-      }).catch(function (e) { OR.toast('比较失败：' + e.message, 'err'); });
+      var snap = allSnapshots().filter(function (s) { return s.id === id; })[0];
+      if (!snap) { OR.toast('未找到该基线', 'err'); return; }
+      S.compare = { baseline: snap, rows: [] };
+      OR.render();
     });
     var btn = U.$('#cmpCreateSnap');
     if (btn) btn.addEventListener('click', function () {
       var name = window.prompt('基线名称', '基线 · ' + String(S.generatedAt || '').slice(0, 16));
       if (!name) return;
+      if (OR.ResultSource && OR.ResultSource.isProjection()) {
+        var snap = saveLocalSnapshot(name);
+        S.compare = { baseline: snap, rows: [] };
+        OR.toast('已保存场景投影基线：' + name, 'ok');
+        OR.render();
+        return;
+      }
       OR.postJSON('/api/snapshots', { name: name, note: '从 ORBIT 对比页创建' }).then(function (j) {
         if (!j || !j.ok) throw new Error((j && j.error) || '创建失败');
         S.snapshots = [j.snapshot].concat(S.snapshots || []);
@@ -614,13 +684,14 @@
   }
 
   function absolutePanel(rows) {
+    var st = OR.ResultSource ? OR.ResultSource.stats() : S.stats;
     var metrics = [
-      ['完成出站', S.stats.totalDeparted, '人'],
-      ['弃乘', S.stats.totalAbandoned, '人'],
-      ['平均候车', S.stats.averageWaitTime, 's'],
-      ['平均行程', S.stats.averageTravelTime, 's'],
-      ['峰值载客', S.stats.peakOnboard, '人'],
-      ['列车数', S.stats.trainCount, '列']
+      ['完成出站', st.totalDeparted, '人'],
+      ['弃乘', st.totalAbandoned, '人'],
+      ['平均候车', st.averageWaitTime, 's'],
+      ['平均行程', st.averageTravelTime, 's'],
+      ['峰值载客', st.peakOnboard, '人'],
+      ['列车数', st.trainCount, '列']
     ];
     return '<div class="meters">' + metrics.map(function (x, i) {
       var r = rows[i] || {};
@@ -649,23 +720,11 @@
      ===================================================================== */
   R.diagnose = {
     render: function (root) {
-      if (!S.compare && !S.compareLoading && !S.compareTried && S.snapshots && S.snapshots.length) {
-        S.compareTried = true;
-        S.compareLoading = true;
-        root.innerHTML = '<div class="empty" style="height:100%"><b>正在载入基线对比</b><span>' +
-          U.esc(S.snapshots[0].name || S.snapshots[0].id) + '</span></div>';
-        OR.getJSON('/api/report/diff?baselineId=' + encodeURIComponent(S.snapshots[0].id)).then(function (j) {
-          S.compareLoading = false;
-          S.compare = j && j.ok ? j : null;
-          if (S.board === 'simulate' && S.lens === 'diagnostics') OR.render();
-        }).catch(function () {
-          S.compareLoading = false;
-          if (S.board === 'simulate' && S.lens === 'diagnostics') OR.render();
-        });
-        return {};
-      }
-      var items = (S.conflicts && S.conflicts.items) || [];
-      var counts = (S.conflicts && S.conflicts.counts) || {};
+      ensureCompare();
+      var isProj = !!(OR.ResultSource && OR.ResultSource.isProjection());
+      var conflicts = isProj && OR.ResultSource.conflicts ? OR.ResultSource.conflicts() : (S.conflicts || {});
+      var items = conflicts.items || [];
+      var counts = conflicts.counts || {};
       var rows = compareRows();
 
       root.innerHTML = '<div class="grid">' +
@@ -684,7 +743,7 @@
       });
 
       U.$('#diaList').innerHTML = '<div class="stack">' + items.map(function (c) {
-        var sev = { ok: '正常', medium: '中等', na: '规划', nodata: '无记录' }[c.severity] || c.severity;
+        var sev = { ok: '正常', medium: '中等', high: '高', na: '规划', nodata: '无记录' }[c.severity] || c.severity;
         return '<div class="citem" data-c="' + c.code + '" style="cursor:pointer">' +
           '<span class="sev ' + c.severity + '"></span>' +
           '<div style="min-width:0"><b>' + c.code + ' · ' + U.esc(c.category) + '</b>' +
@@ -703,7 +762,7 @@
           '<b>' + U.signed(r.deltaPct, 1) + '%</b></div>';
       }).join('') + '</div>' : '<div class="empty" style="height:100%"><b>选择基线查看差异</b><span>在方案对比中选择基线后，此处展示服务指标差异。</span></div>';
 
-      var secs = ((S.report && S.report.sections) || []).filter(function (s) { return s.id !== 'capability'; });
+      var secs = reportSections();
       U.$('#diaReport').innerHTML = '<div class="report-grid">' + secs.slice(0, 6).map(function (s, i) {
         return '<div class="report-card" data-sec="' + i + '"><span class="rc-k">' + U.esc(s.id) + '</span>' +
           '<b>' + U.esc(s.title) + '</b><span class="rc-n">' + (s.rows ? s.rows.length : 0) + ' 行</span></div>';
@@ -749,7 +808,11 @@
       (sec.rows || []).map(function (r) {
         return '<tr><td>' + U.esc(r.label) + '</td><td style="color:#d7dfef">' + U.esc(r.value != null ? r.value : (r.ops + ' / ' + r.passenger)) + '</td></tr>';
       }).join('') + '</tbody></table></div></div>' +
-      '<div class="focus-foot"><span>报告生成于 ' + U.esc((S.report && S.report.reportGeneratedAt) || '—') + '</span></div>';
+      '<div class="focus-foot"><span>' +
+        (OR.ResultSource && OR.ResultSource.isProjection()
+          ? '场景投影 · 即时计算'
+          : '报告生成于 ' + U.esc((S.report && S.report.reportGeneratedAt) || '—')) +
+      '</span></div>';
     mask.classList.add('open');
     mask.setAttribute('aria-hidden', 'false');
     if (OR.beginFocus) OR.beginFocus();

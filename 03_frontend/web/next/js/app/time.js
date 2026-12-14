@@ -14,6 +14,15 @@
     return U.clock(Math.max(0, Number(v) || 0));
   }
 
+  // 时间范围跟随全局结果源：实测回放 = 数据集时长，场景投影 = 场景时长
+  function timeMax() {
+    if (OR.ResultSource && OR.ResultSource.timeMax) {
+      var m = OR.ResultSource.timeMax();
+      if (m > 0) return m;
+    }
+    return OR.timeMax() || 0;
+  }
+
   function parsePart(text) {
     var raw = String(text == null ? '' : text).trim();
     if (!raw) throw new Error('请输入时间');
@@ -43,7 +52,7 @@
   function parse(text, base) {
     var p = parsePart(text);
     var value = p.relative ? (base == null ? S.t : +base) + p.sign * p.value : p.value;
-    return Math.round(U.clamp(value, 0, S.maxT || 0));
+    return Math.round(U.clamp(value, 0, timeMax() || 0));
   }
 
   function eventTimeLabel(t) {
@@ -55,7 +64,7 @@
     var seen = {};
     function add(t, kind, title, detail) {
       t = Math.round(+t);
-      if (!isFinite(t) || t < 0 || t > S.maxT) return;
+      if (!isFinite(t) || t < 0 || t > timeMax()) return;
       var key = t + '|' + kind + '|' + title + '|' + (detail || '');
       if (seen[key]) return;
       seen[key] = true;
@@ -68,7 +77,7 @@
         add(st.depart, 'train', '列车 #' + id + ' 发车', '站台 ' + st.station);
       });
     });
-    for (var t = S.stageSec || 900; t < S.maxT; t += S.stageSec || 900) {
+    for (var t = S.stageSec || 900; t < timeMax(); t += S.stageSec || 900) {
       add(t, 'stage', '阶段边界', '进入阶段 ' + (Math.floor(t / (S.stageSec || 900)) + 1));
     }
     var drafts = OR.Interventions && OR.Interventions.list ? OR.Interventions.list() : [];
@@ -88,9 +97,9 @@
     var host = U.$('#scrubEvents');
     if (!host) return;
     host.innerHTML = '';
-    if (!events.length || !S.maxT) return;
+    if (!events.length || !timeMax()) return;
     var buckets = 72;
-    var bucketSec = Math.max(60, Math.ceil(S.maxT / buckets / 60) * 60);
+    var bucketSec = Math.max(60, Math.ceil(timeMax() / buckets / 60) * 60);
     var bins = {};
     events.forEach(function (e) {
       var b = Math.floor(e.t / bucketSec);
@@ -98,11 +107,11 @@
     });
     Object.keys(bins).forEach(function (key) {
       var b = +key;
-      var center = Math.min(S.maxT, b * bucketSec + bucketSec / 2);
+      var center = Math.min(timeMax(), b * bucketSec + bucketSec / 2);
       var marker = document.createElement('i');
       var count = bins[b];
       marker.className = 'evt-mark' + (count > 12 ? ' dense' : '');
-      marker.style.left = (center / S.maxT * 100) + '%';
+      marker.style.left = (center / timeMax() * 100) + '%';
       marker.style.height = Math.min(16, 3 + Math.log2(count + 1) * 2) + 'px';
       marker.title = clock(center).slice(0, 5) + ' 附近 · ' + count + ' 个事件';
       marker.setAttribute('data-time-marker', '1');
@@ -112,7 +121,7 @@
       OR.Interventions.list().forEach(function (d) {
         var mark = document.createElement('i');
         mark.className = 'evt-mark intervention';
-        mark.style.left = (U.clamp(d.effectiveAt / S.maxT, 0, 1) * 100) + '%';
+        mark.style.left = (U.clamp(d.effectiveAt / timeMax(), 0, 1) * 100) + '%';
         mark.style.height = '16px';
         mark.title = '参数干预 · ' + d.label;
         mark.setAttribute('data-time-marker', '1');
@@ -120,8 +129,8 @@
       });
     }
     if (S.reviewWindow) {
-      var from = U.clamp(Math.min(S.reviewWindow.from, S.reviewWindow.to) / S.maxT, 0, 1);
-      var to = U.clamp(Math.max(S.reviewWindow.from, S.reviewWindow.to) / S.maxT, 0, 1);
+      var from = U.clamp(Math.min(S.reviewWindow.from, S.reviewWindow.to) / timeMax(), 0, 1);
+      var to = U.clamp(Math.max(S.reviewWindow.from, S.reviewWindow.to) / timeMax(), 0, 1);
       var range = document.createElement('span');
       range.className = 'review-range';
       range.style.left = (from * 100) + '%';
@@ -133,7 +142,7 @@
 
   function seek(t, opts) {
     opts = opts || {};
-    var value = U.clamp(Number(t) || 0, 0, S.maxT || 0);
+    var value = U.clamp(Number(t) || 0, 0, timeMax() || 0);
     S.tF = value;
     S.t = Math.round(value);
     if (opts.pause !== false) pause({ silent: true, sync: false });
@@ -150,7 +159,7 @@
   function play(opts) {
     opts = opts || {};
     if (S.inspectorMode === 'moment' && OR.closeInspector) OR.closeInspector();
-    if (S.t >= S.maxT) S.tF = 0;
+    if (S.t >= timeMax()) S.tF = 0;
     S.playing = true;
     updatePlayButton();
     if (opts.sync !== false) OR.Router.sync();
@@ -180,7 +189,7 @@
     var idx;
     if (direction > 0) {
       for (idx = 0; idx < eventTimes.length; idx++) if (eventTimes[idx] > S.t + epsilon) return eventTimes[idx];
-      return S.maxT;
+      return timeMax();
     }
     for (idx = eventTimes.length - 1; idx >= 0; idx--) if (eventTimes[idx] < S.t - epsilon) return eventTimes[idx];
     return 0;
@@ -205,16 +214,16 @@
   function updateTransportUI() {
     var tc = U.$('#tcode');
     if (!tc) return;
-    tc.innerHTML = '<span>T+</span><b>' + clock(S.t) + '</b><em>/ ' + clock(S.maxT) + '</em>';
+    tc.innerHTML = '<span>T+</span><b>' + clock(S.t) + '</b><em>/ ' + clock(timeMax()) + '</em>';
     tc.setAttribute('aria-label', '打开时间指挥台，当前 ' + clock(S.t));
-    var p = U.clamp((S.tF == null ? S.t : S.tF) / Math.max(1, S.maxT), 0, 1) * 100;
+    var p = U.clamp((S.tF == null ? S.t : S.tF) / Math.max(1, timeMax()), 0, 1) * 100;
     var fill = U.$('#scrubFill'), thumb = U.$('#scrubThumb');
     if (fill) fill.style.width = p + '%';
     if (thumb) thumb.style.left = p + '%';
     var prev = U.$('[data-act="prev-event"]');
     var next = U.$('[data-act="next-event"]');
     if (prev) prev.disabled = !eventTimes.length || S.t <= 0;
-    if (next) next.disabled = !eventTimes.length || S.t >= S.maxT;
+    if (next) next.disabled = !eventTimes.length || S.t >= timeMax();
     var pt = U.$('#pageTime');
     var pm = U.$('#pageMode');
     var bc = U.$('#bhContext');
@@ -237,9 +246,9 @@
       S.lastFrameDt = dt;
       if (S.playing) {
         S.tF += dt * S.speed;
-        if (S.tF >= S.maxT) {
-          S.tF = S.maxT;
-          S.t = S.maxT;
+        if (S.tF >= timeMax()) {
+          S.tF = timeMax();
+          S.t = timeMax();
           S.playing = false;
           updatePlayButton();
           OR.Router.sync();
@@ -264,7 +273,7 @@
     var out = [
       { label: '起点', value: 0 },
       { label: '当前', value: S.t },
-      { label: '终点', value: S.maxT }
+      { label: '终点', value: timeMax() }
     ];
     if (trace) {
       out.splice(2, 0, { label: '轨迹起点', value: trace.start }, { label: '轨迹终点', value: trace.end });
@@ -273,14 +282,14 @@
       S.busiest.stages.forEach(function (st, i) {
         if ((st.poolPeak || 0) > peak) { peak = st.poolPeak || 0; peakT = (i + .5) * (S.stageSec || 900); }
       });
-      out.splice(2, 0, { label: '高峰', value: Math.min(S.maxT, peakT) });
+      out.splice(2, 0, { label: '高峰', value: Math.min(timeMax(), peakT) });
     }
     return out;
   }
 
   function nearbyEvents() {
     var start = Math.max(0, S.t - 120);
-    var end = Math.min(S.maxT, S.t + 360);
+    var end = Math.min(timeMax(), S.t + 360);
     var rows = events.filter(function (e) { return e.t >= start && e.t <= end; }).slice(0, 14);
     return rows.length ? rows : events.slice(0, 8);
   }

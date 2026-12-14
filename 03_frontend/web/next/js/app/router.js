@@ -27,8 +27,8 @@
     simulate: {
       id: 'simulate', label: '推演', en: 'SIMULATE', icon: 'params', idx: '03',
       lenses: [
-        { id: 'scenario', label: '推演台', target: ['sim', 'builder'], kicker: 'SCENARIO', title: '场景推演台',
-          business: '场景配置、实时推演与回放', dataBasis: '参数目录 / 推演投影 / 回放数据', prov: ['raw', 'derived'] },
+        { id: 'scenario', label: '场景', target: ['sim', 'builder'], kicker: 'SCENARIO', title: '场景编辑',
+          business: '场景构造、影响评估与推演提交', dataBasis: '参数目录 / 场景草稿 / 影响摘要', prov: ['raw', 'derived'] },
         { id: 'runs', label: '方案对比', target: ['sim', 'compare'], kicker: 'COMPARE', title: '方案结果对比',
           business: '方案结果与基线对比', dataBasis: '命名基线 / 指标差异 / 字段来源', prov: ['raw', 'derived'] },
         { id: 'diagnostics', label: '诊断', target: ['sim', 'diagnose'], kicker: 'DIAGNOSE', title: '约束与诊断证据',
@@ -109,6 +109,7 @@
         if (p[0] === 'moment') out.moment = p[1] || '';
         if (p[0] === 'intervene') out.intervene = p[1] === '1' || p[1] === 'true';
         if (p[0] === 'mode') out.mode = p[1] === 'job' ? 'job' : 'replay';
+        if (p[0] === 'source') out.source = p[1] === 'projection' ? 'projection' : 'actual';
       });
     }
     return out;
@@ -123,7 +124,7 @@
     if (S.lineKindOverride) q.push('linekind=' + encodeURIComponent(S.lineKindOverride));
     if (S.ready && S.maxT) q.push('t=' + Math.round(S.t || 0));
     if (!S.playing) q.push('pause=1');
-    if (S.consoleMode === 'job') q.push('mode=job');
+    if (S.resultSource === 'projection') q.push('source=projection');
     return '#/' + r.board + '/' + r.lens + (q.length ? '?' + q.join('&') : '');
   }
 

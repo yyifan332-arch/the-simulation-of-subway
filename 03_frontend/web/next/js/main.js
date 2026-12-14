@@ -18,7 +18,12 @@
       if (r.linekind) S.lineKindOverride = r.linekind;
       if (r.t != null) { S.t = r.t; S.tF = r.t; }
       if (r.pause === false) S.playing = true;
+      if (r.source) {
+        S.resultSource = r.source;
+        try { localStorage.setItem('orbit:result-source', r.source); } catch (e) {}
+      }
     }
+    if (OR.ResultSource) OR.ResultSource.syncBody();
 
     OR.load().then(function () {
       var bootEl = U.$('#boot');
@@ -31,9 +36,11 @@
       if (!S.traceStation) S.traceStation = S.traceStations[0] || 12;
       OR.Interventions.init();
       OR.Time.init();
+      if (OR.refreshTimeScale) OR.refreshTimeScale();
       if (r && r.t != null) OR.Time.seek(r.t, { pause: r.pause !== false, sync: false });
       OR.updateChips();
       OR.go(S.board, S.lens);
+      if (r && r.mode === 'job' && OR.openTaskDrawer) OR.openTaskDrawer();
       setTimeout(function () { if (bootEl) bootEl.classList.add('gone'); }, 220);
       // 首屏之后打印一次“不滚动”自检，方便验收时在控制台看到
       setTimeout(function () {

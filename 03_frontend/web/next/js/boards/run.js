@@ -138,18 +138,21 @@
         (detail.link ? '<div class="ops-chain-row"><i></i><b>#' + detail.link.trainID + '</b><span>折返接续</span><em>下一车次</em></div>' : '') +
       '</div>';
   }
-  function stageSeries(metric) {
+  function stageSeries(metric, data) {
+    var list = data || S.stationStats;
+    var n = data ? list.reduce(function (m, s) { return Math.max(m, (s.stages || []).length); }, 0) : S.stageCount;
     var out = [];
-    for (var i = 0; i < S.stageCount; i++) {
+    for (var i = 0; i < n; i++) {
       var sum = 0;
-      S.stationStats.forEach(function (s) { sum += (s.stages[i] && s.stages[i][metric]) || 0; });
+      list.forEach(function (s) { sum += (s.stages[i] && s.stages[i][metric]) || 0; });
       out.push(sum);
     }
     return out;
   }
-  function stageTimes() {
+  function stageTimes(count) {
+    var n = count || S.stageCount;
     var out = [];
-    for (var i = 0; i < S.stageCount; i++) out.push(U.clock(i * S.stageSec).slice(0, 5));
+    for (var i = 0; i < n; i++) out.push(U.clock(i * S.stageSec).slice(0, 5));
     return out;
   }
   function topAbandon(n) {
@@ -162,6 +165,7 @@
 
   function odMatrix(host) {
     var mat = S.od;
+    var totalNow = (OR.ResultSource ? OR.ResultSource.stats().totalPassengers : S.stats.totalPassengers) || 0;
     if (!host || !mat || !mat.length || !window.d3) {
       if (host) host.innerHTML = '<div class="empty"><b>OD 矩阵不可用</b></div>';
       return null;
@@ -204,7 +208,7 @@
       .attr('height', Math.max(1, cell - .6))
       .attr('fill', function (d) { return U.heat(d.v, max); })
       .on('click', function (event, d) {
-        OR.inspect('od', { from: d.x + 1, to: d.y + 1, value: d.v, total: S.stats.totalPassengers });
+        OR.inspect('od', { from: d.x + 1, to: d.y + 1, value: d.v, total: totalNow });
       })
       .append('title').text(function (d) {
         return '站 ' + (d.x + 1) + ' → 站 ' + (d.y + 1) + ' · ' + U.int(d.v) + ' 人';
@@ -221,7 +225,7 @@
       .text('起点站 ↓');
     U.on(host, 'click', '.od-channel', function (e, el) {
       OR.inspect('od', { from: +el.getAttribute('data-from'), to: +el.getAttribute('data-to'),
-        value: +el.getAttribute('data-value'), total: S.stats.totalPassengers });
+        value: +el.getAttribute('data-value'), total: totalNow });
     });
     return null;
   }
@@ -445,6 +449,7 @@
 
   R.network = {
     render: function (root) {
+      if (OR.ResultSource && !OR.ResultSource.supports('L2')) return projectionCapabilityView(root, 'network');
       if (!S.selTrainManual) {
         var autoTr = pickActiveTrain(S.t);
         if (autoTr) S.selTrain = autoTr.trainID;
@@ -615,13 +620,18 @@
      客流
      ===================================================================== */
   function journeyStages() {
-    var total = S.stats.totalPassengers || 1;
+    var isProj = !!(OR.ResultSource && OR.ResultSource.isProjection());
+    var stats = isProj ? OR.ResultSource.stats() : S.stats;
+    var byStatus = isProj ? OR.ResultSource.byStatus() : S.byStatus;
+    var total = stats.totalPassengers || 1;
     var rows = [
-      { name: '已离站', value: S.byStatus['9'] || S.stats.totalDeparted || 0, color: '#42d49b' },
-      { name: '列车中', value: S.byStatus['5'] || Math.max(0, total - (S.stats.totalDeparted || 0) - (S.stats.totalAbandoned || 0)), color: '#53d8f5' },
-      { name: '弃乘', value: S.byStatus['10'] || S.stats.totalAbandoned || 0, color: '#ff7187' }
+      { name: '已离站', value: byStatus['9'] || stats.totalDeparted || 0, color: '#42d49b' },
+      { name: '列车中', value: byStatus['5'] || Math.max(0, total - (stats.totalDeparted || 0) - (stats.totalAbandoned || 0)), color: '#53d8f5' },
+      { name: '弃乘', value: byStatus['10'] || stats.totalAbandoned || 0, color: '#ff7187' }
     ];
     var max = Math.max.apply(null, rows.map(function (r) { return r.value; }).concat([1]));
+    var completion = stats.totalPassengers ? (stats.totalDeparted || 0) / stats.totalPassengers * 100 : 0;
+    var abandonRate = stats.totalPassengers ? (stats.totalAbandoned || 0) / stats.totalPassengers * 100 : 0;
     return '<div class="journey">' + rows.map(function (r) {
       return '<div class="journey-row"><div class="journey-h"><span>' + r.name +
         '</span><b>' + U.int(r.value) + ' <em>人</em></b></div>' +
@@ -629,24 +639,28 @@
         '%;background:' + r.color + '"></i></div><span class="journey-pct">' +
         U.pct(r.value / total * 100, 1) + ' 总乘客</span></div>';
     }).join('') + '<div class="journey-foot"><span>总乘客</span><b>' +
-      U.int(S.stats.totalPassengers) + '</b><span>完成率</span><b>' +
-      U.pct(S.completion, 1) + '</b><span>弃乘率</span><b>' +
-      U.pct(S.abandonRate, 1) + '</b></div></div>';
+      U.int(stats.totalPassengers) + '</b><span>完成率</span><b>' +
+      U.pct(completion, 1) + '</b><span>弃乘率</span><b>' +
+      U.pct(abandonRate, 1) + '</b></div></div>';
   }
 
   R.demand = {
     render: function (root) {
-      var parts = [
-        { name: '已离站', value: S.byStatus['9'] || 0, color: '#3ddc97' },
-        { name: '列车中', value: S.byStatus['5'] || 0, color: '#8b7cff' },
-        { name: '弃乘', value: S.byStatus['10'] || 0, color: '#ff6b81' }
-      ].filter(function (p) { return p.value > 0; });
+      var isProj = !!(OR.ResultSource && OR.ResultSource.isProjection());
+      var stationStats = isProj ? OR.ResultSource.stationStats() : S.stationStats;
+      var byStatus = isProj ? OR.ResultSource.byStatus() : S.byStatus;
+      var waitHist = isProj ? OR.ResultSource.waitHist() : S.waitHist;
+      var travelHist = isProj ? OR.ResultSource.travelHist() : S.travelHist;
+      var stats = isProj ? OR.ResultSource.stats() : S.stats;
+      var stageCount = isProj ? Math.max.apply(null, stationStats.map(function (s) {
+        return (s.stages || []).length;
+      }).concat([1])) : S.stageCount;
 
-      var arr = stageSeries('arrivals');
-      var board = stageSeries('boardings');
-      var alight = stageSeries('alightings');
+      var arr = stageSeries('arrivals', stationStats);
+      var board = stageSeries('boardings', stationStats);
+      var alight = stageSeries('alightings', stationStats);
 
-      var rank = S.stationStats.slice().sort(function (a, b) { return b.peak - a.peak; }).slice(0, 8)
+      var rank = stationStats.slice().sort(function (a, b) { return b.peak - a.peak; }).slice(0, 8)
         .map(function (s) { return { name: '站 ' + st2(s.id), value: s.peak }; });
 
       root.innerHTML = '<div class="grid">' +
@@ -658,8 +672,8 @@
       '</div>';
 
       var od = odMatrix(U.$('#demOd'));
-      U.$('#demDonut').innerHTML = journeyStages(parts);
-      OR.charts.area(U.$('#demTime'), stageTimes(), [
+      U.$('#demDonut').innerHTML = journeyStages();
+      OR.charts.area(U.$('#demTime'), stageTimes(stageCount), [
         { name: '到达', data: arr, color: '#8b7cff' },
         { name: '上车', data: board, color: '#5ce1ff' }
       ], { legend: true, interval: 1 });
@@ -668,15 +682,15 @@
       U.$('#demDist').innerHTML = '<div style="display:flex;flex-direction:column;height:100%">' +
         '<div style="flex:1;position:relative;min-height:0"><div id="demDistW" style="position:absolute;inset:0"></div></div>' +
         '<div style="flex:1;position:relative;min-height:0;border-top:1px solid rgba(255,255,255,.04)"><div id="demDistT" style="position:absolute;inset:0"></div></div></div>';
-      OR.charts.hist(U.$('#demDistW'), S.waitHist, { interval: 4, color: '#5ce1ff', label: function (k) { return Math.round(k / 60) + 'm'; } });
-      OR.charts.hist(U.$('#demDistT'), S.travelHist, { interval: 4, color: '#8b7cff', label: function (k) { return Math.round(k / 60) + 'm'; } });
+      OR.charts.hist(U.$('#demDistW'), waitHist, { interval: 4, color: '#5ce1ff', label: function (k) { return Math.round(k / 60) + 'm'; } });
+      OR.charts.hist(U.$('#demDistT'), travelHist, { interval: 4, color: '#8b7cff', label: function (k) { return Math.round(k / 60) + 'm'; } });
 
         fz('dem-od', 'OD 需求', 'ORIGIN–DESTINATION · ' + S.n + ' × ' + S.n + ' · 需求表', function (el) { odMatrix(el); });
       fz('dem-donut', '出站构成', 'STATUS COMPOSITION', function (el) {
-        el.innerHTML = journeyStages(parts);
+        el.innerHTML = journeyStages();
       });
       fz('dem-time', '到站与上车节律', 'ARRIVALS × BOARDINGS · 15 MIN', function (el) {
-        OR.charts.area(el, stageTimes(), [
+        OR.charts.area(el, stageTimes(stageCount), [
           { name: '到达', data: arr, color: '#8b7cff' },
           { name: '上车', data: board, color: '#5ce1ff' },
           { name: '下车', data: alight, color: '#ffb86b' }
@@ -686,8 +700,8 @@
         el.innerHTML = '<div style="display:flex;height:100%;gap:14px">' +
           '<div style="flex:1;position:relative"><div id="fz-dw" style="position:absolute;inset:0"></div></div>' +
           '<div style="flex:1;position:relative"><div id="fz-dt" style="position:absolute;inset:0"></div></div></div>';
-        OR.charts.hist(U.$('#fz-dw'), S.waitHist, { interval: 1, color: '#5ce1ff', label: function (k) { return Math.round(k / 60) + 'm'; } });
-        OR.charts.hist(U.$('#fz-dt'), S.travelHist, { interval: 1, color: '#8b7cff', label: function (k) { return Math.round(k / 60) + 'm'; } });
+        OR.charts.hist(U.$('#fz-dw'), waitHist, { interval: 1, color: '#5ce1ff', label: function (k) { return Math.round(k / 60) + 'm'; } });
+        OR.charts.hist(U.$('#fz-dt'), travelHist, { interval: 1, color: '#8b7cff', label: function (k) { return Math.round(k / 60) + 'm'; } });
       });
       fz('dem-rank', '站点上车量', 'BOARDINGS BY STATION', function (el) { OR.charts.barsH(el, rank, {}); });
 
@@ -700,6 +714,7 @@
      ===================================================================== */
   R.platform = {
     render: function (root) {
+      if (OR.ResultSource && !OR.ResultSource.supports('L3')) return projectionCapabilityView(root, 'platform');
       var stations = (S.traceStations.length ? S.traceStations : [5, 12, 17]);
       var station = S.traceStation && stations.indexOf(S.traceStation) >= 0 ? S.traceStation : stations[0];
       S.traceStation = station;
@@ -1423,8 +1438,166 @@
     });
   }
 
+  /* ========================================================================
+     结果源：场景投影（聚合层）
+     ===================================================================== */
+  var PROJ_METRIC = {
+    totalDeparted: { label: '完成出站', unit: '人', better: 'high', fmt: function (v) { return U.int(v); } },
+    totalAbandoned: { label: '弃乘', unit: '人', better: 'low', fmt: function (v) { return U.int(v); } },
+    averageWaitTime: { label: '平均候车', unit: 's', better: 'low', fmt: function (v) { return U.dec(v, 1); } },
+    averageTravelTime: { label: '平均行程', unit: 's', better: 'low', fmt: function (v) { return U.int(v); } },
+    peakOnboard: { label: '峰值载客', unit: '人', better: 'low', fmt: function (v) { return U.int(v); } },
+    trainCount: { label: '列车数', unit: '列', better: 'high', fmt: function (v) { return U.int(v); } }
+  };
+
+  function projMetricDelta(key, base, cur) {
+    if (!base) return null;
+    var d = (cur - base) / Math.abs(base) * 100;
+    return Math.abs(d) < 0.05 ? 0 : d;
+  }
+
+  function projMetricCardsHTML(view, keys) {
+    var base = S.stats || {};
+    var metrics = (view && view.metrics) || {};
+    return keys.map(function (key) {
+      var m = PROJ_METRIC[key];
+      if (!m) return '';
+      var cur = +metrics[key] || 0, b = +base[key] || 0;
+      var delta = projMetricDelta(key, b, cur);
+      var good = delta == null ? null : (m.better === 'high' ? delta >= 0 : delta <= 0);
+      var cls = delta == null || delta === 0 ? 'flat' : (good ? 'good' : 'bad');
+      var arrow = delta == null || delta === 0 ? '' : (delta > 0 ? '▲ ' : '▼ ');
+      return '<div class="proj-kpi">' +
+        '<div class="proj-kpi-top"><span>' + U.esc(m.label) + '</span>' +
+          '<em class="proj-delta ' + cls + '">' + arrow + (delta == null ? '—' : U.signed(delta, 1) + '%') + '</em></div>' +
+        '<div class="proj-kpi-val"><b>' + U.esc(m.fmt(cur)) + '</b><span>' + U.esc(m.unit) + '</span></div>' +
+        '<div class="proj-kpi-base">基线 ' + U.esc(m.fmt(b)) + ' ' + U.esc(m.unit) + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function projDiffRowsHTML(view) {
+    var rows = OR.ResultSource.diffRows(S.stats || {});
+    return rows.map(function (r) {
+      var m = PROJ_METRIC[r.key] || { fmt: function (v) { return U.int(v); }, unit: '', better: 'low' };
+      var good = r.deltaPct == null ? null : (m.better === 'high' ? r.deltaPct >= 0 : r.deltaPct <= 0);
+      var cls = r.deltaPct == null || r.deltaPct === 0 ? 'flat' : (good ? 'good' : 'bad');
+      return '<div class="proj-compare-row">' +
+        '<span class="proj-lbl">' + U.esc(r.label) + '</span>' +
+        '<span class="proj-base">' + U.esc(m.fmt(r.baseline)) + '</span>' +
+        '<i>→</i>' +
+        '<span class="proj-cur">' + U.esc(m.fmt(r.current)) + '</span>' +
+        '<span class="proj-delta ' + cls + '">' + (r.deltaPct == null ? '—' : U.signed(r.deltaPct, 1) + '%') + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function projStationBarsHTML(view, limit) {
+    var list = ((view && view.stationStats) || []).slice().sort(function (a, b) { return (b.peak || 0) - (a.peak || 0); });
+    if (limit) list = list.slice(0, limit);
+    var max = Math.max(1, Math.max.apply(null, list.map(function (s) { return s.peak || 0; }).concat([1])));
+    return list.map(function (s) {
+      return '<div class="proj-st-row"><span>' + String(s.id).padStart(2, '0') + '</span>' +
+        '<b class="proj-st-name">' + U.esc(stationName(s.id)) + '</b>' +
+        '<i class="proj-st-bar"><em style="width:' + Math.min(100, (s.peak || 0) / max * 100).toFixed(1) + '%"></em></i>' +
+        '<strong>' + U.int(s.peak || 0) + '</strong></div>';
+    }).join('');
+  }
+
+  function projChangesHTML() {
+    var ch = (OR.ResultSource && OR.ResultSource.changes) ? OR.ResultSource.changes() : [];
+    if (!ch.length) return '<div class="proj-empty-line">当前场景与基线一致</div>';
+    return ch.slice(0, 6).map(function (c) {
+      return '<div class="proj-change-row"><span>' + U.esc(c.label) + '</span>' +
+        '<b>' + U.esc(c.defaultDisplay) + ' → ' + U.esc(c.display) + '</b></div>';
+    }).join('') + (ch.length > 6 ? '<div class="proj-empty-line">另有 ' + (ch.length - 6) + ' 项变更</div>' : '');
+  }
+
+  function bindProjActions(root) {
+    U.$$('[data-proj-act]', root).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var act = btn.getAttribute('data-proj-act');
+        if (act === 'actual') { if (OR.ResultSource) OR.ResultSource.set('actual'); }
+        else if (act === 'edit') OR.go('simulate', 'scenario');
+        else if (act === 'overview') OR.go('observe', 'overview');
+        else if (act === 'diagnose') OR.go('simulate', 'diagnostics');
+        else if (act === 'compare') OR.go('simulate', 'runs');
+        else if (act === 'submit' && OR.ScenarioDeck && OR.ScenarioDeck.runParams) OR.confirmRun(OR.ScenarioDeck.runParams());
+      });
+    });
+  }
+
+  function projectionOverview(root) {
+    var view = OR.ResultSource && OR.ResultSource.view();
+    if (!view) {
+      root.innerHTML = '<div class="empty" style="height:100%"><b>场景投影暂不可用</b><span>请先在“推演 / 场景”中编辑参数。</span></div>';
+      return {};
+    }
+    root.innerHTML = '<div class="proj-view">' +
+      '<div class="proj-kpis">' + projMetricCardsHTML(view, ['totalDeparted', 'averageWaitTime', 'peakOnboard', 'trainCount', 'totalAbandoned']) + '</div>' +
+      '<div class="proj-grid">' +
+        '<section class="proj-panel proj-span7">' +
+          '<div class="proj-panel-h"><h3>指标对比 · 基线 → 场景投影</h3><span>BASELINE → PROJECTION</span></div>' +
+          '<div class="proj-compare">' + projDiffRowsHTML(view) + '</div>' +
+        '</section>' +
+        '<section class="proj-panel proj-span5">' +
+          '<div class="proj-panel-h"><h3>场景变更</h3><span>SCENARIO DIFF</span></div>' +
+          '<div class="proj-changes">' + projChangesHTML() + '</div>' +
+          '<div class="proj-actions">' +
+            '<button type="button" class="btn primary" data-proj-act="edit">编辑场景</button>' +
+            '<button type="button" class="btn" data-proj-act="actual">切换实测回放</button>' +
+            '<button type="button" class="btn ghost" data-proj-act="compare">查看方案对比</button>' +
+          '</div>' +
+        '</section>' +
+        '<section class="proj-panel proj-span7">' +
+          '<div class="proj-panel-h"><h3>站台压力 · 场景投影</h3><span>STATION PEAK · PROJECTION</span></div>' +
+          '<div class="proj-stations">' + projStationBarsHTML(view, 10) + '</div>' +
+        '</section>' +
+        '<section class="proj-panel proj-span5">' +
+          '<div class="proj-panel-h"><h3>下一步</h3><span>NEXT</span></div>' +
+          '<div class="proj-next">' +
+            '<p>当前为场景投影的聚合结果。</p>' +
+            '<p>查看车次级运行图或站台微观轨迹，可切换到实测回放，或在场景中提交推演生成完整运行。</p>' +
+            '<div class="proj-actions">' +
+              '<button type="button" class="btn" data-proj-act="diagnose">查看约束诊断</button>' +
+              '<button type="button" class="btn ghost" data-proj-act="submit">提交推演</button>' +
+            '</div>' +
+          '</div>' +
+        '</section>' +
+      '</div>' +
+    '</div>';
+    bindProjActions(root);
+    return {};
+  }
+
+  function projectionCapabilityView(root, kind) {
+    var view = OR.ResultSource && OR.ResultSource.view();
+    var platform = kind === 'platform';
+    var title = platform ? '站台微观轨迹' : '线网运行图';
+    var body = platform
+      ? '场景投影展示站台聚合压力；逐乘客轨迹由完整运行结果提供。可以切换到实测回放，或提交推演生成完整运行后查看。'
+      : '场景投影展示聚合指标；逐车运行图由车次级结果提供。可以切换到实测回放，或提交推演生成完整运行后查看。';
+    root.innerHTML = '<div class="proj-cap-view">' +
+      '<section class="proj-panel proj-cap-card">' +
+        '<div class="proj-panel-h"><h3>' + title + '</h3><span>SCENARIO PROJECTION</span></div>' +
+        '<p>' + body + '</p>' +
+        '<div class="proj-actions">' +
+          '<button type="button" class="btn primary" data-proj-act="actual">切换实测回放</button>' +
+          '<button type="button" class="btn" data-proj-act="edit">编辑场景</button>' +
+          '<button type="button" class="btn ghost" data-proj-act="overview">回到投影概览</button>' +
+        '</div>' +
+      '</section>' +
+      (view ? '<div class="proj-kpis">' + projMetricCardsHTML(view, ['totalDeparted', 'averageWaitTime', 'peakOnboard', 'trainCount']) + '</div>' +
+        '<section class="proj-panel"><div class="proj-panel-h"><h3>' + (platform ? '站台压力 · 场景投影' : '关键指标 · 场景投影') + '</h3>' +
+          '<span>AGGREGATE</span></div><div class="proj-stations">' + projStationBarsHTML(view, 8) + '</div></section>' : '') +
+    '</div>';
+    bindProjActions(root);
+    return {};
+  }
+
   R.wall = {
     render: function (root) {
+      if (OR.ResultSource && OR.ResultSource.isProjection()) return projectionOverview(root);
       registerOverviewFocuses();
       return OR.OpsStage.mount(root, {
         mode: 'overview',

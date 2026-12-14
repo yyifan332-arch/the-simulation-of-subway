@@ -125,7 +125,7 @@
       '<div class="iv-original"><span>默认值</span><b>' + U.esc(String(current)) + '</b><em>' + U.esc((p && p.unit) || '') + '</em></div>' +
       '<label class="iv-field"><span>新值</span>' + valueInput(p, current) + '</label>' +
       '<div class="iv-capability ' + (isSupported(p) ? 'ok' : 'warn') + '">' +
-        '<b>可保存为时间锚点草稿</b><p>设定生效时间后，可在推演台的时间轴上查看并应用该变更。</p></div>';
+        '<b>可保存为时间锚点草稿</b><p>设定生效时间后，可在场景中调整对应参数并提交推演。</p></div>';
     var value = U.$('#ivValue');
     if (value) value.disabled = false;
   }

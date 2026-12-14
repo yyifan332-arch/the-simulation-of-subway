@@ -1,22 +1,21 @@
 /* ============================================================================
-   app/scenario-deck.js —— 单屏场景推演台
+   app/scenario-deck.js —— 场景编辑（输入 + 影响摘要）
    ----------------------------------------------------------------------------
-   推演 / 场景 的唯一实现：
+   推演 / 场景的唯一输入面：
      · 六个场景模块（仿真控制 / 线路与交路 / 快慢车 / 编组与折返 /
        扰动与异常 / 冲突疏解）合成到一张控制图内，全部在首屏可见；
      · 数值参数以“滑杆 + 数字输入”成对出现，布尔量与档位用开关/分段；
      · 每个模块的完整参数放在可拖动的“参数橱窗”中；
-     · 中央线路图用 D3 绘制站点、列车与发车节拍，随全局时间实时移动；
-     · “推演 / 回放”双模式：推演模式展示场景投影，回放模式展示当前数据集实测。
-   无构建；依赖 core.js / charts.js / d3.v7 / shell.js 的公共能力。
+     · 右侧显示相对基线的紧凑影响摘要与变更清单；
+     · 主操作「查看投影」切换到全局场景投影并进入总览，「提交推演」提交后台运行；
+     · 结果源、时间轴、任务由全局上下文统一提供，本页不持有结果视图与播放控制。
+   无构建；依赖 core.js / result-source.js / shell.js 的公共能力。
    ========================================================================== */
 (function () {
   'use strict';
 
   var OR = window.OR, U = OR.U, S = OR.S;
-  var d3 = window.d3;
   var STORAGE = 'orbit:scenario-v2';
-  var MODE_STORAGE = 'orbit:sim-mode';
 
   /* ------------------------------------------------------------------ 模块定义 */
   var SECTIONS = [
@@ -159,12 +158,13 @@
     return '站 ' + String(baseId).padStart(2, '0');
   }
 
-  function simMode() {
-    if (S.simMode !== 'live' && S.simMode !== 'replay') {
-      try { S.simMode = localStorage.getItem(MODE_STORAGE) === 'replay' ? 'replay' : 'live'; }
-      catch (e) { S.simMode = 'live'; }
+  function displayName(n, index) {
+    if (n === S.n) return stationNameOf(index);
+    if (n < S.n) {
+      var baseId = Math.round(1 + (index - 1) * (S.n - 1) / Math.max(1, n - 1));
+      return stationNameOf(baseId);
     }
-    return S.simMode;
+    return index <= S.n ? stationNameOf(index) : ('新站 ' + String(index - S.n).padStart(2, '0'));
   }
 
   function defaultValues() {
@@ -394,13 +394,27 @@
     if (d.autoResolve) travel *= 0.985;
     travel = Math.max(60, travel);
     var peakPeople = base.peak * Math.min(1, base.headway / headway);
+    peakPeople *= 1 + events * 0.02 + Math.max(0, +d.sectionCapacityDrop || 0) / 200;
+    peakPeople = Math.round(peakPeople);
     var peakLoad = capacity ? peakPeople / capacity * 100 : 0;
-    peakLoad *= 1 + events * 0.02 + Math.max(0, +d.sectionCapacityDrop || 0) / 200;
     peakLoad = Math.max(0, Math.min(200, peakLoad));
+    var demandInt = Math.round(demand);
+    var shortfall = Math.max(0, demandInt - departed);
+    var serviceGap = Math.max(0, 1 - serviceRatio);
+    var abandoned = Math.min(shortfall, Math.round(Math.max(0, base.abandoned * horizon) + shortfall * serviceGap * 0.35));
+    var unfinished = Math.max(0, shortfall - abandoned);
+    var pressureFactor = 1 / Math.max(0.35, serviceRatio) *
+      (1 + Math.max(0, +d.deviation || 0) / 300 + Math.max(0, +d.sectionCapacityDrop || 0) / 200 + events * 0.04);
+    pressureFactor = Math.max(0.35, Math.min(2.5, pressureFactor));
     return {
       horizon: horizon, trains: trains, capacityOffered: capacityOffered,
       completion: completion, departed: departed, wait: wait, travel: travel,
-      peakLoad: peakLoad, demand: demand, base: base
+      peakLoad: peakLoad, demand: demand, demandInt: demandInt, base: base,
+      abandoned: abandoned, unfinished: unfinished, peakPeople: peakPeople,
+      capacity: capacity, headway: headway, serviceRatio: serviceRatio,
+      waitRatio: base.wait ? wait / base.wait : 1,
+      travelRatio: base.travel ? travel / base.travel : 1,
+      pressureFactor: pressureFactor
     };
   }
 
@@ -411,82 +425,50 @@
     return Math.abs(d) < 0.05 ? 0 : d;
   }
 
-  function kpiRows(mode) {
-    var p = projection();
-    var base = p.base;
-    var rows = [
-      { id: 'wait', label: '平均候车', unit: 's', value: p.wait, base: base.wait, better: 'low', fmt: function (v) { return U.dec(v, 1); } },
-      { id: 'capacity', label: '运输能力', unit: '万客位', value: p.capacityOffered / 10000, base: base.trainCount * base.capacity / 10000, better: 'high', fmt: function (v) { return U.dec(v, 2); } },
-      { id: 'peak', label: '峰值满载率', unit: '%', value: p.peakLoad, base: base.peakLoad, better: 'low', fmt: function (v) { return U.dec(v, 0); } },
-      { id: 'travel', label: '平均行程', unit: 'min', value: p.travel / 60, base: base.travel / 60, better: 'low', fmt: function (v) { return U.dec(v, 1); } },
-      { id: 'departed', label: '完成出站', unit: '人', value: p.departed, base: base.departed, better: 'high', fmt: function (v) { return U.int(v); } }
-    ];
-    return rows.map(function (r) {
-      var live = mode === 'live';
-      var shown = live ? r.value : r.base;
-      var delta = live ? deltaPct(r.value, r.base) : null;
-      var good = delta == null ? null : (r.better === 'high' ? delta >= 0 : delta <= 0);
-      var ratio = r.base ? Math.min(120, Math.max(0, shown / r.base * 100)) : (shown ? 100 : 0);
-      return {
-        label: r.label, unit: r.unit, shown: r.fmt(shown), base: r.fmt(r.base),
-        delta: delta, good: good, ratio: ratio, live: live
-      };
-    });
-  }
-
   /* ------------------------------------------------------------------ 页面骨架 */
-  function shellHTML(mode) {
+  function shellHTML() {
     return '' +
-      '<div class="sd-deck" id="sdDeck">' +
-        '<header class="sd-head">' +
+      '<div class="sd-deck sd-authoring" id="sdDeck">' +
+        '<header class="sd-head sd-authoring-head">' +
           '<div class="sd-head-main">' +
-            '<span class="sd-kicker">SCENARIO DECK</span>' +
-            '<div class="sd-title-row"><h1>场景推演台</h1><span class="sd-route" id="sdRouteLabel">—</span></div>' +
+            '<span class="sd-kicker">SCENARIO WORKBENCH</span>' +
+            '<div class="sd-title-row"><h1>场景</h1><span class="sd-route" id="sdRouteLabel">—</span></div>' +
           '</div>' +
           '<div class="sd-head-mid">' +
-            '<div class="sd-mode" role="tablist" aria-label="推演模式">' +
-              '<button type="button" data-sd-mode="live" class="' + (mode === 'live' ? 'on' : '') + '">推演</button>' +
-              '<button type="button" data-sd-mode="replay" class="' + (mode === 'replay' ? 'on' : '') + '">回放</button>' +
-            '</div>' +
-            '<span class="sd-live" id="sdLive"><i></i><span>推演就绪</span></span>' +
+            '<span class="sd-authoring-state"><i></i><span>草稿自动保存</span></span>' +
           '</div>' +
           '<div class="sd-head-actions">' +
             '<button type="button" class="sd-btn ghost" id="sdReset" title="恢复全部参数到当前数据集基线">恢复基线</button>' +
             '<button type="button" class="sd-btn ghost" id="sdDiffBtn" title="查看与基线的参数差异">差异 <em id="sdDiffCount">0</em></button>' +
             '<button type="button" class="sd-btn ghost" id="sdImportBtn" title="从 JSON 导入场景">导入</button>' +
             '<button type="button" class="sd-btn ghost" id="sdExportBtn" title="导出当前场景 JSON">导出</button>' +
-            '<button type="button" class="sd-btn primary solid" id="sdRun" title="开始或暂停推演">' + OR.icon('play') + '<span>开始推演</span></button>' +
+            '<button type="button" class="sd-btn primary solid" id="sdViewProjection" title="切换到场景投影并在总览中查看">' + OR.icon('network') + '<span>查看投影</span></button>' +
+            '<button type="button" class="sd-btn" id="sdSubmitRun" title="提交场景运行">' + OR.icon('bolt') + '<span>提交推演</span></button>' +
           '</div>' +
         '</header>' +
-        '<div class="sd-body">' +
-          '<section class="sd-main">' +
-            '<div class="sd-stage-card">' +
-              '<div class="sd-panel-head">' +
-                '<div class="sd-panel-title"><h2>线路推演图</h2><span class="sd-sub">LINE &amp; SERVICE</span></div>' +
-                '<div class="sd-stage-meta">' +
-                  '<span class="sd-legend"><i class="u"></i>上行 <i class="d"></i>下行 <i class="e"></i>快车</span>' +
-                  '<span class="sd-stage-time" id="sdStageTime">—</span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="sd-stage" id="sdStage"><div class="sd-empty">载入线路…</div></div>' +
-              '<div class="sd-stage-foot">' +
-                '<span class="sd-caption" id="sdStageCaption">—</span>' +
-                '<span class="sd-pills"><i class="sd-pill" id="sdCadenceLabel">—</i><i class="sd-pill" id="sdHorizonLabel">—</i></span>' +
-              '</div>' +
-              '<div class="sd-selchip" id="sdSelChip" hidden></div>' +
-            '</div>' +
-            '<div class="sd-kpis" id="sdKpis"></div>' +
-          '</section>' +
-          '<aside class="sd-board">' +
+        '<div class="sd-authoring-body">' +
+          '<section class="sd-board sd-board-wide">' +
             '<div class="sd-board-head">' +
               '<div><h2>场景合成</h2><span class="sd-sub">6 个控制面 · 33 项参数</span></div>' +
               '<span class="sd-board-stat" id="sdBoardStat">0 项变更</span>' +
             '</div>' +
-            '<div class="sd-mods" id="sdMods"></div>' +
+            '<div class="sd-mods sd-mods-wide" id="sdMods"></div>' +
             '<div class="sd-board-foot">' +
-              '<span>拖动滑杆实时预览 · 数字可精确输入</span>' +
+              '<span>拖动滑杆实时更新 · 数字可精确输入</span>' +
               '<button type="button" class="sd-link" data-sd-open="diff">查看变更</button>' +
             '</div>' +
+          '</section>' +
+          '<aside class="sd-impact-panel">' +
+            '<div class="sd-impact-head">' +
+              '<div><h2>影响摘要</h2><span class="sd-sub">相对当前基线</span></div>' +
+              '<span class="sd-impact-base">实测回放</span>' +
+            '</div>' +
+            '<div class="sd-impact-list" id="sdImpactList"></div>' +
+            '<div class="sd-impact-changes">' +
+              '<div class="sd-impact-changes-h"><span>场景变更</span><button type="button" class="sd-link" data-sd-open="diff">全部变更</button></div>' +
+              '<div id="sdImpactChanges"></div>' +
+            '</div>' +
+            '<div class="sd-impact-note">参数修改会即时更新影响摘要；点击“查看投影”可在总览中查看完整结果。</div>' +
           '</aside>' +
         '</div>' +
         '<div class="sd-window-mask" id="sdWindowMask">' +
@@ -669,28 +651,44 @@
     syncBoard(root);
   }
 
-  function renderKpis(root) {
-    var host = U.$('#sdKpis', root);
+  function renderImpact(root) {
+    var host = U.$('#sdImpactList', root);
     if (!host) return;
-    var mode = simMode();
-    var rows = kpiRows(mode);
-    host.innerHTML = rows.map(function (r) {
-      var delta = '';
-      if (r.delta != null) {
-        if (r.delta === 0) {
-          delta = '<i class="sd-delta flat">0.0%</i>';
-        } else {
-          var arrow = r.delta > 0 ? '▲' : '▼';
-          delta = '<i class="sd-delta ' + (r.good ? 'good' : 'bad') + '">' + arrow + ' ' + U.signed(r.delta, 1) + '%</i>';
-        }
-      }
-      return '<div class="sd-kpi">' +
-        '<div class="sd-kpi-head"><span>' + U.esc(r.label) + '</span><em>' + (r.live ? '推演投影' : '回放实测') + '</em></div>' +
-        '<div class="sd-kpi-main"><b>' + U.esc(r.shown) + '</b><span>' + U.esc(r.unit) + '</span>' + delta + '</div>' +
-        '<div class="sd-kpi-foot"><span>基线 ' + U.esc(r.base) + ' ' + U.esc(r.unit) + '</span>' +
-          '<i class="sd-kpi-bar"><b style="width:' + r.ratio.toFixed(1) + '%"></b></i></div>' +
+    var p = projection();
+    var base = p.base;
+    var defs = [
+      { label: '平均候车', unit: 's', now: p.wait, base: base.wait, better: 'low', fmt: function (v) { return U.dec(v, 1); } },
+      { label: '运输能力', unit: '万客位', now: p.capacityOffered / 10000, base: base.trainCount * base.capacity / 10000, better: 'high', fmt: function (v) { return U.dec(v, 2); } },
+      { label: '峰值满载率', unit: '%', now: p.peakLoad, base: base.peak / base.capacity * 100, better: 'low', fmt: function (v) { return U.dec(v, 0); } },
+      { label: '平均行程', unit: 'min', now: p.travel / 60, base: base.travel / 60, better: 'low', fmt: function (v) { return U.dec(v, 1); } },
+      { label: '完成出站', unit: '人', now: p.departed, base: base.departed, better: 'high', fmt: function (v) { return U.int(v); } }
+    ];
+    host.innerHTML = defs.map(function (d) {
+      var delta = deltaPct(d.now, d.base);
+      var good = delta == null ? null : (d.better === 'high' ? delta >= 0 : delta <= 0);
+      var cls = delta == null || delta === 0 ? 'flat' : (good ? 'good' : 'bad');
+      var arrow = delta == null || delta === 0 ? '' : (delta > 0 ? '▲ ' : '▼ ');
+      var max = Math.max(Math.abs(d.base) || 0, Math.abs(d.now) || 0, 1);
+      return '<div class="sd-impact-row">' +
+        '<div class="sd-impact-row-h"><span>' + U.esc(d.label) + '</span>' +
+          '<b>' + U.esc(d.fmt(d.now)) + ' <em>' + U.esc(d.unit) + '</em></b></div>' +
+        '<div class="sd-impact-bars"><i style="width:' + Math.min(100, Math.abs(d.base) / max * 100).toFixed(1) + '%"></i>' +
+          '<b class="' + cls + '" style="width:' + Math.min(100, Math.abs(d.now) / max * 100).toFixed(1) + '%"></b></div>' +
+        '<div class="sd-impact-row-f"><span>基线 ' + U.esc(d.fmt(d.base)) + ' ' + U.esc(d.unit) + '</span>' +
+          '<em class="sd-delta ' + cls + '">' + arrow + (delta == null ? '—' : U.signed(delta, 1) + '%') + '</em></div>' +
       '</div>';
     }).join('');
+
+    var changesHost = U.$('#sdImpactChanges', root);
+    if (changesHost) {
+      var ch = changedKeys();
+      changesHost.innerHTML = ch.length ? ch.slice(0, 6).map(function (k) {
+        var m = META[k];
+        if (!m) return '';
+        return '<div class="sd-change-line"><span>' + U.esc(m.label) + '</span><b>' + U.esc(fmtValue(m, value(k))) + '</b></div>';
+      }).join('') + (ch.length > 6 ? '<div class="sd-change-more">另有 ' + (ch.length - 6) + ' 项变更</div>' : '') :
+        '<div class="sd-change-empty">当前场景与基线一致。</div>';
+    }
   }
 
   /* ------------------------------------------------------------------ 参数橱窗 */
@@ -820,482 +818,11 @@
     }
   }
 
-  function updateCaption() {
-    var root = UI.root;
-    if (!root) return;
-    var cap = U.$('#sdStageCaption', root);
-    if (cap) {
-      cap.textContent = simMode() === 'live'
-        ? '场景投影 · 调整滑杆实时重算指标与线路图'
-        : '回放实测 · 修改参数后切换到推演查看投影';
-    }
-    var diff = U.$('#sdDiffCount', root);
-    if (diff) diff.textContent = String(changedKeys().length);
-  }
-
-  /* ------------------------------------------------------------------ 线路推演图（D3） */
+  /* ------------------------------------------------------------------ 页面状态 */
   var UI = {
-    root: null, stage: null, svg: null, trainLayer: null, stationLayer: null,
-    xScale: null, timeScale: null, n: 0, W: 0, H: 0, ml: 46, mr: 46,
-    upY: 0, downY: 0, cadY: 0, builtSig: '', horizon: 0, headway: 0,
-    trainList: [], selectedId: null, paintedT: null, paintedVersion: -1, paintedSel: null,
-    version: 0, dead: false, scheduled: false, pendingEl: null, drag: null,
-    resizeRo: null, keydown: null, lastChip: '', lastPlaying: null, lastMode: null,
-    windowBuiltFor: null
+    root: null, version: 0, dead: false, scheduled: false, pendingEl: null,
+    drag: null, keydown: null, windowBuiltFor: null
   };
-
-  function stageSig() {
-    var d = values(), mode = simMode();
-    var n = mode === 'live' ? Math.max(2, Math.min(64, Math.round(+d.stationCount || S.n || 20))) : (S.n || 20);
-    var horizon = mode === 'live' ? Math.max(60, +d.simSeconds || S.maxT) : (S.maxT || 1);
-    var tr = mode === 'live' ? [+d.traceFrom, +d.traceTo] : [0, 0];
-    return [UI.W, UI.H, n, horizon, d.headwayS, tr.join(','), d.turnback ? 1 : 0, d.turnbackTime,
-      d.interruption ? 1 : 0, d.interruptionTime, d.interruptionTrainId,
-      d.skipAndEvacuate ? 1 : 0, d.skipKind, d.skipTime, d.skipTrainId, d.skipStation, mode].join('|');
-  }
-
-  function mappedStation(station, n, mode) {
-    if (mode !== 'live' || n === S.n) return station;
-    return 1 + (station - 1) * (n - 1) / Math.max(1, (S.n || 1) - 1);
-  }
-
-  function displayName(n, index) {
-    if (n === S.n) return stationNameOf(index);
-    if (n < S.n) {
-      var baseId = Math.round(1 + (index - 1) * (S.n - 1) / Math.max(1, n - 1));
-      return stationNameOf(baseId);
-    }
-    return index <= S.n ? stationNameOf(index) : ('新站 ' + String(index - S.n).padStart(2, '0'));
-  }
-
-  function baseStationFor(n, index) {
-    if (n === S.n) return Math.min(S.n, index);
-    return Math.max(1, Math.min(S.n, Math.round(1 + (index - 1) * (S.n - 1) / Math.max(1, n - 1))));
-  }
-
-  function stationStat(baseId) {
-    return (S.stationStats || []).filter(function (x) { return +x.id === +baseId; })[0] || null;
-  }
-
-  function nearestCount(series, t) {
-    if (!series || !series.length) return 0;
-    var best = series[0];
-    for (var i = 1; i < series.length; i++) {
-      if (Math.abs(series[i].t - t) < Math.abs(best.t - t)) best = series[i];
-    }
-    return best.c;
-  }
-
-  var TREND_CACHE = null, TREND_KEY = '';
-  function trendSeries() {
-    var key = (S.generatedAt || '') + '|' + (S.maxT || 0) + '|' + ((S.trains || []).length);
-    if (TREND_CACHE && TREND_KEY === key) return TREND_CACHE;
-    var maxT = Math.max(60, S.maxT || 1);
-    var step = Math.max(30, Math.ceil(maxT / 240));
-    var times = [];
-    for (var t = 0; t <= maxT; t += step) times.push(t);
-    if (!times.length || times[times.length - 1] !== maxT) times.push(maxT);
-    var intervals = [];
-    (S.trains || []).forEach(function (tr) {
-      var p = S.actualById && S.actualById[tr.trainID];
-      if (!p || !p.stops || !p.stops.length) return;
-      intervals.push([+p.stops[0].arrive || 0, +p.stops[p.stops.length - 1].depart || 0]);
-    });
-    var out = times.map(function (tt) {
-      var c = 0;
-      for (var i = 0; i < intervals.length; i++) {
-        if (tt >= intervals[i][0] && tt <= intervals[i][1]) c++;
-      }
-      return { t: tt, c: c };
-    });
-    TREND_CACHE = out;
-    TREND_KEY = key;
-    return out;
-  }
-
-  function buildStage() {
-    var host = UI.stage;
-    if (!host || !d3) return;
-    var W = host.clientWidth, H = host.clientHeight;
-    if (W < 40 || H < 40) return;
-    var mode = simMode(), d = values();
-    var n = mode === 'live' ? Math.max(2, Math.min(64, Math.round(+d.stationCount || S.n || 20))) : (S.n || 20);
-    var horizon = mode === 'live' ? Math.max(60, +d.simSeconds || S.maxT) : (S.maxT || 1);
-    var traceFrom = mode === 'live' ? +d.traceFrom : 0;
-    var traceTo = mode === 'live' ? +d.traceTo : 0;
-    var headway = mode === 'live' ? Math.max(20, +d.headwayS || baseMetrics().headway) : baseMetrics().headway;
-    var ml = W < 900 ? 38 : 48, mr = ml;
-    var showTrend = H >= 340;
-    var cadY = H - 30;
-    var trendTop = showTrend ? H - 130 : 0;
-    var trendBottom = showTrend ? H - 70 : 0;
-    var trackTop = 30;
-    var trackBottom = showTrend ? trendTop - 10 : H - 70;
-    var upY = trackTop + Math.max(60, trackBottom - trackTop) * 0.56;
-    var downY = upY + 18;
-    var x = d3.scaleLinear().domain([1, n]).range([ml, W - mr]);
-    var ts = d3.scaleLinear().domain([0, Math.max(60, S.maxT || 1)]).range([ml, W - mr]);
-    UI.W = W; UI.H = H; UI.n = n; UI.ml = ml; UI.mr = mr; UI.upY = upY; UI.downY = downY;
-    UI.cadY = cadY; UI.xScale = x; UI.timeScale = ts; UI.horizon = horizon; UI.headway = headway;
-    UI.trendTop = trendTop; UI.trendBottom = trendBottom; UI.trendSeries = null; UI.trendYScale = null;
-
-    host.innerHTML = '';
-    var svg = d3.select(host).append('svg')
-      .attr('class', 'sd-svg')
-      .attr('width', W).attr('height', H)
-      .attr('viewBox', '0 0 ' + W + ' ' + H)
-      .attr('role', 'img')
-      .attr('aria-label', '单线线路推演图，共 ' + n + ' 站');
-    UI.svg = svg.node();
-
-    /* 轨道 */
-    var track = svg.append('g').attr('class', 'sd-tracks');
-    track.append('line').attr('class', 'sd-track up').attr('x1', ml).attr('x2', W - mr).attr('y1', upY).attr('y2', upY);
-    track.append('line').attr('class', 'sd-track down').attr('x1', ml).attr('x2', W - mr).attr('y1', downY).attr('y2', downY);
-    track.append('line').attr('class', 'sd-track-glow up').attr('x1', ml).attr('x2', W - mr).attr('y1', upY).attr('y2', upY);
-    track.append('line').attr('class', 'sd-track-glow down').attr('x1', ml).attr('x2', W - mr).attr('y1', downY).attr('y2', downY);
-
-    /* 端站折返连接 */
-    var turnback = mode === 'live' && !!d.turnback;
-    var loopD = 'M ' + x(1) + ' ' + upY + ' C ' + (x(1) - 20) + ' ' + upY + ', ' + (x(1) - 20) + ' ' + downY + ', ' + x(1) + ' ' + downY +
-      ' M ' + x(n) + ' ' + upY + ' C ' + (x(n) + 20) + ' ' + upY + ', ' + (x(n) + 20) + ' ' + downY + ', ' + x(n) + ' ' + downY;
-    track.append('path').attr('class', 'sd-loop' + (turnback ? ' on' : '')).attr('d', loopD);
-    track.append('text').attr('class', 'sd-track-label').attr('x', ml - 36).attr('y', upY + 3).text('上行');
-    track.append('text').attr('class', 'sd-track-label').attr('x', ml - 36).attr('y', downY + 3).text('下行');
-
-    /* 站点 */
-    var stLayer = svg.append('g').attr('class', 'sd-stations');
-    UI.stationLayer = stLayer.node();
-    var stations = d3.range(1, n + 1).map(function (i) {
-      var baseId = baseStationFor(n, i);
-      var name = displayName(n, i);
-      var st = stationStat(baseId);
-      var peak = st ? +st.peak || 0 : 0;
-      var pressure = S.maxPool ? Math.min(1, peak / S.maxPool) : 0;
-      return { i: i, baseId: baseId, name: name, peak: peak, pressure: pressure, x: x(i) };
-    });
-    var st = stLayer.selectAll('g.sd-station').data(stations, function (d) { return d.i; }).enter()
-      .append('g').attr('class', 'sd-station').attr('transform', function (d) { return 'translate(' + d.x + ',0)'; });
-    st.append('line').attr('class', 'sd-stem').attr('x1', 0).attr('x2', 0).attr('y1', upY - 7).attr('y2', downY + 7);
-    st.append('circle').attr('class', 'sd-st-dot up').attr('cx', 0).attr('cy', upY).attr('r', 3.4);
-    st.append('circle').attr('class', 'sd-st-dot down').attr('cx', 0).attr('cy', downY).attr('r', 3.4);
-    st.append('rect').attr('class', 'sd-pbar').attr('x', -1.6).attr('y', function (d2) { return upY - 16 - d2.pressure * 20; })
-      .attr('width', 3.2).attr('height', function (d2) { return Math.max(2, d2.pressure * 20); }).attr('rx', 1.6);
-    var showLabelEvery = n > 36 ? Math.ceil(n / 24) : 1;
-    st.append('text').attr('class', 'sd-st-label')
-      .attr('transform', 'translate(0,' + (downY + 26) + ') rotate(-52)')
-      .attr('text-anchor', 'end')
-      .attr('dy', '.35em')
-      .text(function (d2) { return (d2.i === 1 || d2.i === n || (d2.i - 1) % showLabelEvery === 0) ? d2.name : ''; });
-    var stationStep = n > 1 ? (W - ml - mr) / (n - 1) : 1;
-    st.append('rect').attr('class', 'sd-st-hit').attr('x', function (d2) { return d2.i === 1 ? -10 : -stationStep / 2; })
-      .attr('y', upY - 30).attr('width', function (d2) { return d2.i === 1 || d2.i === n ? 20 : stationStep; })
-      .attr('height', downY - upY + 56);
-    st.on('mousemove', function (event, d2) {
-      var tr = d2;
-      var line = stationStat(tr.baseId);
-      OR.tip('<b>' + String(tr.baseId).padStart(2, '0') + ' · ' + U.esc(tr.name) + '</b>' +
-        (line ? '<br/>在场峰值 ' + U.int(line.peak) + ' 人 · 累计到达 ' + U.int(line.arrivals) + ' 人' +
-          '<br/>平均候车 ' + U.dec(line.avgWait, 1) + ' s' : '') +
-        (tr.i < n ? '' : '<br/>端站 · 折返'), event.clientX, event.clientY);
-    }).on('mouseleave', OR.tipHide)
-      .on('click', function (event, d2) { OR.inspect('station', d2.baseId); });
-
-    /* 在途列车趋势（时间轴背景带） */
-    if (showTrend) {
-      var series = trendSeries();
-      var yMax = d3.max(series, function (v) { return v.c; }) || 1;
-      var yScale = d3.scaleLinear().domain([0, yMax]).range([trendBottom, trendTop]);
-      var tGroup = svg.append('g').attr('class', 'sd-trend');
-      tGroup.append('text').attr('class', 'sd-trend-label').attr('x', ml).attr('y', trendTop - 6).text('在途列车');
-      tGroup.append('text').attr('class', 'sd-trend-max').attr('x', W - mr).attr('y', trendTop - 6).attr('text-anchor', 'end').text('峰值 ' + yMax + ' 列');
-      tGroup.append('line').attr('class', 'sd-trend-base').attr('x1', ml).attr('x2', W - mr).attr('y1', trendBottom).attr('y2', trendBottom);
-      var area = d3.area().x(function (v) { return ts(v.t); }).y0(trendBottom).y1(function (v) { return yScale(v.c); }).curve(d3.curveMonotoneX);
-      tGroup.append('path').datum(series).attr('class', 'sd-trend-area').attr('d', area);
-      tGroup.append('rect').attr('class', 'sd-trend-hit')
-        .attr('x', ml).attr('y', trendTop - 12).attr('width', W - ml - mr).attr('height', trendBottom - trendTop + 16)
-        .on('mousemove', function (event) {
-          var p = d3.pointer(event, svg.node());
-          var tt = Math.max(0, Math.min(S.maxT || 1, ts.invert(p[0])));
-          var c = nearestCount(series, tt);
-          OR.tip('<b>T+' + U.clock(tt) + '</b><br/>在途列车 ' + c + ' 列', event.clientX, event.clientY);
-        }).on('mouseleave', OR.tipHide)
-        .on('click', function (event) {
-          var p = d3.pointer(event, svg.node());
-          OR.Time.seek(Math.max(0, Math.min(S.maxT || 1, ts.invert(p[0]))), { pause: true, sync: true });
-        });
-      UI.trendSeries = series;
-      UI.trendYScale = yScale;
-    }
-
-    /* 时间节拍条 */
-    var cad = svg.append('g').attr('class', 'sd-cadence');
-    cad.append('line').attr('class', 'sd-cad-base').attr('x1', ml).attr('x2', W - mr).attr('y1', cadY).attr('y2', cadY);
-    cad.append('text').attr('class', 'sd-cad-label').attr('x', ml).attr('y', cadY - 22).text('发车节拍');
-    cad.append('text').attr('class', 'sd-cad-time').attr('x', ml).attr('y', cadY + 16).text('0:00');
-    cad.append('text').attr('class', 'sd-cad-time').attr('x', W - mr).attr('y', cadY + 16).attr('text-anchor', 'end').text(U.clock(S.maxT || 0).slice(0, 5));
-
-    if (mode === 'live' && traceTo > traceFrom) {
-      var tx0 = ts(Math.max(0, Math.min(traceFrom, S.maxT))), tx1 = ts(Math.max(0, Math.min(traceTo, S.maxT)));
-      cad.append('rect').attr('class', 'sd-trace-band')
-        .attr('x', tx0).attr('y', cadY - 12).attr('width', Math.max(1, tx1 - tx0)).attr('height', 24).attr('rx', 3);
-      if (tx1 - tx0 > 64) cad.append('text').attr('class', 'sd-band-label').attr('x', tx0 + 6).attr('y', cadY + 4).text('轨迹窗口');
-    }
-    if (mode === 'live' && horizon < (S.maxT || 1)) {
-      var hx = ts(horizon);
-      cad.append('line').attr('class', 'sd-horizon').attr('x1', hx).attr('x2', hx).attr('y1', cadY - 24).attr('y2', cadY + 10);
-      cad.append('text').attr('class', 'sd-horizon-label').attr('x', hx - 4).attr('y', cadY - 28).attr('text-anchor', 'end').text('推演终点');
-    }
-    var tickCount = Math.ceil(horizon / headway);
-    var stride = Math.max(1, Math.ceil(tickCount / 180));
-    var ticks = [];
-    for (var ti = 0; ti <= horizon; ti += headway * stride) ticks.push(ti);
-    cad.selectAll('line.sd-cad-tick').data(ticks).enter().append('line').attr('class', 'sd-cad-tick')
-      .attr('x1', function (d2) { return ts(d2); }).attr('x2', function (d2) { return ts(d2); })
-      .attr('y1', cadY - 5).attr('y2', cadY + 5);
-
-    var events = [];
-    if (mode === 'live') {
-      if (d.interruption) events.push({ t: +d.interruptionTime, label: '中断 #' + d.interruptionTrainId, color: '#ffc57a' });
-      if (d.skipAndEvacuate) events.push({ t: +d.skipTime, label: (d.skipKind === 'evacuate' ? '疏散' : '跳站') + ' #' + d.skipTrainId, color: '#ff8098' });
-    }
-    cad.selectAll('line.sd-ev-pin').data(events).enter().append('line').attr('class', 'sd-ev-pin')
-      .attr('x1', function (e2) { return ts(e2.t); }).attr('x2', function (e2) { return ts(e2.t); })
-      .attr('y1', cadY - 18).attr('y2', cadY + 8)
-      .attr('stroke', function (e2) { return e2.color; });
-    cad.selectAll('circle.sd-ev-dot').data(events).enter().append('circle').attr('class', 'sd-ev-dot')
-      .attr('cx', function (e2) { return ts(e2.t); }).attr('cy', cadY - 18).attr('r', 3.2)
-      .attr('fill', function (e2) { return e2.color; });
-    cad.selectAll('text.sd-ev-label').data(events).enter().append('text').attr('class', 'sd-ev-label')
-      .attr('x', function (e2) { return ts(e2.t) + 5; }).attr('y', cadY - 24).attr('text-anchor', 'start')
-      .text(function (e2) { return e2.label; });
-    cad.selectAll('g.sd-ev').data(events).enter().append('rect').attr('class', 'sd-ev-hit')
-      .attr('x', function (e2) { return ts(e2.t) - 16; }).attr('y', cadY - 34).attr('width', 32).attr('height', 46)
-      .on('mousemove', function (event, e2) {
-        OR.tip('<b>' + U.esc(e2.label) + '</b><br/>T+' + U.clock(e2.t), event.clientX, event.clientY);
-      }).on('mouseleave', OR.tipHide);
-
-    /* 时间光标 */
-    var cursorY1 = showTrend ? trendTop - 8 : cadY - 28;
-    UI.timeCursor = svg.append('line').attr('class', 'sd-time-cursor')
-      .attr('x1', x(1)).attr('x2', x(1)).attr('y1', cursorY1).attr('y2', cadY + 8).attr('opacity', 0);
-    UI.trendDot = showTrend ? svg.append('circle').attr('class', 'sd-trend-dot').attr('r', 3.2).attr('opacity', 0) : null;
-
-    /* 列车层 */
-    UI.trainLayer = svg.append('g').attr('class', 'sd-trains').node();
-    UI.builtSig = stageSig();
-    UI.paintedT = null;
-
-    svg.on('click', function (event) {
-      var target = event.target;
-      if (!target || !target.closest || !target.closest('.sd-train, .sd-station, .sd-ev-hit, .sd-trend-hit')) {
-        UI.selectedId = null;
-        paintStage(S.t);
-      }
-    });
-  }
-
-  function buildStageIfNeeded() {
-    if (!UI.stage) return;
-    var host = UI.stage;
-    var W = host.clientWidth, H = host.clientHeight;
-    if (W < 40 || H < 40) return;
-    if (UI.W !== W || UI.H !== H || UI.builtSig !== stageSig()) {
-      buildStage();
-    }
-  }
-
-  function selectTrain(id) {
-    UI.selectedId = id == null ? null : +id;
-    paintStage(S.t);
-  }
-
-  function selChipHTML(d, cap) {
-    return '<span class="sd-selchip-k">TRAIN</span>' +
-      '<b>#' + d.id + '</b>' +
-      '<em>' + (d.dir === 1 ? '上行' : '下行') + '</em>' +
-      '<span>' + U.esc(d.stateLabel) + ' · ' + U.esc(d.stationName) + '</span>' +
-      '<span class="sd-selchip-load">' + U.int(d.load) + ' / ' + U.int(cap) + ' 人</span>' +
-      '<button type="button" class="sd-link" data-sd-inspect="' + d.id + '">查看详情</button>';
-  }
-
-  function paintStage(t) {
-    var svg = UI.svg, trainLayer = UI.trainLayer;
-    if (!svg || !trainLayer || !UI.xScale) return;
-    var mode = simMode(), d = values();
-    var time = t == null ? S.t : +t;
-    var base = baseMetrics();
-    var n = UI.n;
-    var cap = mode === 'live' ? Math.max(100, +d.formation || base.capacity) : base.capacity;
-    var expressRatio = mode === 'live' ? Math.max(0, +d.expressRatio || 0) : 0;
-    var expressStep = expressRatio > 0 ? Math.max(2, Math.round(100 / expressRatio)) : 0;
-    var interruptionOn = mode === 'live' && !!d.interruption;
-    var skipOn = mode === 'live' && !!d.skipAndEvacuate;
-    var snap = OR.charts.ops.snapshot(time);
-    var active = snap.active || [];
-    var items = [];
-    active.forEach(function (item) {
-      var tr = item.train, pos = item.pos, route = item.route;
-      if (!tr || !pos) return;
-      var dir = route ? route.direction : (tr.direction || 1);
-      var stPos = mappedStation(pos.station, n, mode);
-      var interrupted = interruptionOn && +tr.trainID === +d.interruptionTrainId && time >= +d.interruptionTime;
-      var skipped = skipOn && +tr.trainID === +d.skipTrainId && time >= +d.skipTime;
-      var lf = cap ? (pos.load || 0) / cap : 0;
-      var stateLabel = pos.state === 'run' ? '区间运行' : (pos.state === 'dwell' ? '停站' : (pos.state === 'turnback' ? '折返' : (pos.state === 'turnback-hold' ? '折返等待' : '运行')));
-      var baseStation = Math.max(1, Math.min(S.n || 1, Math.round(pos.station)));
-      items.push({
-        id: tr.trainID, dir: dir, x: UI.xScale(stPos),
-        y: dir === 1 ? UI.upY : UI.downY,
-        state: pos.state, stateLabel: stateLabel,
-        stationName: stationNameOf(baseStation),
-        load: pos.load || 0, lf: lf,
-        express: expressRatio > 0 && expressStep > 0 && (tr.trainID % expressStep === 0),
-        skipped: skipped, interrupted: interrupted,
-        cap: cap
-      });
-    });
-    UI.trainList = items;
-
-    var sel = d3.select(trainLayer).selectAll('g.sd-train').data(items, function (d2) { return d2.id; });
-    var enter = sel.enter().append('g')
-      .attr('class', 'sd-train')
-      .attr('tabindex', '0')
-      .attr('role', 'button');
-    enter.append('circle').attr('class', 'sd-train-ring').attr('r', 10);
-    enter.append('rect').attr('class', 'sd-train-body').attr('x', -15).attr('y', -5).attr('width', 30).attr('height', 10).attr('rx', 5);
-    enter.append('rect').attr('class', 'sd-train-win').attr('x', -8).attr('y', -2).attr('width', 16).attr('height', 4).attr('rx', 2);
-    enter.append('text').attr('class', 'sd-train-tag').attr('y', -10).attr('text-anchor', 'middle');
-    enter.on('mousemove', function (event, d2) {
-      OR.tip('<b>#' + d2.id + '</b> · ' + (d2.dir === 1 ? '上行' : '下行') +
-        '<br/>' + U.esc(d2.stateLabel) + ' · ' + U.esc(d2.stationName) +
-        '<br/>载客 ' + U.int(d2.load) + ' / ' + U.int(d2.cap) + '（' + U.dec((d2.lf || 0) * 100, 0) + '%）' +
-        (d2.express ? '<br/><span class="r">快车</span>' : '') +
-        (d2.interrupted ? '<br/><span class="r">中断</span>' : '') +
-        (d2.skipped ? '<br/><span class="r">事件车次</span>' : ''), event.clientX, event.clientY);
-    }).on('mouseleave', OR.tipHide)
-      .on('click', function (event, d2) { event.stopPropagation(); selectTrain(d2.id); })
-      .on('dblclick', function (event, d2) { event.stopPropagation(); OR.inspect('train', d2.id); })
-      .on('keydown', function (event, d2) {
-        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectTrain(d2.id); }
-      });
-    var merged = enter.merge(sel);
-    merged.attr('transform', function (d2) { return 'translate(' + d2.x.toFixed(2) + ',' + d2.y + ')'; })
-      .classed('express', function (d2) { return !!d2.express; })
-      .classed('interrupted', function (d2) { return !!d2.interrupted; })
-      .classed('skipped', function (d2) { return !!d2.skipped; })
-      .classed('dwell', function (d2) { return d2.state === 'dwell'; })
-      .classed('turnback', function (d2) { return d2.state === 'turnback' || d2.state === 'turnback-hold'; })
-      .classed('selected', function (d2) { return UI.selectedId != null && d2.id === UI.selectedId; });
-    merged.select('.sd-train-body').attr('fill', function (d2) { return U.loadColor(d2.lf); });
-    merged.select('.sd-train-tag').text(function (d2) { return d2.express ? '快' : ''; });
-    sel.exit().remove();
-
-    if (UI.timeCursor && UI.timeScale) {
-      var cx = UI.timeScale(Math.max(0, Math.min(S.maxT || 1, time)));
-      UI.timeCursor.attr('x1', cx).attr('x2', cx).attr('opacity', 0.7);
-      if (UI.trendDot && UI.trendSeries && UI.trendYScale) {
-        UI.trendDot.attr('cx', cx)
-          .attr('cy', UI.trendYScale(nearestCount(UI.trendSeries, time)))
-          .attr('opacity', 0.95);
-      }
-    }
-
-    var timeEl = U.$('#sdStageTime', UI.root);
-    if (timeEl) timeEl.textContent = 'T+' + U.clock(time) + ' · ' + active.length + ' 列在线 · ' + snap.dwell + ' 停站';
-    var cadLabel = U.$('#sdCadenceLabel', UI.root);
-    if (cadLabel) cadLabel.textContent = '发车间隔 ' + (mode === 'live' ? headwayText() : U.sec(base.headway));
-    var horizonLabel = U.$('#sdHorizonLabel', UI.root);
-    if (horizonLabel) horizonLabel.textContent = '推演至 ' + U.clock(mode === 'live' ? horizonValue() : (S.maxT || 0));
-
-    /* 选中车次浮签 */
-    var chip = U.$('#sdSelChip', UI.root);
-    if (chip) {
-      var chosen = items.filter(function (x) { return x.id === UI.selectedId; })[0];
-      if (!chosen) {
-        chip.hidden = true;
-        UI.lastChip = '';
-      } else {
-        var html = selChipHTML(chosen, cap);
-        if (html !== UI.lastChip) { chip.innerHTML = html; UI.lastChip = html; }
-        chip.hidden = false;
-      }
-    }
-    UI.paintedT = time;
-    UI.paintedVersion = UI.version;
-    UI.paintedSel = UI.selectedId;
-  }
-
-  function headwayText() {
-    var d = values();
-    return U.int(Math.max(20, +d.headwayS || baseMetrics().headway)) + ' s';
-  }
-
-  function horizonValue() {
-    return Math.max(60, +values().simSeconds || S.maxT);
-  }
-
-  /* ------------------------------------------------------------------ 模式 / 播放 */
-  function setMode(mode) {
-    mode = mode === 'replay' ? 'replay' : 'live';
-    if (simMode() === mode) return;
-    S.simMode = mode;
-    try { localStorage.setItem(MODE_STORAGE, mode); } catch (e) {}
-    var root = UI.root;
-    if (root) {
-      U.$$('[data-sd-mode]', root).forEach(function (b) {
-        b.classList.toggle('on', b.getAttribute('data-sd-mode') === mode);
-      });
-    }
-    UI.version++;
-    buildStageIfNeeded();
-    paintStage(S.t);
-    renderKpis(root);
-    updateCaption();
-    updateChrome();
-    OR.toast(mode === 'live' ? '已切换到推演模式' : '已切换到回放模式', 'ok');
-  }
-
-  function updateRunButton() {
-    var btn = U.$('#sdRun', UI.root);
-    if (!btn) return;
-    var mode = simMode();
-    var label = S.playing ? (mode === 'live' ? '暂停推演' : '暂停回放') : (mode === 'live' ? '开始推演' : '开始回放');
-    btn.innerHTML = OR.icon(S.playing ? 'pause' : 'play') + '<span>' + label + '</span>';
-    btn.classList.toggle('playing', !!S.playing);
-  }
-
-  function updateChrome() {
-    var root = UI.root;
-    if (!root) return;
-    var mode = simMode();
-    var chip = U.$('#sdLive', root);
-    if (chip) {
-      var key = mode + '|' + (S.playing ? 1 : 0);
-      if (UI.lastChipKey !== key) {
-        UI.lastChipKey = key;
-        chip.classList.toggle('on', !!S.playing);
-        chip.classList.toggle('replay', mode === 'replay');
-        chip.innerHTML = '<i></i><span>' + (mode === 'live' ? (S.playing ? '推演中' : '推演就绪') : (S.playing ? '回放中' : '回放就绪')) + '</span>';
-      }
-    }
-    var btnKey = mode + '|' + (S.playing ? 1 : 0);
-    if (UI.lastBtnKey !== btnKey) {
-      UI.lastBtnKey = btnKey;
-      updateRunButton();
-    }
-  }
-
-  function togglePlay() {
-    if (S.playing) {
-      OR.Time.pause();
-    } else {
-      if (S.t >= (S.maxT || 0)) OR.Time.seek(0, { pause: true, sync: false });
-      OR.Time.play();
-    }
-    updateChrome();
-    paintStage(S.t);
-  }
 
   /* ------------------------------------------------------------------ 事件处理 */
   function refresh(exceptEl, rebuildWindow) {
@@ -1304,16 +831,12 @@
     UI.version++;
     syncAllControls(exceptEl);
     syncBoard(root);
-    renderKpis(root);
-    updateCaption();
-    updateChrome();
+    renderImpact(root);
     if (rebuildWindow && S.scenarioWindow) {
       renderWindow(root, S.scenarioWindow);
     } else if (S.scenarioWindow) {
       updateWindowCount(root);
     }
-    buildStageIfNeeded();
-    paintStage(S.t);
   }
 
   function scheduleRefresh(exceptEl) {
@@ -1344,11 +867,8 @@
     UI.version++;
     syncAllControls(null);
     syncBoard(UI.root);
-    renderKpis(UI.root);
-    updateCaption();
+    renderImpact(UI.root);
     if (S.scenarioWindow) renderWindow(UI.root, S.scenarioWindow);
-    buildStageIfNeeded();
-    paintStage(S.t);
     OR.toast('场景已恢复基线', 'ok');
   }
 
@@ -1382,7 +902,7 @@
       version: 2,
       exportedAt: new Date().toISOString(),
       dataset: S.ds && S.ds.meta ? S.ds.meta.generatedAt : null,
-      mode: simMode(),
+      resultSource: S.resultSource || 'actual',
       changed: changed,
       values: d
     };
@@ -1417,14 +937,67 @@
     reader.readAsText(file, 'utf-8');
   }
 
+  function viewProjection() {
+    if (OR.ResultSource) OR.ResultSource.set('projection', { render: false, sync: false, toast: false });
+    OR.toast('已切换到场景投影', 'ok');
+    OR.go('observe', 'overview');
+  }
+
+  function apiKeySet() {
+    var out = {};
+    var arr = (S.scenario && S.scenario.params) || [];
+    arr.forEach(function (p) { out[p.key] = true; });
+    return out;
+  }
+
+  function runParams() {
+    var d = values(), def = defaultValues(), api = apiKeySet();
+    var out = { simSeconds: +d.simSeconds || S.maxT };
+    Object.keys(META).forEach(function (k) {
+      if (k === 'simSeconds' || k === 'routing' || k === 'formation' || !api[k]) return;
+      if (sameValue(d[k], def[k])) return;
+      out[k] = d[k];
+    });
+    if (!sameValue(d.formation, def.formation)) out.trainCapacity = +d.formation;
+    if (!sameValue(d.headwayS, def.headwayS) && out.headwayPlan == null) out.headwayPlan = d.headwayPlan;
+    if (d.interruption) out.interruption = 'offline:' + Math.round(+d.interruptionTime || 0) + ':' + (+d.interruptionTrainId || 0);
+    if (d.skipAndEvacuate) {
+      out.skipAndEvacuate = (d.skipKind === 'evacuate' ? 'evacuate' : 'skip') + ':' +
+        Math.round(+d.skipTime || 0) + ':' + (+d.skipTrainId || 0) +
+        (d.skipKind === 'evacuate' ? '' : ':' + (+d.skipStation || 0));
+    }
+    if (d.routing === 'short') {
+      out.shortTurnFrom = +d.shortTurnFrom;
+      out.shortTurnTo = +d.shortTurnTo;
+    }
+    return out;
+  }
+
+  function submitRun() {
+    if (OR.confirmRun) OR.confirmRun(runParams());
+  }
+
+  function changes() {
+    var d = values(), def = defaultValues();
+    return changedKeys().map(function (k) {
+      var m = META[k];
+      return {
+        key: k,
+        label: m ? m.label : k,
+        value: d[k],
+        defaultValue: def[k],
+        display: m ? fmtValue(m, d[k]) : String(d[k]),
+        defaultDisplay: m ? fmtValue(m, def[k]) : String(def[k])
+      };
+    });
+  }
+
   function onRootClick(e) {
     var root = UI.root;
     if (!root) return;
     var target = e.target;
     if (!target || !target.closest) return;
     if (target.id === 'sdWindowMask') { closeWindow(); return; }
-    var modeBtn = target.closest('[data-sd-mode]');
-    if (modeBtn) { setMode(modeBtn.getAttribute('data-sd-mode')); return; }
     var openBtn = target.closest('[data-sd-open]');
     if (openBtn) { openWindow(openBtn.getAttribute('data-sd-open')); return; }
     var closeBtn = target.closest('[data-sd-close]');
@@ -1443,15 +1016,14 @@
     if (resetSectionBtn) { resetSection(resetSectionBtn.getAttribute('data-sd-reset-section')); return; }
     var resetAllBtn = target.closest('[data-sd-reset-all]');
     if (resetAllBtn) { resetAll(); return; }
-    var inspectBtn = target.closest('[data-sd-inspect]');
-    if (inspectBtn) { OR.inspect('train', +inspectBtn.getAttribute('data-sd-inspect')); return; }
-    var btn = target.closest('#sdRun, #sdReset, #sdDiffBtn, #sdImportBtn, #sdExportBtn');
+    var btn = target.closest('#sdReset, #sdDiffBtn, #sdImportBtn, #sdExportBtn, #sdViewProjection, #sdSubmitRun');
     if (!btn) return;
-    if (btn.id === 'sdRun') togglePlay();
-    else if (btn.id === 'sdReset') resetAll();
+    if (btn.id === 'sdReset') resetAll();
     else if (btn.id === 'sdDiffBtn') openWindow('diff');
     else if (btn.id === 'sdImportBtn') { var file = U.$('#sdFile', root); if (file) file.click(); }
     else if (btn.id === 'sdExportBtn') exportScenario();
+    else if (btn.id === 'sdViewProjection') viewProjection();
+    else if (btn.id === 'sdSubmitRun') submitRun();
   }
 
   function onRootInput(e) {
@@ -1549,29 +1121,17 @@
   /* ------------------------------------------------------------------ 渲染入口 */
   OR.ScenarioDeck = {
     render: function (root) {
-      values(); // 初始化 / 迁移草稿
-      simMode();
+      values();
       UI.root = root;
       UI.dead = false;
       UI.version++;
-      UI.selectedId = null;
-      UI.paintedT = null;
-      UI.paintedVersion = -1;
-      UI.paintedSel = null;
-      UI.builtSig = '';
-      UI.lastChip = '';
-      UI.lastChipKey = null;
-      UI.lastBtnKey = null;
       UI.scheduled = false;
       UI.pendingEl = null;
       UI.drag = null;
 
-      root.innerHTML = shellHTML(simMode());
-      UI.stage = U.$('#sdStage', root);
+      root.innerHTML = shellHTML();
       renderBoard(root);
-      renderKpis(root);
-      updateCaption();
-      updateChrome();
+      renderImpact(root);
       U.attachTips(root);
 
       root.addEventListener('click', onRootClick);
@@ -1590,28 +1150,13 @@
         file.value = '';
       });
 
-      // 首帧：等布局完成后绘制线路图
-      requestAnimationFrame(function () {
-        if (UI.dead || UI.root !== root) return;
-        buildStage();
-        paintStage(S.t);
-        if (S.scenarioWindow) openWindow(S.scenarioWindow);
-      });
-
-      UI.resizeRo = U.onResize(UI.stage, function () {
-        if (UI.dead) return;
-        buildStage();
-        paintStage(S.t);
-      });
+      if (S.scenarioWindow) {
+        requestAnimationFrame(function () {
+          if (!UI.dead && UI.root === root) openWindow(S.scenarioWindow);
+        });
+      }
 
       return {
-        tick: function (t) {
-          if (UI.dead || !UI.root) return;
-          updateChrome();
-          if (UI.svg && (t !== UI.paintedT || UI.version !== UI.paintedVersion || UI.selectedId !== UI.paintedSel)) {
-            paintStage(t);
-          }
-        },
         destroy: function () {
           UI.dead = true;
           UI.version++;
@@ -1619,21 +1164,18 @@
             document.removeEventListener('keydown', UI.keydown);
             UI.keydown = null;
           }
-          if (UI.resizeRo) { try { UI.resizeRo.disconnect(); } catch (ex) {} UI.resizeRo = null; }
           OR.tipHide();
           S.scenarioWindow = null;
           UI.root = null;
-          UI.stage = null;
-          UI.svg = null;
-          UI.trainLayer = null;
-          UI.stationLayer = null;
-          UI.builtSig = '';
           UI.drag = null;
         }
       };
     },
     projection: projection,
     values: values,
+    defaults: defaultValues,
+    changes: changes,
+    runParams: runParams,
     reset: resetAll
   };
 })();
