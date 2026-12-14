@@ -154,7 +154,7 @@
     S.playing = true;
     updatePlayButton();
     if (opts.sync !== false) OR.Router.sync();
-    if (!opts.silent) OR.toast('回放中 · ' + OR.speedLabel(), 'ok');
+    if (!opts.silent) OR.toast('播放中 · ' + OR.speedLabel(), 'ok');
   }
 
   function pause(opts) {
@@ -163,7 +163,7 @@
     S.t = Math.round(S.tF == null ? S.t : S.tF);
     updatePlayButton();
     if (opts.sync !== false) OR.Router.sync();
-    if (!opts.silent) OR.toast('回放已暂停 · ' + eventTimeLabel(S.t), 'warn');
+    if (!opts.silent) OR.toast('已暂停 · ' + eventTimeLabel(S.t), 'warn');
   }
 
   function toggle() {
@@ -196,10 +196,10 @@
     if (b) {
       b.innerHTML = OR.icon(S.playing ? 'pause' : 'play');
       b.classList.toggle('is-playing', S.playing);
-      b.setAttribute('data-tip', S.playing ? '暂停回放（空格）' : '开始回放（空格）');
+      b.setAttribute('data-tip', S.playing ? '暂停播放（空格）' : '开始播放（空格）');
     }
     var chip = U.$('#chipSpeed');
-    if (chip) chip.textContent = S.playing ? OR.speedLabel() + ' 播放' : '回放暂停';
+    if (chip) chip.textContent = S.playing ? OR.speedLabel() + ' 播放' : '已暂停';
   }
 
   function updateTransportUI() {
@@ -219,7 +219,7 @@
     var pm = U.$('#pageMode');
     var bc = U.$('#bhContext');
     if (pt) pt.textContent = 'T+' + clock(S.t);
-    if (pm) pm.textContent = S.playing ? OR.speedLabel() + ' 回放' : '已暂停';
+    if (pm) pm.textContent = S.playing ? OR.speedLabel() + ' 播放' : '已暂停';
     if (bc) bc.textContent = 'T+' + clock(S.t) + ' · ' + (S.playing ? OR.speedLabel() + ' 播放' : '已暂停');
     if (OR.updateAccessibleSummary) OR.updateAccessibleSummary();
     updatePlayButton();
@@ -388,7 +388,8 @@
       if (rng) rng.value = idx;
       var out = U.$('#speedOut');
       if (out) out.textContent = opts[idx] ? opts[idx].label : OR.speedLabel();
-      OR.Router.sync();
+      // 启动阶段从本地恢复倍速时，路由尚未从 URL 解析，不能在这里改写 hash
+      if (S.ready) OR.Router.sync();
       updateTransportUI();
     },
     restoreSpeed: function () {

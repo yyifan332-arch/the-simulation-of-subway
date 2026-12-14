@@ -113,6 +113,7 @@
 body[data-view="simulate-scenario"] .page-intro{display:none}
 body[data-view="simulate-scenario"] .view-content{height:100%}
 body[data-view="simulate-scenario"] .canvas{padding:10px 14px 12px}
+body[data-view="simulate-scenario"] .console-mode{display:none}
 
 .sd-deck{height:100%;min-height:0;display:flex;flex-direction:column;gap:10px}
 .sd-deck button{font-family:inherit}

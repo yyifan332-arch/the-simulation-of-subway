@@ -68,7 +68,7 @@
       '</div>' +
       '<div class="transport-controls">' +
         '<button class="event-step prev" data-act="prev-event" data-tip="上一事件（Shift+←）">' + OR.icon('chevron') + '</button>' +
-        '<button class="play" data-act="play" data-tip="开始回放（空格）">' + OR.icon('play') + '</button>' +
+        '<button class="play" data-act="play" data-tip="开始播放（空格）">' + OR.icon('play') + '</button>' +
         '<button class="event-step next" data-act="next-event" data-tip="下一事件（Shift+→）">' + OR.icon('chevron') + '</button>' +
       '</div>' +
       '<button class="tcode" id="tcode" data-act="time-jump" data-tip="打开时间指挥台（J）">' +
@@ -84,7 +84,7 @@
       '<div class="tright">' +
         '<button class="deck-action" data-act="moment" data-tip="查看当前时刻全部细节">' + OR.icon('layers') + '<span>时刻</span></button>' +
         '<button class="deck-action accent" data-act="intervene" data-tip="在冻结时刻设置参数干预">' + OR.icon('params') + '<span>干预</span></button>' +
-        '<span class="chip mute" id="chipSpeed">回放暂停</span>' +
+        '<span class="chip mute" id="chipSpeed">已暂停</span>' +
       '</div>' +
       '<div class="job-console" id="jobConsole" hidden></div>';
 
@@ -533,7 +533,7 @@
     }
     U.attachTips(document);
     var sp = U.$('#chipSpeed');
-    if (sp) sp.textContent = S.playing ? OR.speedLabel() + ' 播放' : '回放暂停';
+    if (sp) sp.textContent = S.playing ? OR.speedLabel() + ' 播放' : '已暂停';
   }
 
   OR.setConsoleMode = function (mode, silent) {

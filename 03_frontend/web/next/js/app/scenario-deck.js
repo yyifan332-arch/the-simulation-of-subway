@@ -827,7 +827,7 @@
     if (cap) {
       cap.textContent = simMode() === 'live'
         ? '场景投影 · 调整滑杆实时重算指标与线路图'
-        : '回放实测 · 拖动时间轴查看任意时刻';
+        : '回放实测 · 修改参数后切换到推演查看投影';
     }
     var diff = U.$('#sdDiffCount', root);
     if (diff) diff.textContent = String(changedKeys().length);
