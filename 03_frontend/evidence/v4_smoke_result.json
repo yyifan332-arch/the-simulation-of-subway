@@ -2,559 +2,2284 @@
   "base": "http://127.0.0.1:5010",
   "checks": [
     {
-      "check": "1366 observe/overview 无页面滚动",
+      "check": "[实测] 1366 observe/overview 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 observe/overview 无脚本错误",
+      "check": "[实测] 1366 observe/overview 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 observe/overview 无防御性文案",
+      "check": "[实测] 1366 observe/overview 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1366 observe/network 无页面滚动",
+      "check": "[实测] 1366 observe/overview 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 observe/overview 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 observe/overview 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 observe/overview 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 observe/network 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 observe/network 无脚本错误",
+      "check": "[实测] 1366 observe/network 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 observe/network 无防御性文案",
+      "check": "[实测] 1366 observe/network 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1366 explain/demand 无页面滚动",
+      "check": "[实测] 1366 observe/network 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 observe/network 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 observe/network 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 observe/network 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 explain/demand 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 explain/demand 无脚本错误",
+      "check": "[实测] 1366 explain/demand 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 explain/demand 无防御性文案",
+      "check": "[实测] 1366 explain/demand 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1366 explain/platform 无页面滚动",
+      "check": "[实测] 1366 explain/demand 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 explain/demand 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 explain/demand 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 explain/demand 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 explain/platform 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 explain/platform 无脚本错误",
+      "check": "[实测] 1366 explain/platform 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 explain/platform 无防御性文案",
+      "check": "[实测] 1366 explain/platform 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1366 simulate/scenario 无页面滚动",
+      "check": "[实测] 1366 explain/platform 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 explain/platform 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 explain/platform 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 explain/platform 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 simulate/scenario 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 simulate/scenario 无脚本错误",
+      "check": "[实测] 1366 simulate/scenario 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 simulate/scenario 无防御性文案",
+      "check": "[实测] 1366 simulate/scenario 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1366 推演台已渲染",
+      "check": "[实测] 1366 simulate/scenario 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1366 simulate/scenario 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1366 simulate/scenario 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1366 simulate/scenario 场景页已渲染",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 六个场景模块",
+      "check": "[实测] 1366 simulate/scenario 六个场景模块",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 五个投影指标",
+      "check": "[实测] 1366 simulate/scenario 五个影响摘要项",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 线路图已绘制",
+      "check": "[实测] 1366 simulate/scenario 无重复 KPI 横条",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 simulate/runs 无页面滚动",
+      "check": "[实测] 1366 simulate/scenario 无线路运行舞台",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1366 simulate/scenario 无页内推演/回放切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1366 simulate/scenario 无页内播放按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1366 simulate/scenario 查看投影与提交推演入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1366 simulate/runs 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 simulate/runs 无脚本错误",
+      "check": "[实测] 1366 simulate/runs 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 simulate/runs 无防御性文案",
+      "check": "[实测] 1366 simulate/runs 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1366 simulate/diagnostics 无页面滚动",
+      "check": "[实测] 1366 simulate/runs 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 simulate/runs 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 simulate/runs 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 simulate/runs 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 simulate/diagnostics 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 simulate/diagnostics 无脚本错误",
+      "check": "[实测] 1366 simulate/diagnostics 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 simulate/diagnostics 无防御性文案",
+      "check": "[实测] 1366 simulate/diagnostics 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1366 system/pipeline 无页面滚动",
+      "check": "[实测] 1366 simulate/diagnostics 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 simulate/diagnostics 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1366 simulate/diagnostics 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 simulate/diagnostics 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1366 system/pipeline 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 system/pipeline 无脚本错误",
+      "check": "[实测] 1366 system/pipeline 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 system/pipeline 无防御性文案",
+      "check": "[实测] 1366 system/pipeline 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1366 system/assets 无页面滚动",
+      "check": "[实测] 1366 system/pipeline 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1366 system/pipeline 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1366 system/pipeline 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1366 system/pipeline 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1366 system/assets 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 system/assets 无脚本错误",
+      "check": "[实测] 1366 system/assets 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 system/assets 无防御性文案",
+      "check": "[实测] 1366 system/assets 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1366 system/algo 无页面滚动",
+      "check": "[实测] 1366 system/assets 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1366 system/assets 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1366 system/assets 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1366 system/assets 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1366 system/algo 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 system/algo 无脚本错误",
+      "check": "[实测] 1366 system/algo 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 system/algo 无防御性文案",
+      "check": "[实测] 1366 system/algo 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1366 system/api 无页面滚动",
+      "check": "[实测] 1366 system/algo 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1366 system/algo 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1366 system/algo 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1366 system/algo 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1366 system/api 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
     },
     {
-      "check": "1366 system/api 无脚本错误",
+      "check": "[实测] 1366 system/api 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1366 system/api 无防御性文案",
+      "check": "[实测] 1366 system/api 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 observe/overview 无页面滚动",
+      "check": "[实测] 1366 system/api 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1366 system/api 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1366 system/api 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1366 system/api 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1600 observe/overview 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 observe/overview 无脚本错误",
+      "check": "[实测] 1600 observe/overview 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 observe/overview 无防御性文案",
+      "check": "[实测] 1600 observe/overview 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 observe/network 无页面滚动",
+      "check": "[实测] 1600 observe/overview 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 observe/overview 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 observe/overview 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 observe/overview 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 observe/network 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 observe/network 无脚本错误",
+      "check": "[实测] 1600 observe/network 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 observe/network 无防御性文案",
+      "check": "[实测] 1600 observe/network 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 explain/demand 无页面滚动",
+      "check": "[实测] 1600 observe/network 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 observe/network 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 observe/network 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 observe/network 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 explain/demand 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 explain/demand 无脚本错误",
+      "check": "[实测] 1600 explain/demand 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 explain/demand 无防御性文案",
+      "check": "[实测] 1600 explain/demand 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 explain/platform 无页面滚动",
+      "check": "[实测] 1600 explain/demand 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 explain/demand 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 explain/demand 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 explain/demand 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 explain/platform 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 explain/platform 无脚本错误",
+      "check": "[实测] 1600 explain/platform 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 explain/platform 无防御性文案",
+      "check": "[实测] 1600 explain/platform 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 simulate/scenario 无页面滚动",
+      "check": "[实测] 1600 explain/platform 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 explain/platform 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 explain/platform 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 explain/platform 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 simulate/scenario 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 simulate/scenario 无脚本错误",
+      "check": "[实测] 1600 simulate/scenario 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 simulate/scenario 无防御性文案",
+      "check": "[实测] 1600 simulate/scenario 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 推演台已渲染",
+      "check": "[实测] 1600 simulate/scenario 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1600 simulate/scenario 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1600 simulate/scenario 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1600 simulate/scenario 场景页已渲染",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 六个场景模块",
+      "check": "[实测] 1600 simulate/scenario 六个场景模块",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 五个投影指标",
+      "check": "[实测] 1600 simulate/scenario 五个影响摘要项",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 线路图已绘制",
+      "check": "[实测] 1600 simulate/scenario 无重复 KPI 横条",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 simulate/runs 无页面滚动",
+      "check": "[实测] 1600 simulate/scenario 无线路运行舞台",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1600 simulate/scenario 无页内推演/回放切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1600 simulate/scenario 无页内播放按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1600 simulate/scenario 查看投影与提交推演入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1600 simulate/runs 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 simulate/runs 无脚本错误",
+      "check": "[实测] 1600 simulate/runs 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 simulate/runs 无防御性文案",
+      "check": "[实测] 1600 simulate/runs 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 simulate/diagnostics 无页面滚动",
+      "check": "[实测] 1600 simulate/runs 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 simulate/runs 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 simulate/runs 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 simulate/runs 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 simulate/diagnostics 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 simulate/diagnostics 无脚本错误",
+      "check": "[实测] 1600 simulate/diagnostics 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 simulate/diagnostics 无防御性文案",
+      "check": "[实测] 1600 simulate/diagnostics 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 system/pipeline 无页面滚动",
+      "check": "[实测] 1600 simulate/diagnostics 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 simulate/diagnostics 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1600 simulate/diagnostics 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 simulate/diagnostics 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1600 system/pipeline 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 system/pipeline 无脚本错误",
+      "check": "[实测] 1600 system/pipeline 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 system/pipeline 无防御性文案",
+      "check": "[实测] 1600 system/pipeline 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 system/assets 无页面滚动",
+      "check": "[实测] 1600 system/pipeline 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1600 system/pipeline 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1600 system/pipeline 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1600 system/pipeline 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1600 system/assets 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 system/assets 无脚本错误",
+      "check": "[实测] 1600 system/assets 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 system/assets 无防御性文案",
+      "check": "[实测] 1600 system/assets 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 system/algo 无页面滚动",
+      "check": "[实测] 1600 system/assets 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1600 system/assets 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1600 system/assets 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1600 system/assets 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1600 system/algo 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 system/algo 无脚本错误",
+      "check": "[实测] 1600 system/algo 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 system/algo 无防御性文案",
+      "check": "[实测] 1600 system/algo 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1600 system/api 无页面滚动",
+      "check": "[实测] 1600 system/algo 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1600 system/algo 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1600 system/algo 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1600 system/algo 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1600 system/api 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
     },
     {
-      "check": "1600 system/api 无脚本错误",
+      "check": "[实测] 1600 system/api 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1600 system/api 无防御性文案",
+      "check": "[实测] 1600 system/api 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 observe/overview 无页面滚动",
+      "check": "[实测] 1600 system/api 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1600 system/api 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1600 system/api 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1600 system/api 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1920 observe/overview 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 observe/overview 无脚本错误",
+      "check": "[实测] 1920 observe/overview 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 observe/overview 无防御性文案",
+      "check": "[实测] 1920 observe/overview 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 observe/network 无页面滚动",
+      "check": "[实测] 1920 observe/overview 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 observe/overview 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 observe/overview 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 observe/overview 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 observe/network 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 observe/network 无脚本错误",
+      "check": "[实测] 1920 observe/network 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 observe/network 无防御性文案",
+      "check": "[实测] 1920 observe/network 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 explain/demand 无页面滚动",
+      "check": "[实测] 1920 observe/network 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 observe/network 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 observe/network 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 observe/network 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 explain/demand 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 explain/demand 无脚本错误",
+      "check": "[实测] 1920 explain/demand 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 explain/demand 无防御性文案",
+      "check": "[实测] 1920 explain/demand 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 explain/platform 无页面滚动",
+      "check": "[实测] 1920 explain/demand 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 explain/demand 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 explain/demand 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 explain/demand 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 explain/platform 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 explain/platform 无脚本错误",
+      "check": "[实测] 1920 explain/platform 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 explain/platform 无防御性文案",
+      "check": "[实测] 1920 explain/platform 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 simulate/scenario 无页面滚动",
+      "check": "[实测] 1920 explain/platform 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 explain/platform 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 explain/platform 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 explain/platform 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 simulate/scenario 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 simulate/scenario 无脚本错误",
+      "check": "[实测] 1920 simulate/scenario 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 simulate/scenario 无防御性文案",
+      "check": "[实测] 1920 simulate/scenario 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 推演台已渲染",
+      "check": "[实测] 1920 simulate/scenario 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1920 simulate/scenario 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1920 simulate/scenario 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1920 simulate/scenario 场景页已渲染",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 六个场景模块",
+      "check": "[实测] 1920 simulate/scenario 六个场景模块",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 五个投影指标",
+      "check": "[实测] 1920 simulate/scenario 五个影响摘要项",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 线路图已绘制",
+      "check": "[实测] 1920 simulate/scenario 无重复 KPI 横条",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 simulate/runs 无页面滚动",
+      "check": "[实测] 1920 simulate/scenario 无线路运行舞台",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1920 simulate/scenario 无页内推演/回放切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1920 simulate/scenario 无页内播放按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1920 simulate/scenario 查看投影与提交推演入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1920 simulate/runs 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 simulate/runs 无脚本错误",
+      "check": "[实测] 1920 simulate/runs 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 simulate/runs 无防御性文案",
+      "check": "[实测] 1920 simulate/runs 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 simulate/diagnostics 无页面滚动",
+      "check": "[实测] 1920 simulate/runs 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 simulate/runs 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 simulate/runs 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 simulate/runs 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 simulate/diagnostics 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 simulate/diagnostics 无脚本错误",
+      "check": "[实测] 1920 simulate/diagnostics 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 simulate/diagnostics 无防御性文案",
+      "check": "[实测] 1920 simulate/diagnostics 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 system/pipeline 无页面滚动",
+      "check": "[实测] 1920 simulate/diagnostics 全局结果源可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 simulate/diagnostics 时间轴可见",
+      "ok": true,
+      "detail": "flex"
+    },
+    {
+      "check": "[实测] 1920 simulate/diagnostics 页头源徽标为实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 simulate/diagnostics 结果源控制只激活实测回放",
+      "ok": true,
+      "detail": "['实测回放']"
+    },
+    {
+      "check": "[实测] 1920 system/pipeline 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 system/pipeline 无脚本错误",
+      "check": "[实测] 1920 system/pipeline 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 system/pipeline 无防御性文案",
+      "check": "[实测] 1920 system/pipeline 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 system/assets 无页面滚动",
+      "check": "[实测] 1920 system/pipeline 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1920 system/pipeline 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1920 system/pipeline 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1920 system/pipeline 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1920 system/assets 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 system/assets 无脚本错误",
+      "check": "[实测] 1920 system/assets 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 system/assets 无防御性文案",
+      "check": "[实测] 1920 system/assets 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 system/algo 无页面滚动",
+      "check": "[实测] 1920 system/assets 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1920 system/assets 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1920 system/assets 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1920 system/assets 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1920 system/algo 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 system/algo 无脚本错误",
+      "check": "[实测] 1920 system/algo 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 system/algo 无防御性文案",
+      "check": "[实测] 1920 system/algo 无防御性文案",
       "ok": true,
       "detail": "[]"
     },
     {
-      "check": "1920 system/api 无页面滚动",
+      "check": "[实测] 1920 system/algo 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1920 system/algo 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1920 system/algo 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1920 system/algo 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[实测] 1920 system/api 无页面滚动",
       "ok": true,
       "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
     },
     {
-      "check": "1920 system/api 无脚本错误",
+      "check": "[实测] 1920 system/api 无脚本错误",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "1920 system/api 无防御性文案",
+      "check": "[实测] 1920 system/api 无防御性文案",
       "ok": true,
       "detail": "[]"
+    },
+    {
+      "check": "[实测] 1920 system/api 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1920 system/api 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[实测] 1920 system/api 不显示结果源徽标",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[实测] 1920 system/api 无底部回放/作业切换",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 observe/overview 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 observe/overview 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 observe/overview 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 observe/overview 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1366 observe/overview 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 observe/overview 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 observe/overview 投影聚合总览",
+      "ok": true,
+      "detail": "view=1 kpi=5 panel=4"
+    },
+    {
+      "check": "[投影] 1366 observe/overview 不展示实测车次舞台",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 observe/network 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 observe/network 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 observe/network 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 observe/network 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1366 observe/network 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 observe/network 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 observe/network 能力分层视图",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 explain/demand 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 explain/demand 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 explain/demand 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 explain/demand 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1366 explain/demand 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 explain/demand 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 explain/demand 需求结果随源更新",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 explain/platform 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 explain/platform 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 explain/platform 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 explain/platform 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1366 explain/platform 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 explain/platform 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 explain/platform 能力分层视图",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 simulate/scenario 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 simulate/scenario 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 simulate/scenario 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 simulate/scenario 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1366 simulate/scenario 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1366 simulate/runs 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 simulate/runs 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 simulate/runs 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 simulate/runs 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1366 simulate/runs 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 simulate/runs 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 simulate/runs 对比行随源计算",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "check": "[投影] 1366 simulate/diagnostics 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 simulate/diagnostics 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 simulate/diagnostics 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 simulate/diagnostics 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1366 simulate/diagnostics 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 simulate/diagnostics 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1366 simulate/diagnostics 投影约束与报告",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 system/pipeline 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 system/pipeline 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 system/pipeline 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 system/pipeline 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1366 system/pipeline 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1366 system/assets 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 system/assets 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 system/assets 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 system/assets 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1366 system/assets 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1366 system/algo 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 system/algo 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 system/algo 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 system/algo 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1366 system/algo 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1366 system/api 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[投影] 1366 system/api 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1366 system/api 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1366 system/api 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1366 system/api 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1600 observe/overview 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 observe/overview 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 observe/overview 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 observe/overview 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1600 observe/overview 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 observe/overview 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 observe/overview 投影聚合总览",
+      "ok": true,
+      "detail": "view=1 kpi=5 panel=4"
+    },
+    {
+      "check": "[投影] 1600 observe/overview 不展示实测车次舞台",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 observe/network 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 observe/network 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 observe/network 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 observe/network 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1600 observe/network 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 observe/network 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 observe/network 能力分层视图",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 explain/demand 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 explain/demand 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 explain/demand 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 explain/demand 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1600 explain/demand 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 explain/demand 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 explain/demand 需求结果随源更新",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 explain/platform 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 explain/platform 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 explain/platform 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 explain/platform 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1600 explain/platform 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 explain/platform 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 explain/platform 能力分层视图",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 simulate/scenario 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 simulate/scenario 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 simulate/scenario 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 simulate/scenario 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1600 simulate/scenario 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1600 simulate/runs 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 simulate/runs 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 simulate/runs 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 simulate/runs 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1600 simulate/runs 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 simulate/runs 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 simulate/runs 对比行随源计算",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "check": "[投影] 1600 simulate/diagnostics 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 simulate/diagnostics 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 simulate/diagnostics 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 simulate/diagnostics 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1600 simulate/diagnostics 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 simulate/diagnostics 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1600 simulate/diagnostics 投影约束与报告",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 system/pipeline 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 system/pipeline 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 system/pipeline 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 system/pipeline 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1600 system/pipeline 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1600 system/assets 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 system/assets 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 system/assets 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 system/assets 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1600 system/assets 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1600 system/algo 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 system/algo 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 system/algo 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 system/algo 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1600 system/algo 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1600 system/api 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[投影] 1600 system/api 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1600 system/api 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1600 system/api 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1600 system/api 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1920 observe/overview 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 observe/overview 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 observe/overview 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 observe/overview 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1920 observe/overview 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 observe/overview 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 observe/overview 投影聚合总览",
+      "ok": true,
+      "detail": "view=1 kpi=5 panel=4"
+    },
+    {
+      "check": "[投影] 1920 observe/overview 不展示实测车次舞台",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 observe/network 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 observe/network 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 observe/network 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 observe/network 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1920 observe/network 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 observe/network 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 observe/network 能力分层视图",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 explain/demand 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 explain/demand 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 explain/demand 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 explain/demand 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1920 explain/demand 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 explain/demand 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 explain/demand 需求结果随源更新",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 explain/platform 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 explain/platform 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 explain/platform 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 explain/platform 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1920 explain/platform 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 explain/platform 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 explain/platform 能力分层视图",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 simulate/scenario 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 simulate/scenario 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 simulate/scenario 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 simulate/scenario 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1920 simulate/scenario 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1920 simulate/runs 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 simulate/runs 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 simulate/runs 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 simulate/runs 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1920 simulate/runs 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 simulate/runs 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 simulate/runs 对比行随源计算",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "check": "[投影] 1920 simulate/diagnostics 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 simulate/diagnostics 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 simulate/diagnostics 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 simulate/diagnostics 结果源为场景投影",
+      "ok": true,
+      "detail": "projection"
+    },
+    {
+      "check": "[投影] 1920 simulate/diagnostics 页头源徽标为场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 simulate/diagnostics 结果源控制只激活场景投影",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "[投影] 1920 simulate/diagnostics 投影约束与报告",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 system/pipeline 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 system/pipeline 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 system/pipeline 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 system/pipeline 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1920 system/pipeline 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1920 system/assets 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 system/assets 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 system/assets 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 system/assets 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1920 system/assets 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1920 system/algo 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 system/algo 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 system/algo 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 system/algo 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1920 system/algo 不显示时间轴",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1920 system/api 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[投影] 1920 system/api 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[投影] 1920 system/api 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[投影] 1920 system/api 不显示结果源控制",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "[投影] 1920 system/api 不显示时间轴",
+      "ok": true,
+      "detail": "none"
     },
     {
       "check": "接口声明 33 项参数",
@@ -565,51 +2290,6 @@
       "check": "33 项参数全部在橱窗可达",
       "ok": true,
       "detail": "[]"
-    },
-    {
-      "check": "恢复基线后差异归零",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "数字输入即时联动指标",
-      "ok": true,
-      "detail": "12.72 -> 7.92"
-    },
-    {
-      "check": "变更计数正确",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "check": "滑杆输入更新草稿",
-      "ok": true,
-      "detail": "900"
-    },
-    {
-      "check": "滑杆输入联动指标",
-      "ok": true,
-      "detail": "19.08"
-    },
-    {
-      "check": "切换回放模式",
-      "ok": true,
-      "detail": "回放实测"
-    },
-    {
-      "check": "切换推演模式",
-      "ok": true,
-      "detail": "推演投影"
-    },
-    {
-      "check": "开始推演",
-      "ok": true,
-      "detail": "推演中"
-    },
-    {
-      "check": "暂停推演",
-      "ok": true,
-      "detail": ""
     },
     {
       "check": "打开参数橱窗",
@@ -627,24 +2307,249 @@
       "detail": ""
     },
     {
-      "check": "事件注入显示在时间轴",
+      "check": "恢复基线后差异归零",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "数字输入更新场景草稿",
+      "ok": true,
+      "detail": "9000"
+    },
+    {
+      "check": "数字输入联动影响摘要",
+      "ok": true,
+      "detail": "运输能力 7.92 万客位 基线 12.72 万客位 ▼ -37.7%"
+    },
+    {
+      "check": "变更计数正确",
       "ok": true,
       "detail": "1"
     },
     {
-      "check": "点击车站打开检视器",
+      "check": "滑杆输入更新场景草稿",
+      "ok": true,
+      "detail": "900"
+    },
+    {
+      "check": "滑杆输入联动影响摘要",
+      "ok": true,
+      "detail": "运输能力 19.08 万客位 基线 12.72 万客位 ▲ +50.0%"
+    },
+    {
+      "check": "组合参数写入草稿",
+      "ok": true,
+      "detail": "{'headwayS': 120, 'simSeconds': 9000}"
+    },
+    {
+      "check": "组合参数变更计数",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "check": "影响摘要实时更新",
+      "ok": true,
+      "detail": "平均候车 32.0 s 基线 53.3 s ▼ -40.0%"
+    },
+    {
+      "check": "差异窗列出场景变更",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "双击列车打开检视器",
+      "check": "查看投影切换到总览",
+      "ok": true,
+      "detail": "{'view': 'observe/overview', 'src': 'projection', 't': 9000, 'tmax': 9000, 'hash': '#/observe/overview?t=9000&pause=1&source=projection', 'total': '/ 02:30:00', 'ticks': 9, 'kpis': ['18,707', '32.0', '600', '219', '0'], 'badge': ['场景投影'], 'panels': 4, 'active': ['场景投影'], 'sw': 'flex'}"
+    },
+    {
+      "check": "URL 记录场景投影",
+      "ok": true,
+      "detail": "#/observe/overview?t=9000&pause=1&source=projection"
+    },
+    {
+      "check": "投影时间范围夹紧到场景时长",
+      "ok": true,
+      "detail": "(9000, 9000)"
+    },
+    {
+      "check": "时间轴总时长随结果源切换",
+      "ok": true,
+      "detail": "/ 02:30:00 ticks=9"
+    },
+    {
+      "check": "总览页源徽标与全局控件一致",
+      "ok": true,
+      "detail": "(['场景投影'], ['场景投影'])"
+    },
+    {
+      "check": "投影总览使用场景投影指标",
+      "ok": true,
+      "detail": "['18,707', '32.0', '600', '219', '0']"
+    },
+    {
+      "check": "切换回实测回放",
+      "ok": true,
+      "detail": "{'src': 'actual', 'view': 'observe/overview', 'badge': ['实测回放'], 'total': '/ 04:01:40', 'hash': '#/observe/overview?t=9000&pause=1', 'projViews': 0, 'active': ['实测回放']}"
+    },
+    {
+      "check": "总览恢复实测舞台与时间范围",
+      "ok": true,
+      "detail": "proj=0 total=/ 04:01:40"
+    },
+    {
+      "check": "切换实测后 URL 清理 source",
+      "ok": true,
+      "detail": "#/observe/overview?t=9000&pause=1"
+    },
+    {
+      "check": "结果源可切回场景投影",
       "ok": true,
       "detail": ""
     },
     {
-      "check": "点击趋势带定位时间",
+      "check": "投影客流结果按源重算",
       "ok": true,
-      "detail": "7250"
+      "detail": "['已离站 18,707 人 99.9% 总乘客', '列车中 19 人 0.1% 总乘客']"
+    },
+    {
+      "check": "投影需求完成率与总乘客一致",
+      "ok": true,
+      "detail": "总乘客\n18,726\n完成率\n99.9%\n弃乘率\n0.0%"
+    },
+    {
+      "check": "投影线网保留聚合层与下一步",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "投影站台保留聚合层与下一步",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "投影方案对比使用当前结果源",
+      "ok": true,
+      "detail": "{'badge': ['场景投影'], 'rows': [{'key': 'totalDeparted', 'current': 18707, 'baseline': 29907, 'delta': -11200}, {'key': 'totalAbandoned', 'current': 0, 'baseline': 0, 'delta': 0}, {'key': 'averageWaitTime', 'current': 31.979999999999997, 'baseline': 53.3, 'delta': -21.32}, {'key': 'averageTravelTime', 'current': 1208.12, 'baseline': 1208.12, 'delta': 0}, {'key': 'peakOnboard', 'current': 600, 'baseline': 600, 'delta': 0}, {'key': 'trainCount', 'current': 219, 'baseline': 212, 'delta': 7}], 'dbRows': 6, 'baseline': '基线 · 2026-10-30 13:40'}"
+    },
+    {
+      "check": "投影对比当前值等于投影指标",
+      "ok": true,
+      "detail": "[{'key': 'totalDeparted', 'current': 18707, 'baseline': 29907, 'delta': -11200}, {'key': 'totalAbandoned', 'current': 0, 'baseline': 0, 'delta': 0}]"
+    },
+    {
+      "check": "保存当前投影为本地基线",
+      "ok": true,
+      "detail": "投影基线 · 冒烟"
+    },
+    {
+      "check": "投影与自身基线差值归零",
+      "ok": true,
+      "detail": "[0, 0, 0, 0, 0, 0]"
+    },
+    {
+      "check": "本地投影基线进入下拉列表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "投影对比可切换服务端基线",
+      "ok": true,
+      "detail": "[['totalDeparted', 18707, 29907], ['totalAbandoned', 0, 0]]"
+    },
+    {
+      "check": "对比页切换结果源后重算",
+      "ok": true,
+      "detail": "[['totalDeparted', 29907], ['totalAbandoned', 0]]"
+    },
+    {
+      "check": "投影诊断展示 7 类约束与报告摘要",
+      "ok": true,
+      "detail": "{'items': 7, 'report': 'SCENARIO\\n场景参数\\n3 行\\nPROJECTION\\n场景投影指标\\n6 行\\nCONSTRAINTS\\n约束摘要\\n7 行', 'counts': {'ok': 7, 'medium': 0, 'high': 0, 'na': 0, 'nodata': 0}, 'badge': ['场景投影']}"
+    },
+    {
+      "check": "投影诊断报告按场景分组",
+      "ok": true,
+      "detail": "SCENARIO 场景参数 3 行 PROJECTION 场景投影指标 6 行 CONSTRAINTS 约束摘要 7 行"
+    },
+    {
+      "check": "诊断页源徽标一致",
+      "ok": true,
+      "detail": "['场景投影']"
+    },
+    {
+      "check": "约束检视器提供去场景调整入口",
+      "ok": true,
+      "detail": "{'open': True, 'toScene': 1}"
+    },
+    {
+      "check": "诊断建议回场景草稿",
+      "ok": true,
+      "detail": "simulate/scenario"
+    },
+    {
+      "check": "场景可注入中断事件",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "投影诊断响应场景异常事件",
+      "ok": true,
+      "detail": "{'counts': {'ok': 5, 'medium': 1, 'high': 1, 'na': 0, 'nodata': 0}, 'c4': 'C4 · 服务中断/异常事件 已配置 1 起异常事件 中等'}"
+    },
+    {
+      "check": "任务面板可从全局入口打开",
+      "ok": true,
+      "detail": "作业 无运行作业 未发起 中止 载入结果 日志 去场景提交"
+    },
+    {
+      "check": "任务面板已脱离时间轴与模式开关",
+      "ok": true,
+      "detail": "{'open': True, 'text': '作业\\n无运行作业\\n未发起\\n中止\\n载入结果\\n日志\\n去场景提交', 'inTransport': 0, 'consoleMode': 0}"
+    },
+    {
+      "check": "任务面板可关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "场景提交推演入口",
+      "ok": true,
+      "detail": "提交推演 PIPELINE"
+    },
+    {
+      "check": "提交参数携带场景差异",
+      "ok": true,
+      "detail": "{'simSeconds': 9000, 'headwayPlan': '0:120', 'interruption': 'offline:7250:1004'}"
+    },
+    {
+      "check": "异常事件映射为引擎扰动参数",
+      "ok": true,
+      "detail": "offline:7250:1004"
+    },
+    {
+      "check": "提交确认可取消",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "场景导出文件名",
+      "ok": true,
+      "detail": "orbit-scenario.json"
+    },
+    {
+      "check": "导出场景包含结果源与全部参数",
+      "ok": true,
+      "detail": "src=projection values=43"
+    },
+    {
+      "check": "场景导入恢复草稿",
+      "ok": true,
+      "detail": "{'simSeconds': 9000, 'headwayS': 120, 'formation': 900}"
+    },
+    {
+      "check": "导入后影响摘要更新",
+      "ok": true,
+      "detail": "运输能力 19.71 万客位 基线 12.72 万客位 ▲ +55.0%"
     },
     {
       "check": "倍速滑杆切换档位",
@@ -657,27 +2562,57 @@
       "detail": "T+02:00:50"
     },
     {
-      "check": "场景导出",
+      "check": "时间轴点击定位并暂停",
       "ok": true,
-      "detail": "orbit-scenario.json"
+      "detail": "9000->7250"
     },
     {
-      "check": "保存倍速后新标签页保持推演台路由",
+      "check": "旧路由 sim/params 兼容",
       "ok": true,
-      "detail": "{'b': 'simulate', 'l': 'scenario', 'hash': '#/simulate/scenario?t=1200&pause=1'}"
+      "detail": ""
     },
     {
-      "check": "推演台无防御性文案",
+      "check": "旧路由 run/wall 兼容",
       "ok": true,
-      "detail": "[]"
+      "detail": ""
+    },
+    {
+      "check": "旧路由 data/pipeline 兼容",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "URL source=projection 可直达",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "结果源在新标签页保持",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "URL source=actual 可直达",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "旧 mode=job 链接兼容为任务面板",
+      "ok": true,
+      "detail": ""
     },
     {
       "check": "交互过程无脚本错误",
       "ok": true,
       "detail": ""
+    },
+    {
+      "check": "交互末尾可见文本无防御性文案",
+      "ok": true,
+      "detail": "[]"
     }
   ],
-  "total": 135,
-  "passed": 135,
+  "total": 522,
+  "passed": 522,
   "failed": 0
 }
