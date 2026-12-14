@@ -1,0 +1,683 @@
+{
+  "base": "http://127.0.0.1:5010",
+  "checks": [
+    {
+      "check": "1366 observe/overview 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 observe/overview 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 observe/overview 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1366 observe/network 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 observe/network 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 observe/network 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1366 explain/demand 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 explain/demand 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 explain/demand 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1366 explain/platform 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 explain/platform 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 explain/platform 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1366 simulate/scenario 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 simulate/scenario 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 simulate/scenario 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1366 推演台已渲染",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 六个场景模块",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 五个投影指标",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 线路图已绘制",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 simulate/runs 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 simulate/runs 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 simulate/runs 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1366 simulate/diagnostics 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 simulate/diagnostics 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 simulate/diagnostics 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1366 system/pipeline 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 system/pipeline 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 system/pipeline 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1366 system/assets 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 system/assets 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 system/assets 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1366 system/algo 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 system/algo 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 system/algo 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1366 system/api 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "1366 system/api 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1366 system/api 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 observe/overview 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 observe/overview 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 observe/overview 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 observe/network 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 observe/network 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 observe/network 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 explain/demand 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 explain/demand 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 explain/demand 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 explain/platform 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 explain/platform 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 explain/platform 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 simulate/scenario 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 simulate/scenario 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 simulate/scenario 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 推演台已渲染",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 六个场景模块",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 五个投影指标",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 线路图已绘制",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 simulate/runs 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 simulate/runs 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 simulate/runs 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 simulate/diagnostics 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 simulate/diagnostics 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 simulate/diagnostics 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 system/pipeline 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 system/pipeline 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 system/pipeline 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 system/assets 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 system/assets 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 system/assets 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 system/algo 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 system/algo 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 system/algo 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1600 system/api 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "1600 system/api 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1600 system/api 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 observe/overview 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 observe/overview 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 observe/overview 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 observe/network 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 observe/network 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 observe/network 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 explain/demand 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 explain/demand 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 explain/demand 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 explain/platform 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 explain/platform 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 explain/platform 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 simulate/scenario 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 simulate/scenario 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 simulate/scenario 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 推演台已渲染",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 六个场景模块",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 五个投影指标",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 线路图已绘制",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 simulate/runs 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 simulate/runs 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 simulate/runs 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 simulate/diagnostics 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 simulate/diagnostics 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 simulate/diagnostics 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 system/pipeline 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 system/pipeline 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 system/pipeline 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 system/assets 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 system/assets 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 system/assets 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 system/algo 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 system/algo 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 system/algo 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "1920 system/api 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "1920 system/api 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "1920 system/api 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "接口声明 33 项参数",
+      "ok": true,
+      "detail": "count=33"
+    },
+    {
+      "check": "33 项参数全部在橱窗可达",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "恢复基线后差异归零",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "数字输入即时联动指标",
+      "ok": true,
+      "detail": "12.72 -> 7.92"
+    },
+    {
+      "check": "变更计数正确",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "滑杆输入更新草稿",
+      "ok": true,
+      "detail": "900"
+    },
+    {
+      "check": "滑杆输入联动指标",
+      "ok": true,
+      "detail": "19.08"
+    },
+    {
+      "check": "切换回放模式",
+      "ok": true,
+      "detail": "回放实测"
+    },
+    {
+      "check": "切换推演模式",
+      "ok": true,
+      "detail": "推演投影"
+    },
+    {
+      "check": "开始推演",
+      "ok": true,
+      "detail": "推演中"
+    },
+    {
+      "check": "暂停推演",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "打开参数橱窗",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "橱窗可拖动",
+      "ok": true,
+      "detail": "translate(40px, 36px)"
+    },
+    {
+      "check": "Esc 关闭橱窗",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "事件注入显示在时间轴",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "check": "点击车站打开检视器",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "双击列车打开检视器",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "点击趋势带定位时间",
+      "ok": true,
+      "detail": "7250"
+    },
+    {
+      "check": "倍速滑杆切换档位",
+      "ok": true,
+      "detail": "20×"
+    },
+    {
+      "check": "时间轴悬停显示时刻",
+      "ok": true,
+      "detail": "T+02:00:50"
+    },
+    {
+      "check": "场景导出",
+      "ok": true,
+      "detail": "orbit-scenario.json"
+    },
+    {
+      "check": "保存倍速后新标签页保持推演台路由",
+      "ok": true,
+      "detail": "{'b': 'simulate', 'l': 'scenario', 'hash': '#/simulate/scenario?t=1200&pause=1'}"
+    },
+    {
+      "check": "推演台无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "交互过程无脚本错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "total": 135,
+  "passed": 135,
+  "failed": 0
+}
