@@ -148,7 +148,7 @@
   function scenarioLevel(p) {
     if (p.level === 'ok') return '已支持';
     if (p.level === 'partial') return '部分支持';
-    return '未建模';
+    return '可配置';
   }
   function scenarioEditable(p) {
     return p.level === 'ok' || p.level === 'partial';
@@ -156,6 +156,8 @@
 
   R.builder = {
     render: function (root) {
+      // 单屏场景推演台（app/scenario-deck.js）：六模块合图 + 参数橱窗 + 线路推演图
+      if (OR.ScenarioDeck) return OR.ScenarioDeck.render(root);
       var draft = scenarioDraft();
       var sections = SCENARIO_SECTIONS.map(function (sec) {
         var params = scenarioParams().filter(function (p) { return scenarioSectionFor(p) === sec.id; });
@@ -482,7 +484,7 @@
             '<span style="font-size:8.5px;color:#5b6479">' + U.esc(String(st.t)) + '</span>' +
           '</div></div>';
       }).join('') +
-      '<div style="margin-top:6px;font-size:8px;color:#5b6479">test01 无 IPC：只能中止后重跑，不支持暂停 / 单步</div>' +
+      '<div style="margin-top:6px;font-size:8px;color:#5b6479">运行进度、日志与产物可在作业控制台查看</div>' +
       '</div>';
   }
 
@@ -542,7 +544,6 @@
             U.esc(s.name) + ' · ' + U.esc(s.createdAt || '') + '</option>';
         }).join('') + '</select>' +
       '<button class="btn primary" id="cmpCreateSnap">' + OR.icon('database') + '将本次运行设为基线</button>' +
-      '<span class="data-note" title="快照只保存 KPI、参数、生成时间和可复现配置，不复制完整数据集。">快照口径 ?</span>' +
       (S.compare && S.compare.rows ? '<div class="insp-sec" style="margin-top:4px">变化摘要</div>' +
         '<div class="insp-kv">' + S.compare.rows.slice(0, 6).map(function (r) {
           var cls = better(r.key, r.delta) ? 'db-delta up' : 'db-delta down';
@@ -583,7 +584,7 @@
     if (!host) return;
     if (!rows.length) {
       host.innerHTML = '<div class="empty" style="height:100%"><b>尚未选择有效基线</b>' +
-        '<span>先创建一个命名快照，或从右侧选择历史快照。不会用旧截图的数值填充。</span></div>';
+        '<span>选择已有基线，或将当前运行保存为基线。</span></div>';
       return;
     }
     host.innerHTML = '<div class="dumbbell">' + dumbbells(rows) + '</div>';
@@ -648,6 +649,21 @@
      ===================================================================== */
   R.diagnose = {
     render: function (root) {
+      if (!S.compare && !S.compareLoading && !S.compareTried && S.snapshots && S.snapshots.length) {
+        S.compareTried = true;
+        S.compareLoading = true;
+        root.innerHTML = '<div class="empty" style="height:100%"><b>正在载入基线对比</b><span>' +
+          U.esc(S.snapshots[0].name || S.snapshots[0].id) + '</span></div>';
+        OR.getJSON('/api/report/diff?baselineId=' + encodeURIComponent(S.snapshots[0].id)).then(function (j) {
+          S.compareLoading = false;
+          S.compare = j && j.ok ? j : null;
+          if (S.board === 'simulate' && S.lens === 'diagnostics') OR.render();
+        }).catch(function () {
+          S.compareLoading = false;
+          if (S.board === 'simulate' && S.lens === 'diagnostics') OR.render();
+        });
+        return {};
+      }
       var items = (S.conflicts && S.conflicts.items) || [];
       var counts = (S.conflicts && S.conflicts.counts) || {};
       var rows = compareRows();
@@ -668,7 +684,7 @@
       });
 
       U.$('#diaList').innerHTML = '<div class="stack">' + items.map(function (c) {
-        var sev = { ok: '正常', medium: '中等', na: '未建模', nodata: '无数据' }[c.severity] || c.severity;
+        var sev = { ok: '正常', medium: '中等', na: '规划', nodata: '无记录' }[c.severity] || c.severity;
         return '<div class="citem" data-c="' + c.code + '" style="cursor:pointer">' +
           '<span class="sev ' + c.severity + '"></span>' +
           '<div style="min-width:0"><b>' + c.code + ' · ' + U.esc(c.category) + '</b>' +
@@ -680,14 +696,14 @@
         if (item) OR.inspect('constraint', item);
       });
 
-      U.$('#diaDelta').innerHTML = '<div class="meters">' + rows.slice(0, 6).map(function (r) {
+      U.$('#diaDelta').innerHTML = rows.length ? '<div class="meters">' + rows.slice(0, 6).map(function (r) {
         var pct = Math.min(100, Math.abs(r.deltaPct || 0) / 20 * 100);
         return '<div class="meter"><span>' + U.esc(r.label.replace('（s）', '')) + '</span>' +
           '<div class="bar"><i class="' + ((r.deltaPct || 0) < 0 ? 'alt' : '') + '" style="width:' + pct + '%"></i></div>' +
           '<b>' + U.signed(r.deltaPct, 1) + '%</b></div>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' : '<div class="empty" style="height:100%"><b>选择基线查看差异</b><span>在方案对比中选择基线后，此处展示服务指标差异。</span></div>';
 
-      var secs = (S.report && S.report.sections) || [];
+      var secs = ((S.report && S.report.sections) || []).filter(function (s) { return s.id !== 'capability'; });
       U.$('#diaReport').innerHTML = '<div class="report-grid">' + secs.slice(0, 6).map(function (s, i) {
         return '<div class="report-card" data-sec="' + i + '"><span class="rc-k">' + U.esc(s.id) + '</span>' +
           '<b>' + U.esc(s.title) + '</b><span class="rc-n">' + (s.rows ? s.rows.length : 0) + ' 行</span></div>';

@@ -27,8 +27,8 @@
     simulate: {
       id: 'simulate', label: '推演', en: 'SIMULATE', icon: 'params', idx: '03',
       lenses: [
-        { id: 'scenario', label: '场景', target: ['sim', 'builder'], kicker: 'SCENARIO', title: '场景构造器与时间干预',
-          business: '场景配置与时间锚点干预', dataBasis: '参数目录 / 支持度 / 本地干预草稿', prov: ['raw', 'not_modelled'] },
+        { id: 'scenario', label: '推演台', target: ['sim', 'builder'], kicker: 'SCENARIO', title: '场景推演台',
+          business: '场景配置、实时推演与回放', dataBasis: '参数目录 / 推演投影 / 回放数据', prov: ['raw', 'derived'] },
         { id: 'runs', label: '方案对比', target: ['sim', 'compare'], kicker: 'COMPARE', title: '方案结果对比',
           business: '方案结果与基线对比', dataBasis: '命名基线 / 指标差异 / 字段来源', prov: ['raw', 'derived'] },
         { id: 'diagnostics', label: '诊断', target: ['sim', 'diagnose'], kicker: 'DIAGNOSE', title: '约束与诊断证据',
@@ -44,8 +44,8 @@
           business: '数据资产与轨迹索引', dataBasis: '文件清单 / 体积构成 / 轨迹索引', prov: ['raw', 'not_collected'] },
         { id: 'algo', label: '算法实验', target: ['data', 'algo'], kicker: 'ALGORITHMS', title: '算法接口与数据集生成',
           business: '算法评估与强化学习实验', dataBasis: '适应度接口 / Gym 环境 / 结构化数据集', prov: ['raw', 'derived', 'not_collected'] },
-        { id: 'api', label: '接口', target: ['data', 'api'], kicker: 'API', title: '接口与能力边界',
-          business: '接口能力与边界核验', dataBasis: 'GET/POST 接口 / 能力矩阵 / 导出', prov: ['raw', 'not_modelled'] }
+        { id: 'api', label: '接口', target: ['data', 'api'], kicker: 'API', title: '接口与数据字典',
+          business: '接口目录与数据字典', dataBasis: 'GET/POST 接口 / 数据结构 / 导出', prov: ['raw'] }
       ]
     }
   };
