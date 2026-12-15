@@ -9,6 +9,10 @@
   · 查看投影 / 提交推演 / 任务面板 / 旧路由兼容；
   · 方案对比（含本地投影基线）、诊断（含投影约束）。
 
+v5 适配说明（2026-12-15 后续修改）：
+  · 编组定员已从首屏主控件移入参数橱窗，本脚本改为打开橱窗后设置；
+  · 投影对比默认基线为同源「场景基线 · 数据集零点」，不再把实测基线混入投影对比。
+
 前置：本地 ORBIT 已启动（默认 http://127.0.0.1:5010）
 用法：python tools/orbit_v4_smoke.py
 依赖：playwright（使用系统 Edge；找不到时回退到 Playwright 自带 Chromium）
@@ -319,14 +323,18 @@ def main():
         failures += 0 if check("7.92" in st["impact"][1], "数字输入联动影响摘要", results, st["impact"][1]) else 1
         failures += 0 if check(st["diff"] == "1", "变更计数正确", results, st["diff"]) else 1
 
-        # 滑杆输入联动影响摘要（定员 -> 运输能力）
+        # 滑杆输入联动影响摘要（定员 -> 运输能力；v5 起编组定员位于参数橱窗）
         page.locator("#sdReset").click()
+        page.wait_for_timeout(280)
+        page.locator('[data-sd-mod="formation"] [data-sd-open="formation"]').first.click()
         page.wait_for_timeout(280)
         set_control(page, "formation", "range", 900)
         page.wait_for_timeout(420)
         st = scenario_state(page)
         failures += 0 if check(st["values"]["formation"] == 900, "滑杆输入更新场景草稿", results, str(st["values"]["formation"])) else 1
         failures += 0 if check("19.08" in st["impact"][1], "滑杆输入联动影响摘要", results, st["impact"][1]) else 1
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(220)
         page.locator("#sdReset").click()
         page.wait_for_timeout(280)
 
@@ -462,10 +470,10 @@ def main():
             page.select_option("#cmpBaselineSel", server_val)
             page.wait_for_timeout(700)
             after_sel = page.evaluate("() => (OR.S.compare && OR.S.compare.rows || []).map(r => [r.key, r.current, r.baseline])")
-            failures += 0 if check(after_sel and after_sel[0] == ["totalDeparted", 18707, 29907], "投影对比可切换服务端基线", results, str(after_sel[:2])) else 1
+            failures += 0 if check(after_sel and after_sel[0] == ["totalDeparted", 18707, 29907], "投影对比可切换默认场景基线", results, str(after_sel[:2])) else 1
             page.screenshot(path=str(OUT / "v4_projection_compare_1366.png"))
         else:
-            failures += fail(results, "投影对比可切换服务端基线", "no server baseline")
+            failures += fail(results, "投影对比可切换默认场景基线", "no projection baseline")
 
         # 在对比页切回实测，再切回投影
         page.locator('#resultSourceSwitch [data-result-source="actual"]').click()

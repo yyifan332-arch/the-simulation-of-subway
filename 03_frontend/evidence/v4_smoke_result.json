@@ -2429,7 +2429,7 @@
     {
       "check": "投影方案对比使用当前结果源",
       "ok": true,
-      "detail": "{'badge': ['场景投影'], 'rows': [{'key': 'totalDeparted', 'current': 18707, 'baseline': 29907, 'delta': -11200}, {'key': 'totalAbandoned', 'current': 0, 'baseline': 0, 'delta': 0}, {'key': 'averageWaitTime', 'current': 31.979999999999997, 'baseline': 53.3, 'delta': -21.32}, {'key': 'averageTravelTime', 'current': 1208.12, 'baseline': 1208.12, 'delta': 0}, {'key': 'peakOnboard', 'current': 600, 'baseline': 600, 'delta': 0}, {'key': 'trainCount', 'current': 219, 'baseline': 212, 'delta': 7}], 'dbRows': 6, 'baseline': '基线 · 2026-10-30 13:40'}"
+      "detail": "{'badge': ['场景投影'], 'rows': [{'key': 'totalDeparted', 'current': 18707, 'baseline': 29907, 'delta': -11200}, {'key': 'totalAbandoned', 'current': 0, 'baseline': 0, 'delta': 0}, {'key': 'averageWaitTime', 'current': 31.979999999999997, 'baseline': 53.3, 'delta': -21.32}, {'key': 'averageTravelTime', 'current': 1208.12, 'baseline': 1208.12, 'delta': 0}, {'key': 'peakOnboard', 'current': 600, 'baseline': 600, 'delta': 0}, {'key': 'trainCount', 'current': 219, 'baseline': 212, 'delta': 7}], 'dbRows': 6, 'baseline': '场景基线 · 数据集零点'}"
     },
     {
       "check": "投影对比当前值等于投影指标",
@@ -2452,7 +2452,7 @@
       "detail": ""
     },
     {
-      "check": "投影对比可切换服务端基线",
+      "check": "投影对比可切换默认场景基线",
       "ok": true,
       "detail": "[['totalDeparted', 18707, 29907], ['totalAbandoned', 0, 0]]"
     },
@@ -2494,7 +2494,7 @@
     {
       "check": "投影诊断响应场景异常事件",
       "ok": true,
-      "detail": "{'counts': {'ok': 5, 'medium': 1, 'high': 1, 'na': 0, 'nodata': 0}, 'c4': 'C4 · 服务中断/异常事件 已配置 1 起异常事件 中等'}"
+      "detail": "{'counts': {'ok': 5, 'medium': 1, 'high': 1, 'na': 0, 'nodata': 0}, 'c4': 'C4 · 服务中断/异常事件 投影估算 已配置 1 起异常事件 中等'}"
     },
     {
       "check": "任务面板可从全局入口打开",

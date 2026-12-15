@@ -1,0 +1,1285 @@
+{
+  "suite": "orbit_v5_smoke",
+  "generatedAt": "2026-12-15",
+  "base": "http://127.0.0.1:5010",
+  "total": 255,
+  "passed": 255,
+  "failed": 0,
+  "results": [
+    {
+      "check": "四类任务入口齐备",
+      "ok": true,
+      "detail": "['仿真控制', '行车组织', '线路与事件条件', '客流需求']"
+    },
+    {
+      "check": "场景首屏保留六模块与影响摘要",
+      "ok": true,
+      "detail": "mods=6 impact=5"
+    },
+    {
+      "check": "首屏主控件收敛为五项",
+      "ok": true,
+      "detail": "['headwayS', 'interruption', 'simSeconds', 'stageSeconds', 'turnback']"
+    },
+    {
+      "check": "估算/预留/复杂参数退出首屏主控件",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "首屏显示执行状态摘要",
+      "ok": true,
+      "detail": "6 个控制面 · 12 实跑 · 5 估算 · 16 输入/预留"
+    },
+    {
+      "check": "首屏控件带执行状态标签",
+      "ok": true,
+      "detail": "['估算', '前端校核', '实跑']"
+    },
+    {
+      "check": "场景首屏无旧 KPI 与旧回放条",
+      "ok": true,
+      "detail": "kpi=0 action=动作时间条\n暂无动作"
+    },
+    {
+      "check": "首屏提供两处调整列车入口",
+      "ok": true,
+      "detail": "['调整列车', '调整列车\\n停运 / 改起终点 / 前后加开\\n›']"
+    },
+    {
+      "check": "任务栏在 1366 宽度内完整显示",
+      "ok": true,
+      "detail": "{'sw': 956, 'cw': 956, 'right': 1041, 'boardRight': 1042}"
+    },
+    {
+      "check": "[首屏] 1366 场景 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[首屏] 1366 场景 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[首屏] 1366 场景 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "首屏无旧推断式冲突文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "任务 control 高亮/降级对应模块",
+      "ok": true,
+      "detail": "{'active': ['control'], 'hit': ['control'], 'dim': ['line', 'express', 'formation', 'disturb', 'resolve'], 'win': '仿真控制 · 参数橱窗', 'focus': ['simSeconds', 'stageSeconds', 'traceFrom', 'traceTo'], 'task': '任务定位\\n仿真控制\\n推演时长、阶段时长、轨迹窗口', 'masks': 1, 'controls': 5}"
+    },
+    {
+      "check": "任务 control 打开对应橱窗",
+      "ok": true,
+      "detail": "仿真控制 · 参数橱窗"
+    },
+    {
+      "check": "任务 control 聚焦典型参数",
+      "ok": true,
+      "detail": "['simSeconds', 'stageSeconds', 'traceFrom', 'traceTo']"
+    },
+    {
+      "check": "任务 control 不产生第二套首屏控件",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "check": "任务 control 可关闭并清除定位",
+      "ok": true,
+      "detail": "{'active': 0, 'hit': 0, 'win': 0}"
+    },
+    {
+      "check": "任务 conditions 高亮/降级对应模块",
+      "ok": true,
+      "detail": "{'active': ['conditions'], 'hit': ['line', 'disturb', 'resolve'], 'dim': ['control', 'express', 'formation'], 'win': '扰动与异常 · 参数橱窗', 'focus': ['sectionCapacityDrop', 'interruption', 'skipAndEvacuate'], 'task': '任务定位\\n线路与事件条件\\n线路条件、区段/事件注入与静态校核', 'masks': 1, 'controls': 5}"
+    },
+    {
+      "check": "任务 conditions 打开对应橱窗",
+      "ok": true,
+      "detail": "扰动与异常 · 参数橱窗"
+    },
+    {
+      "check": "任务 conditions 聚焦典型参数",
+      "ok": true,
+      "detail": "['sectionCapacityDrop', 'interruption', 'skipAndEvacuate']"
+    },
+    {
+      "check": "任务 conditions 不产生第二套首屏控件",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "check": "任务 conditions 可关闭并清除定位",
+      "ok": true,
+      "detail": "{'active': 0, 'hit': 0, 'win': 0}"
+    },
+    {
+      "check": "任务 demand 高亮/降级对应模块",
+      "ok": true,
+      "detail": "{'active': ['demand'], 'hit': ['disturb'], 'dim': ['control', 'line', 'express', 'formation', 'resolve'], 'win': '扰动与异常 · 参数橱窗', 'focus': ['arrivalDist', 'demandMode', 'walkJitter', 'walkSeed', 'walkSlowRatio', 'walkSlowFactor', 'entranceWalkSec', 'entranceWalkSpreadSec', 'walkTimeJitter', 'boardingChoice', 'walkDist'], 'task': '任务定位\\n客流需求\\n客流来源、到达分布与走行输入', 'masks': 1, 'controls': 5}"
+    },
+    {
+      "check": "任务 demand 打开对应橱窗",
+      "ok": true,
+      "detail": "扰动与异常 · 参数橱窗"
+    },
+    {
+      "check": "任务 demand 聚焦典型参数",
+      "ok": true,
+      "detail": "['arrivalDist', 'demandMode', 'walkJitter', 'walkSeed', 'walkSlowRatio', 'walkSlowFactor', 'entranceWalkSec', 'entranceWalkSpreadSec', 'walkTimeJitter', 'boardingChoice', 'walkDist']"
+    },
+    {
+      "check": "任务 demand 不产生第二套首屏控件",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "check": "任务 demand 可关闭并清除定位",
+      "ok": true,
+      "detail": "{'active': 0, 'hit': 0, 'win': 0}"
+    },
+    {
+      "check": "行车组织任务在未选车时只展示候选车",
+      "ok": true,
+      "detail": "{'active': ['operation'], 'drawer': True, 'picks': 3, 'types': 0, 'forms': 0}"
+    },
+    {
+      "check": "关闭列车抽屉后任务高亮复位",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "33 项声明参数在橱窗中可达",
+      "ok": true,
+      "detail": "declared=33 rows=43"
+    },
+    {
+      "check": "接口参数全部可定位",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "每个参数行带且仅带一个执行标签",
+      "ok": true,
+      "detail": "[('control', 5, 5), ('line', 8, 8), ('express', 2, 2), ('formation', 5, 5), ('disturb', 21, 21), ('resolve', 2, 2)]"
+    },
+    {
+      "check": "执行标签覆盖五类状态",
+      "ok": true,
+      "detail": "['估算', '前端校核', '实跑', '输入项', '预留']"
+    },
+    {
+      "check": "仿真参数进入 runParams",
+      "ok": true,
+      "detail": "{'simSeconds': 9000, 'expressRatio': 10, 'interruption': 'offline:7250:1004'}"
+    },
+    {
+      "check": "估算/预留参数不进入 runParams",
+      "ok": true,
+      "detail": "{}"
+    },
+    {
+      "check": "执行统计 12 实跑 / 5 估算 / 33 项",
+      "ok": true,
+      "detail": "{'simulation': 12, 'estimate': 5, 'none': 16, 'input': 3, 'reserved': 13, 'frontend': 0, 'total': 33}"
+    },
+    {
+      "check": "冲突校核标为前端校核",
+      "ok": true,
+      "detail": "estimate/前端校核"
+    },
+    {
+      "check": "恢复基线清除差异",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "深链打开场景并预选列车",
+      "ok": true,
+      "detail": "{'focus': 2012, 'open': True, 'title': '#2012 · 下行', 'chain': '运行链\\n按图定接续推断', 'hash': '#/simulate/scenario?t=1200&pause=1&train=2012', 'types': [{'t': '停运', 'd': False}, {'t': '改起终点', 'd': False}, {'t': '前后加开', 'd': False}, {'t': '提前折返\\n待实跑', 'd': True}, {'t': '清客\\n待实跑', 'd': True}], 'nav': ['◀ 上一列 #1018', '下一列 #1019 ▶']}"
+    },
+    {
+      "check": "深链保留车次且标识接续来源",
+      "ok": true,
+      "detail": "运行链\n按图定接续推断 | #/simulate/scenario?t=1200&pause=1&train=2012"
+    },
+    {
+      "check": "未接入的动作保持待实跑禁用",
+      "ok": true,
+      "detail": "[{'t': '停运', 'd': False}, {'t': '改起终点', 'd': False}, {'t': '前后加开', 'd': False}, {'t': '提前折返\\n待实跑', 'd': True}, {'t': '清客\\n待实跑', 'd': True}]"
+    },
+    {
+      "check": "提供上一列/下一列相邻车",
+      "ok": true,
+      "detail": "['◀ 上一列 #1018', '下一列 #1019 ▶']"
+    },
+    {
+      "check": "停运超出车次终到时刻被校验拦截",
+      "ok": true,
+      "detail": "生效时刻需不晚于该车次终到时刻 T+01:03:58"
+    },
+    {
+      "check": "停运动作加入场景",
+      "ok": true,
+      "detail": "[{'id': 'act-001', 'type': 'stop', 'service': 2012, 'at': 1500}]"
+    },
+    {
+      "check": "动作计入差异、时间条与动作清单",
+      "ok": true,
+      "detail": "{'actions': [{'id': 'act-001', 'type': 'stop', 'service': 2012, 'at': 1500}], 'errors': '', 'diff': '1', 'stat': '1 项变更', 'actionline': '动作时间条\\n1 项', 'markers': 1, 'listRows': 1, 'impact': ['列车动作 · 停运 停运 #2012 · T+00:25:00'], 'hash': '#/simulate/scenario?t=1200&pause=1&train=2012'}"
+    },
+    {
+      "check": "改起终点未变化被校验拦截",
+      "ok": true,
+      "detail": "起终点与原车次相同"
+    },
+    {
+      "check": "改起终点动作写入起终点与时刻",
+      "ok": true,
+      "detail": "[{'id': 'act-002', 'type': 'reroute', 'service': 2012, 'origin': 23, 'destination': 12, 'at': 1500}]"
+    },
+    {
+      "check": "前后加开绑定参照车次",
+      "ok": true,
+      "detail": "参照 #2012 · 出发 T+00:12:24"
+    },
+    {
+      "check": "前后加开各生成一条动作",
+      "ok": true,
+      "detail": "[{'id': 'act-003', 'type': 'add', 'referenceService': 2012, 'position': 'after', 'newService': 2104, 'origin': 23, 'destination': 1, 'at': 944}, {'id': 'act-004', 'type': 'add', 'referenceService': 2012, 'position': 'before', 'newService': 2105, 'origin': 23, 'destination': 1, 'at': 544}]"
+    },
+    {
+      "check": "加开动作带参照车次与不同新车次号",
+      "ok": true,
+      "detail": "{'before_at': '544', 'adds': [{'id': 'act-003', 'type': 'add', 'referenceService': 2012, 'position': 'after', 'newService': 2104, 'origin': 23, 'destination': 1, 'at': 944}, {'id': 'act-004', 'type': 'add', 'referenceService': 2012, 'position': 'before', 'newService': 2105, 'origin': 23, 'destination': 1, 'at': 544}]}"
+    },
+    {
+      "check": "动作汇总进入时间条与场景变更",
+      "ok": true,
+      "detail": "{'line': '动作时间条\\n4 项', 'impact': ['列车动作 · 停运 停运 #2012 · T+00:25:00', '列车动作 · 改起终点 #2012 改起终点 23→12 · T+00:25:00', '列车动作 · 前后加开 在 #2012 后加开 #2104 · 23→01 · T+00:15:44']}"
+    },
+    {
+      "check": "关闭抽屉清理车次深链",
+      "ok": true,
+      "detail": "{'open': False, 'focus': None, 'hash': '#/simulate/scenario?t=1200&pause=1'}"
+    },
+    {
+      "check": "差异窗列出列车动作并可移除",
+      "ok": true,
+      "detail": "{'rows': 4, 'actions': 4, 'remove': 4}"
+    },
+    {
+      "check": "差异窗移除动作后计数同步",
+      "ok": true,
+      "detail": "{'rows': 3, 'diff': '3', 'count': '已修改 3 项'}"
+    },
+    {
+      "check": "自动保存后刷新恢复列车动作",
+      "ok": true,
+      "detail": "{'n': 3, 'actions': [{'id': 'act-002', 'type': 'reroute', 'service': 2012, 'origin': 23, 'destination': 12, 'at': 1500}, {'id': 'act-003', 'type': 'add', 'referenceService': 2012, 'position': 'after', 'newService': 2104, 'origin': 23, 'destination': 1, 'at': 944}, {'id': 'act-004', 'type': 'add', 'referenceService': 2012, 'position': 'before', 'newService': 2105, 'origin': 23, 'destination': 1, 'at': 544}], 'diff': '3', 'drawer': False}"
+    },
+    {
+      "check": "参数时间点并入同一份场景草稿与动作时间条",
+      "ok": true,
+      "detail": "{'p': 1, 'diff': '4', 'timeline': ['在 #2012 前加开 #2105 · 23→01 · T+00:09:04', '在 #2012 后加开 #2104 · 23→01 · T+00:15:44', '#2012 改起终点 23→12 · T+00:25:00', '参数草稿 · 发车间隔计划（加开/停运） → 0:180'], 'markers': 4}"
+    },
+    {
+      "check": "导出场景为 v3 时间点动作格式",
+      "ok": true,
+      "detail": "orbit-scenario.json v=3"
+    },
+    {
+      "check": "导出包含参数、列车动作与时间点动作",
+      "ok": true,
+      "detail": "{'v': 43, 'ta': 3, 'pa': 1}"
+    },
+    {
+      "check": "恢复基线清空参数、列车动作与时间点动作",
+      "ok": true,
+      "detail": "{'n': 0, 'p': 0, 'diff': '0', 'line': '动作时间条\\n暂无动作'}"
+    },
+    {
+      "check": "导入恢复参数、列车动作与时间点动作",
+      "ok": true,
+      "detail": "{'n': 3, 'p': 1, 'sim': 9000, 'diff': '5', 'timeline': ['在 #2012 前加开 #2105 · 23→01 · T+00:09:04', '在 #2012 后加开 #2104 · 23→01 · T+00:15:44', '#2012 改起终点 23→12 · T+00:25:00', '参数草稿 · 发车间隔计划（加开/停运） → 0:180'], 'hasTrain': True}"
+    },
+    {
+      "check": "导入后时间条与场景变更同步",
+      "ok": true,
+      "detail": "['在 #2012 前加开 #2105 · 23→01 · T+00:09:04', '在 #2012 后加开 #2104 · 23→01 · T+00:15:44', '#2012 改起终点 23→12 · T+00:25:00', '参数草稿 · 发车间隔计划（加开/停运） → 0:180']"
+    },
+    {
+      "check": "提交确认展示列车动作与执行状态",
+      "ok": true,
+      "detail": "提交推演 PIPELINE 04:01:40 仿真时长 线路 23 站 · 单线 列车 212 列 需求 30,170 人 下发参数 1 项 列车动作 · 1 项 随作业下发 · 待实跑 停运 停运 #2012 · T+00:25:00 将提交一次完整推演并生成结果集；进度、日志与产物可在全局任务面板查看。 列车动作随作业请求下发，执行状态由后端作业返回。 提交并启动 取消"
+    },
+    {
+      "check": "作业请求体携带 trainActions",
+      "ok": true,
+      "detail": "{'simSeconds': 14500, 'trainActions': [{'id': 'act-001', 'type': 'stop', 'service': 2012, 'at': 1500}]}"
+    },
+    {
+      "check": "作业请求体同时携带仿真参数",
+      "ok": true,
+      "detail": "14500"
+    },
+    {
+      "check": "确认后提交到同一作业入口",
+      "ok": true,
+      "detail": "v5-test-job"
+    },
+    {
+      "check": "场景交互全过程无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "首屏调整入口未选车时只给候选车",
+      "ok": true,
+      "detail": "{'open': True, 'picks': 3, 'types': 0, 'forms': 0, 'focus': None}"
+    },
+    {
+      "check": "选中候选车后出现动作表单并写入深链",
+      "ok": true,
+      "detail": "{'focus': 2012, 'open': True, 'form': 3, 'hash': '#/simulate/scenario?t=1200&pause=1&train=2012', 'title': '#2012 · 下行'}"
+    },
+    {
+      "check": "行车组织任务沿用当前选中列车",
+      "ok": true,
+      "detail": "{'active': ['operation'], 'open': True, 'picks': 0, 'title': '#2012 · 下行', 'focus': 2012}"
+    },
+    {
+      "check": "参数时间点编辑器可用",
+      "ok": true,
+      "detail": "{'open': True, 'mode': 'intervention', 'fields': [True, True, True, True], 'param': 'simSeconds'}"
+    },
+    {
+      "check": "界面保存的时间点草稿写入统一场景草稿",
+      "ok": true,
+      "detail": "{'n': 1, 'err': '', 'diff': '1', 'listed': 1, 'timeline': ['参数草稿 · 仿真时长（s） → 9000']}"
+    },
+    {
+      "check": "界面删除时间点草稿同步场景",
+      "ok": true,
+      "detail": "{'n': 0, 'diff': '0', 'listed': 0}"
+    },
+    {
+      "check": "旧干预草稿迁移到场景草稿并移除旧 key",
+      "ok": true,
+      "detail": "{'n': 1, 'first': 'iv-legacy', 'oldKey': None, 'diff': '1', 'timeline': ['参数草稿 · 发车间隔 → 0:240']}"
+    },
+    {
+      "check": "无动作能力时提前折返/清客禁用",
+      "ok": true,
+      "detail": "[[{'t': '停运', 'd': False}, {'t': '改起终点', 'd': False}, {'t': '前后加开', 'd': False}, {'t': '提前折返\\n待实跑', 'd': True}, {'t': '清客\\n待实跑', 'd': True}], '待实跑']"
+    },
+    {
+      "check": "声明动作能力后预留动作启用并标后端执行",
+      "ok": true,
+      "detail": "[[{'t': '停运', 'd': False}, {'t': '改起终点', 'd': False}, {'t': '前后加开', 'd': False}, {'t': '提前折返', 'd': False}, {'t': '清客', 'd': False}], '后端执行']"
+    },
+    {
+      "check": "提前折返按契约写入折返站",
+      "ok": true,
+      "detail": "{'actions': [{'id': 'act-001', 'type': 'advance-turnback', 'service': 2012, 'turnbackStation': 1, 'at': 1200}], 'errors': ''}"
+    },
+    {
+      "check": "列车检视器展示运行链与场景入口",
+      "ok": true,
+      "detail": "列车 #2012 TRAIN 1 峰值载客 / 600 方向 下行 编组 4 辆 停站 23 上车合计 1 载客剖面 运行链 #1006 → #2012 → #1038 按图定接续推断 在场景中调整这列车 在线网查看"
+    },
+    {
+      "check": "列车检视器深链进入场景并预选车次",
+      "ok": true,
+      "detail": "{'view': 'simulate/scenario', 'open': True, 'focus': 2012, 'title': '#2012 · 下行', 'hash': '#/simulate/scenario?t=1200&pause=1&train=2012'}"
+    },
+    {
+      "check": "入口/干预/能力门槛无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "无后端折返对象时标为推算来源",
+      "ok": true,
+      "detail": "折返·推算 / {'turnbacks': 'inferred', 'routes': 'inferred', 'behavior': 'inferred', 'checks': 'static'}"
+    },
+    {
+      "check": "运营舞台图例标明推断与静态校核来源",
+      "ok": true,
+      "detail": "线别 上行 下行 列车行为 运行 停站 折返 待避·解释 越行·解释 站场配线 折返线 停车线 越行线 事件 短交路 静态校核 扰动 来源 接续/待避/越行：按图定推断 间隔/站台/喉区：静态校核"
+    },
+    {
+      "check": "无后端对象时运行链为图定推断且无运行曲线",
+      "ok": true,
+      "detail": "{'turnLabel': '折返·推算', 'legend': '线别 上行 下行 列车行为 运行 停站 折返 待避·解释 越行·解释 站场配线 折返线 停车线 越行线 事件 短交路 静态校核 扰动 来源 接续/待避/越行：按图定推断 间隔/站台/喉区：静态校核', 'source': {'turnbacks': 'inferred', 'routes': 'inferred', 'behavior': 'inferred', 'checks': 'static'}, 'hasMotion': False, 'chain': 'inferred', 'route': 'inferred', 'track': {'behavior': '折返', 'track': '折返线', 'short': False, 'source': 'inferred'}, 'sideText': 'LINE SUMMARY\\n全线\\n实时摘要\\n完成出站\\n29,90799.1%\\n平均候车\\n53.3s\\n峰值载客\\n600人\\n弃乘\\n00.0%\\n约束校核 静态/记录\\n4 正常 / 0 中等\\n区间运行\\n17\\n停站\\n7\\n待避·解释\\n0\\n静态间隔校核\\n0\\n折返线\\n2\\n停车线\\n2\\n越行线\\n2\\n线路拓扑\\n站台压力\\n02 · 天通苑\\n438 人\\n等待分布\\n9 个区间\\n53.3 s\\n当前时刻\\nT+00:20:00', 'accident': False, 'body': '态势\\n客流\\n推演\\n数据\\nORBIT\\n态势\\n/\\n总览\\n23 站 · 212 列 · 04:01\\n引擎就绪\\n演示\\n⌘K\\n新建场景\\n01\\n态势\\nOBSERVE\\n总览\\n线网\\n实测回放\\n场景投影\\n任务\\n—\\n全线运行态势\\n实测回放\\nT+00:20"
+    },
+    {
+      "check": "运营舞台无旧推断式冲突文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "无 trainMotion 数据时不出现事故微观入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "自动演示显示明确状态与来源",
+      "ok": true,
+      "detail": "{'tag': '自动演示 1/7 · 运行链', 'on': True}"
+    },
+    {
+      "check": "待避/越行标为运行解释",
+      "ok": true,
+      "detail": "待避 / 越行 · 运行解释"
+    },
+    {
+      "check": "冲突镜头标为静态校核",
+      "ok": true,
+      "detail": "静态间隔校核"
+    },
+    {
+      "check": "静态校核视图无旧冲突标签",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "后端折返对象生效后计数改为折返",
+      "ok": true,
+      "detail": "折返 / {'turnbacks': 'backend', 'routes': 'backend', 'behavior': 'inferred', 'checks': 'static'}"
+    },
+    {
+      "check": "运行链使用后端车底与接续车次",
+      "ok": true,
+      "detail": "{'source': 'backend', 'phys': 'T-08', 'next': 2014}"
+    },
+    {
+      "check": "清客/空车折返时 onboard 归零并标后端来源",
+      "ok": true,
+      "detail": "{'load': 0, 'cleared': True, 'track': {'behavior': '待折返', 'track': '折返线', 'short': False, 'source': 'backend'}, 'turnback': {'physicalTrainId': 'T-08', 'fromService': 1008, 'toService': 2014, 'station': 23, 'track': 2, 'arriveAt': 1198, 'departAt': 1318, 'state': 'turnback', 'cleared': True}}"
+    },
+    {
+      "check": "临近事件包含后端折返作业",
+      "ok": true,
+      "detail": "[{'label': '#1008 终到', 'type': 'depart', 'source': 'timetable'}, {'label': '#1008 到站', 'type': 'arrive', 'source': 'timetable'}, {'label': '#1008→#2014 折返作业', 'type': 'turnback', 'source': 'backend'}, {'label': '#1008→#2014 折返作业完成', 'type': 'turnback', 'source': 'backend'}, {'label': '#2003 到站', 'type': 'arrive', 'source': 'timetable'}, {'label': '#1014 到站', 'type': 'arrive', 'source': 'timetable'}]"
+    },
+    {
+      "check": "折返作业链详情展示物理车底与清客状态",
+      "ok": true,
+      "detail": "折返作业链 · #1008 TURN CHAIN 来源 后端车底链 — → #1008 → #2014 车次区间 15 → 23 · 全程 物理车底 T-08 折返站 23 折返线 2 到达 T+00:19:58 出发 T+00:21:58 状态 turnback 清客 已清客 在场景中调整这列车 关闭"
+    },
+    {
+      "check": "线网列车详情显示后端车底链与调整入口",
+      "ok": true,
+      "detail": "{'chain': '后端车底链 — → #1008 → #2014 15→23 · 全程', 'bottom': 462, 'tileBottom': 470, 'ta': 1}"
+    },
+    {
+      "check": "线网运行链入口位于列车卡片内",
+      "ok": true,
+      "detail": "{'bottom': 462, 'tileBottom': 470}"
+    },
+    {
+      "check": "线网调整列车按钮深链进入场景",
+      "ok": true,
+      "detail": "{'view': 'simulate/scenario', 'open': True, 'focus': 1008, 'title': '#1008 · 上行', 'hash': '#/simulate/scenario?t=1258&pause=1&train=1008'}"
+    },
+    {
+      "check": "trainMotion 存在时读取层返回后端曲线",
+      "ok": true,
+      "detail": "{'source': 'backend', 'service': 1008, 't0': 1250, 't1': 1310, 'v': 14.2, 'a': 0.8, 'mode': 'traction', 'atpLimit': 16}"
+    },
+    {
+      "check": "无 trainMotion 入口伪装，仅按数据读取",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "数据存在时运行曲线在列车详情中显示",
+      "ok": true,
+      "detail": "运行曲线 | 后端 trainMotion | 速度 | 14.2 m/s | 加速度 | 0.80 m/s² | 工况 | traction | ATP 限速 | 16 m/s"
+    },
+    {
+      "check": "诊断逐项标注静态校核/运行记录/待校核",
+      "ok": true,
+      "detail": "['待校核', '运行记录', '静态校核']"
+    },
+    {
+      "check": "C5/C6 以待校核呈现且不生成确定结论",
+      "ok": true,
+      "detail": "['C5 · 折返约束 / 车底周转约束 待校核 折返与车底周转按当前场景评估 待校核', 'C6 · 区间通过能力约束 待校核 区间通过能力按当前场景评估 待校核']"
+    },
+    {
+      "check": "诊断页无旧冲突文案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "投影诊断逐项标为投影估算",
+      "ok": true,
+      "detail": "['投影估算', '投影估算', '投影估算', '投影估算', '投影估算', '投影估算', '投影估算']"
+    },
+    {
+      "check": "实测对比标为实测 ↔ 实测",
+      "ok": true,
+      "detail": "实测 ↔ 实测"
+    },
+    {
+      "check": "实测对比只列实测基线",
+      "ok": true,
+      "detail": "['基线 · 2026-10-30 13:40 · 实测基线 · 2026-11-26 13:40:18', '验证基线 · 23 站 · 实测基线 · 2026-11-25 18:44:35']"
+    },
+    {
+      "check": "实测对比当前值等于实测指标",
+      "ok": true,
+      "detail": "[['totalDeparted', 29907, 29907], ['totalAbandoned', 0, 0]]"
+    },
+    {
+      "check": "投影对比标为投影 ↔ 投影",
+      "ok": true,
+      "detail": "投影 ↔ 投影"
+    },
+    {
+      "check": "投影对比只列投影基线",
+      "ok": true,
+      "detail": "['场景基线 · 数据集零点 · 默认场景 · 2026-10-30 13:40:23']"
+    },
+    {
+      "check": "投影对比只与同源场景基线比较",
+      "ok": true,
+      "detail": "[['totalDeparted', 18563, 29907], ['totalAbandoned', 0, 0]]"
+    },
+    {
+      "check": "保存当前投影为同源基线并归零差值",
+      "ok": true,
+      "detail": "{'name': 'v5 投影基线', 'deltas': [0, 0, 0, 0, 0, 0]}"
+    },
+    {
+      "check": "本地投影基线进入投影下拉",
+      "ok": true,
+      "detail": "['请选择…', '场景基线 · 数据集零点 · 默认场景 · 2026-10-30 13:40:23', 'v5 投影基线 · 场景投影 · 2026-12-15 05:54:56']"
+    },
+    {
+      "check": "对比页切回实测后重建同类基线",
+      "ok": true,
+      "detail": "{'kind': '实测 ↔ 实测', 'options': ['请选择…', '基线 · 2026-10-30 13:40 · 实测基线 · 2026-11-26 13:40:18', '验证基线 · 23 站 · 实测基线 · 2026-11-25 18:44:35'], 'baseline': '基线 · 2026-10-30 13:40', 'rows': [['totalDeparted', 29907], ['totalAbandoned', 0], ['averageWaitTime', 53.3], ['averageTravelTime', 1208.12], ['peakOnboard', 600], ['trainCount', 212]]}"
+    },
+    {
+      "check": "对比页切回投影后重建同类基线",
+      "ok": true,
+      "detail": "{'kind': '投影 ↔ 投影', 'baseline': '场景基线 · 数据集零点', 'rows': [['totalDeparted', 18563, 29907], ['totalAbandoned', 0, 0], ['averageWaitTime', 53.3, 53.3], ['averageTravelTime', 1208.12, 1208.12], ['peakOnboard', 600, 600], ['trainCount', 132, 212]], 'curMetric': 18563, 'actual': 29907}"
+    },
+    {
+      "check": "投影总览同步列车动作变更",
+      "ok": true,
+      "detail": "['推演时长 04:01:40 → 02:30:00', '列车动作 · 停运 — → 停运 #2012 · T+00:25:00']"
+    },
+    {
+      "check": "投影总览无旧推断文案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "来源/对比/诊断交互无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "无真实设施时站台标为示意几何并启用画布避让",
+      "ok": true,
+      "detail": "{'src': 'schematic', 'avoid': 'schematic', 'legend': '设施 · 示意几何\\n立柱\\n扶梯\\n楼梯', 'real': False, 'dims': {'L': 4500, 'Wd': 1200}}"
+    },
+    {
+      "check": "站台图例展示设施类型与示意来源",
+      "ok": true,
+      "detail": "设施 · 示意几何 立柱 扶梯 楼梯"
+    },
+    {
+      "check": "[站台] 示意几何 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[站台] 示意几何 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[站台] 示意几何 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "示意立柱 hover 命中并标明演示几何",
+      "ok": true,
+      "detail": "立柱 · syn-col-2250 | 示意几何 | 坐标 x 2250 · y 540 cm"
+    },
+    {
+      "check": "示意设施检视器说明演示几何与避让",
+      "ok": true,
+      "detail": "站台设施 · 立柱 | FACILITY | 来源 示意几何 | 类型 | 立柱 | 坐标 | x 2250 · y 540 cm | 标识 | syn-col-2250 | 模型作用 | 演示几何 · 画布层避让 | 关闭"
+    },
+    {
+      "check": "真实设施接入后关闭示意避让并标后端来源",
+      "ok": true,
+      "detail": "{'src': 'backend', 'avoid': 'none', 'count': 3}"
+    },
+    {
+      "check": "真实设施图例展示来源与数量",
+      "ok": true,
+      "detail": "设施 · 现场调研 · 3 项 立柱 扶梯 楼梯"
+    },
+    {
+      "check": "真实设施 hover 标明来源",
+      "ok": true,
+      "detail": "立柱 · col-03 | 现场调研 | 坐标 x 2250 · y 540 cm"
+    },
+    {
+      "check": "真实设施检视器展示坐标、标识与模型作用",
+      "ok": true,
+      "detail": "站台设施 · 立柱 | FACILITY | 来源 现场调研 | 类型 | 立柱 | 坐标 | x 2250 · y 540 cm | 标识 | col-03 | 模型作用 | 站台障碍物 · 乘客轨迹按设施绕行 | 关闭"
+    },
+    {
+      "check": "扶梯设施可 hover 识别",
+      "ok": true,
+      "detail": "扶梯 · esc-left | 现场调研 | 坐标 x 160 · y 510 cm"
+    },
+    {
+      "check": "[站台] 真实现场设施 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[站台] 真实现场设施 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[站台] 真实现场设施 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "聚焦站台保留设施来源图例",
+      "ok": true,
+      "detail": "设施 · 现场调研 · 3 项 立柱 扶梯 楼梯"
+    },
+    {
+      "check": "[站台] 聚焦 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[站台] 聚焦 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[站台] 聚焦 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "站台设施交互无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "接口目录含扩展契约条目",
+      "ok": true,
+      "detail": "{'rows': 23, 'groups': ['元信息', '场景', '数据', '运营', '分析', '引擎', '扩展契约']}"
+    },
+    {
+      "check": "接口页 1366 无页面滚动",
+      "ok": true,
+      "detail": "{'sh': 768, 'ih': 768, 'sw': 1366, 'iw': 1366}"
+    },
+    {
+      "check": "接口目录 1366 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "接口目录 1366 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "列车动作/折返/设施/运行曲线契约均可点击",
+      "ok": true,
+      "detail": "['trainActions', 'turnbacks / routes', 'facilities', 'trainMotion']"
+    },
+    {
+      "check": "契约示例 trainActions 可读",
+      "ok": true,
+      "detail": "POST trainActions · 契约示例 | { |   \"simSeconds\": 14500, |   \"trainActions\": [ |     {\"id\":\"act-001\",\"type\":\"stop\",\"service\":2012,\"at\":1200}, |     {\"id\":\"act-002\",\"type\":\"r"
+    },
+    {
+      "check": "契约示例 turnbacks / routes 可读",
+      "ok": true,
+      "detail": "GET turnbacks / routes · 契约示例 | { |   \"turnbacks\": [ |     {\"physicalTrainId\":\"T-04\",\"fromService\":1005,\"toService\":1012,\"station\":23,\"track\":1, |      \"arriveAt\":8400,"
+    },
+    {
+      "check": "契约示例 facilities 可读",
+      "ok": true,
+      "detail": "GET facilities · 契约示例 | { |   \"map\": { |     \"facilitySource\": \"现场调研\", |     \"facilities\": [ |       {\"id\":\"col-03\",\"kind\":\"column\",\"x\":2250,\"y\":540}, |       {\"id\":\"esc-le"
+    },
+    {
+      "check": "契约示例 trainMotion 可读",
+      "ok": true,
+      "detail": "GET trainMotion · 契约示例 | { |   \"trainMotion\": [ |     {\"service\":1005,\"segments\":[ |       {\"t0\":7200,\"t1\":7260,\"v\":14.2,\"a\":0.8,\"mode\":\"traction\",\"atpLimit\":16.0}, |    "
+    },
+    {
+      "check": "作业接口示例携带列车动作",
+      "ok": true,
+      "detail": "POST /api/engine/job/start | { |   \"simSeconds\": 14500, |   \"headwayPlan\": 200, |   \"trainActions\": [ |     {\"type\":\"stop\",\"service\":2012,\"at\":1200}, |     {\"type\":\"add\",\"r"
+    },
+    {
+      "check": "场景参数接口可查看真实响应",
+      "ok": true,
+      "detail": "GET /api/scenario/params | { |  \"aliases\": { |   \"arrivalDist\": \"POST /api/demand/generate（在该接口里选 λ(t) 剖面）\", |   \"autoResolve\": "
+    },
+    {
+      "check": "场景参数响应展开后接口页无页面滚动",
+      "ok": true,
+      "detail": "{'sh': 768, 'ih': 768, 'sw': 1366, 'iw': 1366}"
+    },
+    {
+      "check": "接口示例交互无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 场景首屏保持收敛",
+      "ok": true,
+      "detail": "['headwayS', 'interruption', 'simSeconds', 'stageSeconds', 'turnback']"
+    },
+    {
+      "check": "[1366×768] 场景任务栏完整显示",
+      "ok": true,
+      "detail": "{'sw': 956, 'cw': 956, 'right': 1041, 'boardRight': 1042}"
+    },
+    {
+      "check": "[1366×768] 场景首屏 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[1366×768] 场景首屏 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 场景首屏 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1366×768] 场景投影 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[1366×768] 场景投影 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 场景投影 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1366×768] 列车抽屉完整落在视口内",
+      "ok": true,
+      "detail": "{'open': True, 'drawer': {'l': 936, 'r': 1366, 't': 0, 'b': 768}, 'vw': 1366, 'vh': 768, 'dims': {'sh': 768, 'ih': 768, 'sw': 1366, 'iw': 1366}}"
+    },
+    {
+      "check": "[1366×768] 抽屉打开时无页面滚动",
+      "ok": true,
+      "detail": "{'sh': 768, 'ih': 768, 'sw': 1366, 'iw': 1366}"
+    },
+    {
+      "check": "[1366×768] 列车抽屉 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[1366×768] 列车抽屉 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 列车抽屉 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1366×768] 线网运行链完整落在卡片内",
+      "ok": true,
+      "detail": "按图定接续推断 — → #1008 → #2014 15→23 · 短交路"
+    },
+    {
+      "check": "[1366×768] 线网无旧冲突文案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 线网 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[1366×768] 线网 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 线网 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1366×768] 站台示意来源可见",
+      "ok": true,
+      "detail": "{'src': 'schematic', 'avoid': 'schematic', 'legend': '设施 · 示意几何\\n立柱\\n扶梯\\n楼梯', 'dims': {'sh': 768, 'ih': 768, 'sw': 1366, 'iw': 1366}}"
+    },
+    {
+      "check": "[1366×768] 站台 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[1366×768] 站台 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 站台 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1366×768] 诊断来源标签可见",
+      "ok": true,
+      "detail": "['静态校核', '静态校核', '静态校核', '静态校核', '静态校核', '运行记录', '运行记录', '待校核', '待校核']"
+    },
+    {
+      "check": "[1366×768] 诊断无旧冲突文案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 诊断实测 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[1366×768] 诊断实测 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 诊断实测 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1366×768] 投影诊断标为投影估算",
+      "ok": true,
+      "detail": "['投影估算', '投影估算', '投影估算', '投影估算']"
+    },
+    {
+      "check": "[1366×768] 诊断投影 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[1366×768] 诊断投影 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 诊断投影 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1366×768] 接口目录 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1366, 'sh': 768, 'iw': 1366, 'ih': 768}"
+    },
+    {
+      "check": "[1366×768] 接口目录 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1366×768] 接口目录 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1366×768] 关键视图无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 场景首屏保持收敛",
+      "ok": true,
+      "detail": "['headwayS', 'interruption', 'simSeconds', 'stageSeconds', 'turnback']"
+    },
+    {
+      "check": "[1600×900] 场景任务栏完整显示",
+      "ok": true,
+      "detail": "{'sw': 1152, 'cw': 1152, 'right': 1249, 'boardRight': 1250}"
+    },
+    {
+      "check": "[1600×900] 场景首屏 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[1600×900] 场景首屏 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 场景首屏 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1600×900] 场景投影 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[1600×900] 场景投影 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 场景投影 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1600×900] 列车抽屉完整落在视口内",
+      "ok": true,
+      "detail": "{'open': True, 'drawer': {'l': 1142, 'r': 1600, 't': 0, 'b': 900}, 'vw': 1600, 'vh': 900, 'dims': {'sh': 900, 'ih': 900, 'sw': 1600, 'iw': 1600}}"
+    },
+    {
+      "check": "[1600×900] 抽屉打开时无页面滚动",
+      "ok": true,
+      "detail": "{'sh': 900, 'ih': 900, 'sw': 1600, 'iw': 1600}"
+    },
+    {
+      "check": "[1600×900] 列车抽屉 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[1600×900] 列车抽屉 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 列车抽屉 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1600×900] 线网运行链完整落在卡片内",
+      "ok": true,
+      "detail": "按图定接续推断 — → #1008 → #2014 15→23 · 短交路"
+    },
+    {
+      "check": "[1600×900] 线网无旧冲突文案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 线网 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[1600×900] 线网 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 线网 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1600×900] 站台示意来源可见",
+      "ok": true,
+      "detail": "{'src': 'schematic', 'avoid': 'schematic', 'legend': '设施 · 示意几何\\n立柱\\n扶梯\\n楼梯', 'dims': {'sh': 900, 'ih': 900, 'sw': 1600, 'iw': 1600}}"
+    },
+    {
+      "check": "[1600×900] 站台 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[1600×900] 站台 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 站台 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1600×900] 诊断来源标签可见",
+      "ok": true,
+      "detail": "['静态校核', '静态校核', '静态校核', '静态校核', '静态校核', '运行记录', '运行记录', '待校核', '待校核']"
+    },
+    {
+      "check": "[1600×900] 诊断无旧冲突文案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 诊断实测 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[1600×900] 诊断实测 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 诊断实测 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1600×900] 投影诊断标为投影估算",
+      "ok": true,
+      "detail": "['投影估算', '投影估算', '投影估算', '投影估算']"
+    },
+    {
+      "check": "[1600×900] 诊断投影 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[1600×900] 诊断投影 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 诊断投影 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1600×900] 接口目录 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 900, 'iw': 1600, 'ih': 900}"
+    },
+    {
+      "check": "[1600×900] 接口目录 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1600×900] 接口目录 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1600×900] 关键视图无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 场景首屏保持收敛",
+      "ok": true,
+      "detail": "['headwayS', 'interruption', 'simSeconds', 'stageSeconds', 'turnback']"
+    },
+    {
+      "check": "[1920×1080] 场景任务栏完整显示",
+      "ok": true,
+      "detail": "{'sw': 1472, 'cw': 1472, 'right': 1569, 'boardRight': 1570}"
+    },
+    {
+      "check": "[1920×1080] 场景首屏 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[1920×1080] 场景首屏 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 场景首屏 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1920×1080] 场景投影 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[1920×1080] 场景投影 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 场景投影 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1920×1080] 列车抽屉完整落在视口内",
+      "ok": true,
+      "detail": "{'open': True, 'drawer': {'l': 1462, 'r': 1920, 't': 0, 'b': 1080}, 'vw': 1920, 'vh': 1080, 'dims': {'sh': 1080, 'ih': 1080, 'sw': 1920, 'iw': 1920}}"
+    },
+    {
+      "check": "[1920×1080] 抽屉打开时无页面滚动",
+      "ok": true,
+      "detail": "{'sh': 1080, 'ih': 1080, 'sw': 1920, 'iw': 1920}"
+    },
+    {
+      "check": "[1920×1080] 列车抽屉 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[1920×1080] 列车抽屉 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 列车抽屉 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1920×1080] 线网运行链完整落在卡片内",
+      "ok": true,
+      "detail": "按图定接续推断 — → #1008 → #2014 15→23 · 短交路"
+    },
+    {
+      "check": "[1920×1080] 线网无旧冲突文案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 线网 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[1920×1080] 线网 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 线网 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1920×1080] 站台示意来源可见",
+      "ok": true,
+      "detail": "{'src': 'schematic', 'avoid': 'schematic', 'legend': '设施 · 示意几何\\n立柱\\n扶梯\\n楼梯', 'dims': {'sh': 1080, 'ih': 1080, 'sw': 1920, 'iw': 1920}}"
+    },
+    {
+      "check": "[1920×1080] 站台 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[1920×1080] 站台 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 站台 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1920×1080] 诊断来源标签可见",
+      "ok": true,
+      "detail": "['静态校核', '静态校核', '静态校核', '静态校核', '静态校核', '运行记录', '运行记录', '待校核', '待校核']"
+    },
+    {
+      "check": "[1920×1080] 诊断无旧冲突文案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 诊断实测 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[1920×1080] 诊断实测 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 诊断实测 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1920×1080] 投影诊断标为投影估算",
+      "ok": true,
+      "detail": "['投影估算', '投影估算', '投影估算', '投影估算']"
+    },
+    {
+      "check": "[1920×1080] 诊断投影 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[1920×1080] 诊断投影 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 诊断投影 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1920×1080] 接口目录 无页面滚动",
+      "ok": true,
+      "detail": "{'sw': 1920, 'sh': 1080, 'iw': 1920, 'ih': 1080}"
+    },
+    {
+      "check": "[1920×1080] 接口目录 无脚本错误",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "[1920×1080] 接口目录 无防御性文案",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "[1920×1080] 关键视图无脚本错误",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
