@@ -44,6 +44,52 @@
     return localSnapshots().concat(S.snapshots || []);
   }
 
+  function baselineMetricsActual() {
+    var s = S.stats || {};
+    return {
+      totalDeparted: s.totalDeparted,
+      totalAbandoned: s.totalAbandoned,
+      averageWaitTime: s.averageWaitTime,
+      averageTravelTime: s.averageTravelTime,
+      peakOnboard: s.peakOnboard,
+      trainCount: s.trainCount,
+      totalPassengers: s.totalPassengers,
+      unfinished: s.unfinished
+    };
+  }
+
+  function projectionBaseline() {
+    return {
+      id: 'projection-baseline',
+      name: '场景基线 · 数据集零点',
+      local: true,
+      baseline: true,
+      source: 'projection',
+      createdAt: S.generatedAt || '—',
+      datasetGeneratedAt: S.generatedAt || '',
+      metrics: baselineMetricsActual(),
+      note: '默认场景基线（与当前实测数据集同值）'
+    };
+  }
+
+  function sourceKind() {
+    return (OR.ResultSource && OR.ResultSource.isProjection()) ? 'projection' : 'actual';
+  }
+
+  function snapshotKind(s) {
+    if (!s) return 'actual';
+    if (s.source === 'projection' || s.local) return 'projection';
+    return 'actual';
+  }
+
+  function compatibleSnapshots() {
+    var kind = sourceKind();
+    if (kind === 'projection') {
+      return [projectionBaseline()].concat(localSnapshots().filter(function (s) { return !s.baseline; }));
+    }
+    return (S.snapshots || []).filter(function (s) { return snapshotKind(s) === 'actual'; });
+  }
+
   function saveLocalSnapshot(name) {
     var metrics = OR.ResultSource ? OR.ResultSource.metrics() : {};
     var snap = {
@@ -71,13 +117,14 @@
   }
 
   function ensureCompare() {
-    var snaps = allSnapshots();
-    if (!S.compare && snaps.length) {
-      S.compare = { baseline: snaps[0], rows: [] };
+    var snaps = compatibleSnapshots();
+    var kind = sourceKind();
+    if (!S.compare || !S.compare.baseline || snapshotKind(S.compare.baseline) !== kind ||
+        !snaps.some(function (s) { return s.id === (S.compare.baseline || {}).id; })) {
+      S.compare = snaps.length ? { baseline: snaps[0], rows: [] } : null;
     } else if (S.compare && S.compare.baseline) {
-      var id = S.compare.baseline.id;
-      var found = snaps.filter(function (s) { return s.id === id; })[0];
-      if (found) S.compare.baseline = found;
+      var s0 = snaps.filter(function (s) { return s.id === S.compare.baseline.id; })[0];
+      if (s0) S.compare.baseline = s0;
     }
     if (S.compare) S.compare.rows = compareRows();
     return S.compare;
@@ -105,6 +152,20 @@
       ];
     }
     return ((S.report && S.report.sections) || []).filter(function (s) { return s.id !== 'capability'; });
+  }
+
+  function conflictSource(c, isProj) {
+    if (isProj) return { kind: 'estimate', label: '投影估算', tip: '基于场景参数与聚合结果的校核' };
+    if (c.code === 'C1' || c.code === 'C2' || c.code === 'C3') {
+      return { kind: 'static', label: '静态校核', tip: '基于同次运行数据的静态规则校核' };
+    }
+    if (c.code === 'C4' || c.code === 'C7') {
+      return { kind: 'data', label: '运行记录', tip: '来自同次运行的扰动 / 到发记录' };
+    }
+    if (c.code === 'C5' || c.code === 'C6') {
+      return { kind: 'pending', label: '待校核', tip: '该约束的结论由后端后续输出' };
+    }
+    return { kind: 'static', label: '静态校核', tip: '校核层结果' };
   }
 
   /* ========================================================================
@@ -592,18 +653,18 @@
   };
 
   function snapshotPanel(big) {
-    var snaps = allSnapshots();
+    var snaps = compatibleSnapshots();
     var selected = S.compare && S.compare.baseline && S.compare.baseline.id;
     var isProj = !!(OR.ResultSource && OR.ResultSource.isProjection());
     var rows = compareRows();
     var st = OR.ResultSource ? OR.ResultSource.stats() : S.stats;
     return '<div style="padding:12px 13px;display:flex;flex-direction:column;gap:10px;height:100%">' +
-      '<div class="insp-sec">选择基线快照</div>' +
+      '<div class="insp-sec">选择基线快照 <em class="cmp-kind-tag ' + (isProj ? 'proj' : 'actual') + '">' + (isProj ? '投影 ↔ 投影' : '实测 ↔ 实测') + '</em></div>' +
       '<select class="sel" id="cmpBaselineSel" style="width:100%">' +
-        '<option value="">' + (snaps.length ? '请选择…' : '还没有命名快照') + '</option>' +
+        '<option value="">' + (snaps.length ? '请选择…' : (isProj ? '暂无投影基线' : '还没有命名快照')) + '</option>' +
         snaps.map(function (s) {
           return '<option value="' + U.esc(s.id) + '"' + (selected === s.id ? ' selected' : '') + '>' +
-            U.esc(s.name) + (s.local ? ' · 场景投影' : '') + ' · ' + U.esc(s.createdAt || '') + '</option>';
+            U.esc(s.name) + (s.baseline ? ' · 默认场景' : (s.local ? ' · 场景投影' : ' · 实测基线')) + ' · ' + U.esc(s.createdAt || '') + '</option>';
         }).join('') + '</select>' +
       '<button class="btn primary" id="cmpCreateSnap">' + OR.icon('database') +
         (isProj ? '将当前投影设为基线' : '将本次运行设为基线') + '</button>' +
@@ -623,7 +684,7 @@
     if (sel) sel.addEventListener('change', function () {
       var id = this.value;
       if (!id) { S.compare = null; OR.render(); return; }
-      var snap = allSnapshots().filter(function (s) { return s.id === id; })[0];
+      var snap = compatibleSnapshots().filter(function (s) { return s.id === id; })[0];
       if (!snap) { OR.toast('未找到该基线', 'err'); return; }
       S.compare = { baseline: snap, rows: [] };
       OR.render();
@@ -723,7 +784,10 @@
       ensureCompare();
       var isProj = !!(OR.ResultSource && OR.ResultSource.isProjection());
       var conflicts = isProj && OR.ResultSource.conflicts ? OR.ResultSource.conflicts() : (S.conflicts || {});
-      var items = conflicts.items || [];
+      var items = (conflicts.items || []).map(function (c) {
+        var src = conflictSource(c, isProj);
+        return Object.assign({}, c, { sourceLabel: src.label, sourceTip: src.tip, sourceKind: src.kind });
+      });
       var counts = conflicts.counts || {};
       var rows = compareRows();
 
@@ -744,9 +808,11 @@
 
       U.$('#diaList').innerHTML = '<div class="stack">' + items.map(function (c) {
         var sev = { ok: '正常', medium: '中等', high: '高', na: '规划', nodata: '无记录' }[c.severity] || c.severity;
+        if ((c.code === 'C5' || c.code === 'C6') && c.severity === 'na') sev = '待校核';
+        var srcCls = c.sourceKind === 'estimate' ? 'estimate' : (c.sourceKind === 'pending' ? 'pending' : (c.sourceKind === 'data' ? 'data' : 'static'));
         return '<div class="citem" data-c="' + c.code + '" style="cursor:pointer">' +
           '<span class="sev ' + c.severity + '"></span>' +
-          '<div style="min-width:0"><b>' + c.code + ' · ' + U.esc(c.category) + '</b>' +
+          '<div style="min-width:0"><b>' + c.code + ' · ' + U.esc(c.category) + ' <em class="dia-src ' + srcCls + '" title="' + U.esc(c.sourceTip) + '">' + U.esc(c.sourceLabel) + '</em></b>' +
           '<div style="font-size:8px;color:#5b6479;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + U.esc(c.detail) + '</div></div>' +
           '<span>' + sev + '</span></div>';
       }).join('') + '</div>';
@@ -781,10 +847,12 @@
       });
       fz('dia-list', '冲突与处置', 'FINDINGS', function (el) {
         el.innerHTML = '<div class="stack" style="padding:0">' + items.map(function (c) {
-          return '<div class="citem" style="padding:10px"><span class="sev ' + c.severity + '"></span><div><b>' + c.code + ' · ' + U.esc(c.category) + '</b>' +
+          var srcCls = c.sourceKind === 'estimate' ? 'estimate' : (c.sourceKind === 'pending' ? 'pending' : (c.sourceKind === 'data' ? 'data' : 'static'));
+          var sevLabel = { ok: '正常', medium: '中等', high: '高', na: ((c.code === 'C5' || c.code === 'C6') ? '待校核' : '规划'), nodata: '无记录' }[c.severity] || c.severity;
+          return '<div class="citem" style="padding:10px"><span class="sev ' + c.severity + '"></span><div><b>' + c.code + ' · ' + U.esc(c.category) + ' <em class="dia-src ' + srcCls + '" title="' + U.esc(c.sourceTip) + '">' + U.esc(c.sourceLabel) + '</em></b>' +
             '<div style="font-size:9px;color:#8a94ab;margin-top:4px;line-height:1.5">' + U.esc(c.detail) + '</div>' +
             (c.advice && c.advice !== '—' ? '<div style="font-size:9px;color:#5ce1ff;margin-top:3px">建议：' + U.esc(c.advice) + '</div>' : '') +
-            '</div><span>' + c.severity + '</span></div>';
+            '</div><span>' + U.esc(sevLabel) + '</span></div>';
         }).join('') + '</div>';
       });
       fz('dia-delta', '服务指标差异', 'SERVICE DELTA', function (el) {
@@ -794,6 +862,7 @@
         }).join('') + '</div>';
       });
       fz('dia-report', '报告摘要', 'REPORT SECTIONS', function (el) { el.innerHTML = U.$('#diaReport').innerHTML; });
+      U.attachTips(root);
 
       return {};
     }

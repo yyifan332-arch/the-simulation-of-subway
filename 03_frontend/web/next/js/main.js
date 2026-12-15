@@ -18,6 +18,10 @@
       if (r.linekind) S.lineKindOverride = r.linekind;
       if (r.t != null) { S.t = r.t; S.tF = r.t; }
       if (r.pause === false) S.playing = true;
+      if (r.train != null && S.board === 'simulate' && S.lens === 'scenario') {
+        S.scenarioTrainFocus = +r.train;
+        S.trainActionOpen = true;
+      }
       if (r.source) {
         S.resultSource = r.source;
         try { localStorage.setItem('orbit:result-source', r.source); } catch (e) {}

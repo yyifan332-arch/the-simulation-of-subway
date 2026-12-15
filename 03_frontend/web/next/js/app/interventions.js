@@ -8,24 +8,61 @@
   var drafts = [];
   var initialized = false;
 
+  function draftStore() {
+    if (OR.ScenarioDeck && OR.ScenarioDeck.ensureDraft) {
+      try { return OR.ScenarioDeck.ensureDraft(); } catch (e) {}
+    }
+    if (!S.scenarioDraft) S.scenarioDraft = { __v: 3, values: {}, trainActions: [], paramActions: [] };
+    if (!Array.isArray(S.scenarioDraft.paramActions)) S.scenarioDraft.paramActions = [];
+    return S.scenarioDraft;
+  }
+
+  function persistDraft() {
+    if (OR.ScenarioDeck && OR.ScenarioDeck.persistDraft) {
+      try { return OR.ScenarioDeck.persistDraft(); } catch (e) {}
+    }
+    try { localStorage.setItem('orbit:scenario-v3', JSON.stringify(S.scenarioDraft)); return true; } catch (e) { return false; }
+  }
+
+  function notifyScenario() {
+    if (OR.ScenarioDeck && OR.ScenarioDeck.draftChanged) {
+      try { OR.ScenarioDeck.draftChanged(); } catch (e) {}
+    }
+  }
+
   function load() {
+    var d = draftStore();
+    if (d && Array.isArray(d.paramActions) && d.paramActions.length) {
+      drafts = d.paramActions.map(function (x) { return Object.assign({}, x); });
+      return;
+    }
+    // 旧独立草稿迁移：只在场景草稿中没有时间点参数时读取一次，随后移除旧 key。
     try {
       var raw = localStorage.getItem(KEY);
-      drafts = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(drafts)) drafts = [];
+      var legacy = raw ? JSON.parse(raw) : null;
+      if (raw) {
+        if (Array.isArray(legacy) && legacy.length) {
+          drafts = legacy;
+          d.paramActions = legacy.slice();
+          persistDraft();
+        } else {
+          drafts = [];
+        }
+        try { localStorage.removeItem(KEY); } catch (e2) {}
+      } else {
+        drafts = [];
+      }
     } catch (e) {
       drafts = [];
     }
   }
 
   function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(drafts));
-      return true;
-    } catch (e) {
-      OR.toast('本地存储不可用，草稿保留在当前页面', 'warn');
-      return false;
-    }
+    var d = draftStore();
+    d.paramActions = drafts.map(function (x) { return Object.assign({}, x); });
+    persistDraft();
+    notifyScenario();
+    return true;
   }
 
   function catalog() {
@@ -353,6 +390,55 @@
     load();
   }
 
+  function syncFromDraft() {
+    var d = draftStore();
+    drafts = (d && Array.isArray(d.paramActions)) ? d.paramActions.map(function (x) { return Object.assign({}, x); }) : [];
+    if (S.inspectorMode === 'intervention' && U.$('#inspector') && U.$('#inspector').classList.contains('open')) {
+      try { renderList(); } catch (e) {}
+    }
+  }
+
+  function replaceAll(rows, opts) {
+    drafts = Array.isArray(rows) ? rows.map(function (x) { return Object.assign({}, x); }) : [];
+    var d = draftStore();
+    d.paramActions = drafts.map(function (x) { return Object.assign({}, x); });
+    if (!opts || opts.silent !== true) {
+      save();
+      if (OR.Time && OR.Time.rebuildEvents) OR.Time.rebuildEvents();
+      try { renderList(); } catch (e) {}
+    }
+    return { ok: true, rows: drafts.slice(), errors: [] };
+  }
+
+  function remove(id) {
+    var before = drafts.length;
+    drafts = drafts.filter(function (x) { return x.id !== id; });
+    if (drafts.length === before) return false;
+    save();
+    if (OR.Time && OR.Time.rebuildEvents) OR.Time.rebuildEvents();
+    try { renderList(); } catch (e) {}
+    return true;
+  }
+
+  function changeRows() {
+    return drafts.map(function (d) {
+      var clock = OR.Time ? 'T+' + OR.Time.clock(+d.effectiveAt || 0).slice(0, 8) : String(d.effectiveAt || 0);
+      return {
+        key: 'paramAction:' + d.id,
+        label: '时间点参数 · ' + (d.label || d.key || '参数'),
+        value: d,
+        defaultValue: null,
+        display: clock + ' · ' + (d.label || d.key || '参数') + ' → ' + (d.newValue == null ? '—' : d.newValue),
+        defaultDisplay: '—',
+        kind: 'paramAction'
+      };
+    });
+  }
+
+  function exportRows() {
+    return drafts.map(function (d) { return Object.assign({}, d); });
+  }
+
   OR.Interventions = {
     init: init,
     open: open,
@@ -361,6 +447,11 @@
     validate: validate,
     paramByKey: paramByKey,
     isSupported: isSupported,
-    scopeLabel: scopeLabel
+    scopeLabel: scopeLabel,
+    syncFromDraft: syncFromDraft,
+    replaceAll: replaceAll,
+    remove: remove,
+    changeRows: changeRows,
+    exportRows: exportRows
   };
 })();

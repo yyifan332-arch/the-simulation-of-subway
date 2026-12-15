@@ -280,6 +280,10 @@
           S.resultSource = r.source;
           try { localStorage.setItem('orbit:result-source', r.source); } catch (e) {}
         }
+        if (r.train != null && r.board === 'simulate' && r.lens === 'scenario') {
+          S.scenarioTrainFocus = +r.train;
+          S.trainActionOpen = true;
+        }
         if (OR.ResultSource) OR.ResultSource.syncBody();
         OR.render();
       }
@@ -793,6 +797,16 @@
     } else if (type === 'train') {
       var tr = S.trains.filter(function (x) { return x.trainID === +payload; })[0];
       if (!tr) return;
+      var tChain = null;
+      try {
+        tChain = OR.charts && OR.charts.ops && OR.charts.ops.chain ? OR.charts.ops.chain(tr.trainID) : null;
+      } catch (e) {}
+      if (!tChain && OR.TrainActions && OR.TrainActions.chain) {
+        try { tChain = OR.TrainActions.chain(tr.trainID); } catch (e2) {}
+      }
+      var tChainSrc = tChain && tChain.source === 'backend' ? '后端车底链' : '按图定接续推断';
+      var tPrev = tChain ? (tChain.prevService != null ? tChain.prevService : (tChain.prev && tChain.prev.service)) : null;
+      var tNext = tChain ? (tChain.nextService != null ? tChain.nextService : (tChain.next && tChain.next.service)) : null;
       html =
         '<div class="insp-h"><span class="t">列车 #' + tr.trainID + '</span><span class="s">TRAIN</span>' +
         '<button class="icon-btn x" data-i-close>' + OR.icon('close') + '</button></div>' +
@@ -807,8 +821,12 @@
           '</div>' +
           '<div class="insp-sec">载客剖面</div>' +
           '<div class="kpi-viz" id="inspSpark" style="height:64px;flex:0 0 64px"></div>' +
+          '<button type="button" class="ta-insp-chain" data-i-act="train-chain">' +
+            '<span>运行链</span><b>#' + (tPrev != null ? tPrev : '—') + ' → #' + tr.trainID + ' → #' + (tNext != null ? tNext : '—') + '</b>' +
+            '<em class="ta-src-tag ' + (tChain && tChain.source === 'backend' ? 'ok' : 'infer') + '">' + tChainSrc + '</em>' +
+          '</button>' +
         '</div>' +
-        '<div class="insp-f"><button class="btn" data-i-act="to-network">在线网查看</button><button class="btn ghost" data-i-act="close">关闭</button></div>';
+        '<div class="insp-f"><button class="btn" data-i-act="to-scenario">在场景中调整这列车</button><button class="btn ghost" data-i-act="to-network">在线网查看</button></div>';
       inspectorData = { type: 'train', id: tr.trainID };
     } else if (type === 'passenger') {
       var p = payload, trace = arguments[2];
@@ -840,12 +858,82 @@
         '<div class="insp-h"><span class="t">' + U.esc(c.code) + ' · ' + U.esc(c.category) + '</span><span class="s">CONSTRAINT</span>' +
         '<button class="icon-btn x" data-i-close>' + OR.icon('close') + '</button></div>' +
         '<div class="insp-b">' +
+          (c.sourceLabel ? '<div class="insp-sec">来源 <em class="dia-src ' + (c.sourceKind || 'static') + '">' + U.esc(c.sourceLabel) + '</em></div>' : '') +
           '<div class="insp-sec">结论</div><div style="font-size:11px;line-height:1.6;color:#b9c2d6">' + U.esc(c.detail) + '</div>' +
           '<div class="insp-sec">建议</div><div style="font-size:10px;line-height:1.6;color:#8a94ab">' + U.esc(c.advice || '—') + '</div>' +
           '<div class="insp-kv"><span>位置</span><b>' + U.esc(c.where || '—') + '</b><span>严重度</span><b>' + U.esc(c.severity) + '</b></div>' +
         '</div>' +
         '<div class="insp-f"><button class="btn" data-i-act="to-scenario">去场景调整</button><button class="btn ghost" data-i-act="close">关闭</button></div>';
       inspectorData = { type: 'constraint' };
+    } else if (type === 'chain') {
+      var ch = payload || {};
+      var chSrc = ch.source === 'backend' ? '后端车底链' : '按图定接续推断';
+      var chTb = ch.turnback || null;
+      var chPrev = ch.prevService != null ? ch.prevService : (ch.prev && ch.prev.service);
+      var chNext = ch.nextService != null ? ch.nextService : (ch.next && ch.next.service);
+      var chRoute = ch.route || {};
+      var tbLine = '';
+      if (chTb) {
+        tbLine = '<div class="insp-kv">' +
+          (chTb.physicalTrainId ? '<span>物理车底</span><b>' + U.esc(chTb.physicalTrainId) + '</b>' : '') +
+          '<span>折返站</span><b>' + U.esc(String(chTb.station != null ? chTb.station : (chRoute.end || '—')).padStart(2, '0')) + '</b>' +
+          (chTb.track != null ? '<span>折返线</span><b>' + U.esc(chTb.track) + '</b>' : '') +
+          (chTb.arriveAt != null ? '<span>到达</span><b>T+' + U.esc(OR.Time.clock(+chTb.arriveAt).slice(0, 8)) + '</b>' : '') +
+          (chTb.departAt != null ? '<span>出发</span><b>T+' + U.esc(OR.Time.clock(+chTb.departAt).slice(0, 8)) + '</b>' : '') +
+          (chTb.state != null ? '<span>状态</span><b>' + U.esc(chTb.state) + '</b>' : '') +
+          (chTb.cleared ? '<span>清客</span><b>已清客</b>' : '') +
+        '</div>';
+      } else if (ch.turnbackInferred) {
+        var ti = ch.turnbackInferred || {};
+        tbLine = '<div class="insp-kv">' +
+          '<span>折返站</span><b>' + U.esc(String(ti.station != null ? ti.station : (chRoute.end || '—')).padStart(2, '0')) + '</b>' +
+          (ti.arriveAt != null ? '<span>图定到达</span><b>T+' + U.esc(OR.Time.clock(+ti.arriveAt).slice(0, 8)) + '</b>' : '') +
+          (ti.departAt != null ? '<span>图定发车</span><b>T+' + U.esc(OR.Time.clock(+ti.departAt).slice(0, 8)) + '</b>' : '') +
+          (chNext != null ? '<span>推算接续</span><b>#' + U.esc(chNext) + '</b>' : '') +
+        '</div>';
+      }
+      html =
+        '<div class="insp-h"><span class="t">折返作业链 · #' + U.esc(ch.service || '—') + '</span><span class="s">TURN CHAIN</span>' +
+        '<button class="icon-btn x" data-i-close>' + OR.icon('close') + '</button></div>' +
+        '<div class="insp-b">' +
+          '<div class="insp-sec">来源 <em class="ta-src-tag ' + (ch.source === 'backend' ? 'ok' : 'infer') + '">' + chSrc + '</em></div>' +
+          '<div class="ta-chain-row">' +
+            '<span class="ta-chain-node' + (chPrev != null ? '' : ' empty') + '">' + (chPrev != null ? '#' + U.esc(chPrev) : '—') + '</span>' +
+            '<i>→</i><span class="ta-chain-node on">#' + U.esc(ch.service || '—') + '</span><i>→</i>' +
+            '<span class="ta-chain-node' + (chNext != null ? '' : ' empty') + '">' + (chNext != null ? '#' + U.esc(chNext) : '—') + '</span>' +
+          '</div>' +
+          (chRoute.start != null ? '<div class="insp-kv"><span>车次区间</span><b>' + String(chRoute.start).padStart(2, '0') + ' → ' + String(chRoute.end).padStart(2, '0') + ' · ' + (chRoute.short ? '短交路' : '全程') + '</b></div>' : '') +
+          tbLine +
+          (chTb ? '' : '<div class="ta-insp-note">车底接续按图定时刻表推断</div>') +
+        '</div>' +
+        '<div class="insp-f"><button class="btn" data-i-act="to-scenario">在场景中调整这列车</button><button class="btn ghost" data-i-act="close">关闭</button></div>';
+      inspectorData = { type: 'chain', id: ch.service };
+    } else if (type === 'facility') {
+      var f = payload || {};
+      var kindNames = { column: '立柱', escalator: '扶梯', stairs: '楼梯', stair: '楼梯', wall: '墙段', gate: '闸机', bench: '座椅', barrier: '护栏', kiosk: '服务设施' };
+      var fKind = kindNames[String(f.kind || '').toLowerCase()] || f.kind || '设施';
+      var fReal = !f.synthetic;
+      var fSource = f.source || (fReal ? '后端设施' : '示意几何');
+      var coordParts = [];
+      if (f.x != null) coordParts.push('x ' + Math.round(f.x));
+      if (f.y != null) coordParts.push('y ' + Math.round(f.y));
+      if (f.w) coordParts.push('宽 ' + Math.round(f.w));
+      if (f.h) coordParts.push('高 ' + Math.round(f.h));
+      html =
+        '<div class="insp-h"><span class="t">站台设施 · ' + U.esc(fKind) + '</span><span class="s">FACILITY</span>' +
+        '<button class="icon-btn x" data-i-close>' + OR.icon('close') + '</button></div>' +
+        '<div class="insp-b">' +
+          '<div class="insp-sec">来源 <em class="ta-src-tag ' + (fReal ? 'ok' : 'infer') + '">' + U.esc(fSource) + '</em></div>' +
+          '<div class="insp-kv">' +
+            '<span>类型</span><b>' + U.esc(fKind) + '</b>' +
+            '<span>坐标</span><b>' + U.esc(coordParts.join(' · ') || '—') + ' cm</b>' +
+            '<span>标识</span><b>' + U.esc(f.id || '—') + '</b>' +
+          '</div>' +
+          '<div class="insp-sec">模型作用</div>' +
+          '<div class="ta-insp-note">' + (fReal ? '站台障碍物 · 乘客轨迹按设施绕行' : '演示几何 · 画布层避让') + '</div>' +
+        '</div>' +
+        '<div class="insp-f"><button class="btn ghost" data-i-act="close">关闭</button></div>';
+      inspectorData = { type: 'facility', id: f.id || '' };
     } else if (type === 'od') {
       var od = payload;
       html =
@@ -909,7 +997,19 @@
     }
     if (act === 'to-network') { OR.closeInspector(); OR.go('run', 'network'); }
     if (act === 'to-demand') { OR.closeInspector(); OR.go('run', 'demand'); }
-    if (act === 'to-scenario') { OR.closeInspector(); OR.go('simulate', 'scenario'); }
+    if (act === 'train-chain') {
+      var cid = inspectorData && inspectorData.id;
+      if (cid != null && OR.charts && OR.charts.ops && OR.charts.ops.chain) {
+        var ch = OR.charts.ops.chain(cid);
+        if (ch) OR.inspect('chain', ch);
+      }
+    }
+    if (act === 'to-scenario') {
+      var tid = inspectorData && (inspectorData.type === 'train' || inspectorData.type === 'chain') ? inspectorData.id : null;
+      OR.closeInspector();
+      if (tid != null && OR.TrainActions) OR.TrainActions.open(tid);
+      else OR.go('simulate', 'scenario');
+    }
     if (act === 'focus-station') { OR.closeInspector(); OR.go('run', 'demand'); }
     if (act === 'download-artifact' && inspectorData && inspectorData.data) {
       var a = inspectorData.data;
@@ -1006,7 +1106,8 @@
     });
     items.push({ label: '提交推演', en: 'RUN', kind: 'ACT', act: function () {
       OR.closePalette();
-      if (OR.ScenarioDeck && OR.ScenarioDeck.runParams) OR.confirmRun(OR.ScenarioDeck.runParams());
+      if (OR.ScenarioDeck && OR.ScenarioDeck.submitRun) OR.ScenarioDeck.submitRun();
+      else if (OR.ScenarioDeck && OR.ScenarioDeck.runParams) OR.confirmRun(OR.ScenarioDeck.runParams());
       else OR.confirmRun();
     } });
     items.push({ label: '重新加载数据集', en: 'RELOAD', kind: 'ACT', act: function () { OR.closePalette(); OR.reload(); } });
@@ -1066,9 +1167,22 @@
   U.$('#paletteMask').addEventListener('click', function (e) { if (e.target === this) OR.closePalette(); });
 
   /* ------------------------------------------------------------------ 运行确认 */
-  OR.confirmRun = function (params) {
+  OR.confirmRun = function (params, extra) {
     params = params || { simSeconds: S.maxT };
+    extra = extra || {};
     var dur = +params.simSeconds || S.maxT;
+    var actions = Array.isArray(extra.trainActions) ? extra.trainActions : [];
+    var actionSupport = !!extra.actionSupport;
+    var actionHTML = '';
+    if (actions.length) {
+      var TA = OR.TrainActions;
+      actionHTML = '<div class="insp-sec">列车动作 · ' + actions.length + ' 项 <em class="ta-confirm-src ' + (actionSupport ? 'ok' : 'wait') + '">' +
+        (actionSupport ? '后端执行' : '随作业下发 · 待实跑') + '</em></div>' +
+        '<div class="ta-confirm-list">' + actions.slice(0, 5).map(function (a) {
+          return '<div><span>' + U.esc(TA ? TA.actionLabel(a.type) : a.type) + '</span><b>' +
+            U.esc(TA ? TA.describe(a) : (a.type + ' #' + (a.service || a.newService || ''))) + '</b></div>';
+        }).join('') + (actions.length > 5 ? '<div class="ta-confirm-more">另有 ' + (actions.length - 5) + ' 项动作</div>' : '') + '</div>';
+    }
     var body =
       '<div class="insp-b" style="gap:14px">' +
         '<div class="insp-hero"><b>' + U.clock(dur) + '</b><span>仿真时长</span></div>' +
@@ -1078,8 +1192,10 @@
           '<span>需求</span><b>' + U.int(S.stats.totalPassengers) + ' 人</b>' +
           '<span>下发参数</span><b>' + Object.keys(params).length + ' 项</b>' +
         '</div>' +
+        actionHTML +
         '<div class="empty" style="height:auto;padding:6px 0;align-items:flex-start;text-align:left">' +
-          '<span>将提交一次完整推演并生成结果集；进度、日志与产物可在全局任务面板查看。</span>' +
+          '<span>将提交一次完整推演并生成结果集；进度、日志与产物可在全局任务面板查看。' +
+            (actions.length && !actionSupport ? ' 列车动作随作业请求下发，执行状态由后端作业返回。' : '') + '</span>' +
         '</div>' +
       '</div>';
     var mask = U.$('#focusMask'), panel = U.$('#focusPanel');
@@ -1093,7 +1209,7 @@
     OR.beginFocus();
     panel.onclick = function (e) {
       var b = e.target && e.target.closest ? e.target.closest('[data-run-go]') : null;
-      if (b) { OR.closeFocus(); doRun(params); }
+      if (b) { OR.closeFocus(); doRun(params, { trainActions: actions, actionSupport: actionSupport }); }
     };
   };
 
@@ -1113,13 +1229,16 @@
     });
   }
 
-  function doRun(params) {
+  function doRun(params, extra) {
+    var body = Object.assign({}, params || {});
+    var actions = extra && Array.isArray(extra.trainActions) ? extra.trainActions : [];
+    if (actions.length) body.trainActions = actions;
     OR.toast('正在启动作业…', 'warn');
-    OR.startJob(params).then(function (r) {
+    OR.startJob(body).then(function (r) {
       if (!r || !r.ok) { OR.toast('启动失败：' + ((r && r.error) || '未知错误'), 'err'); return; }
       S.jobId = r.jobId;
       try { sessionStorage.setItem('orbit:job-id', String(r.jobId)); } catch (e) {}
-      OR.toast('作业 ' + r.jobId + ' 已启动', 'ok');
+      OR.toast('作业 ' + r.jobId + ' 已启动' + (actions.length ? ' · 含 ' + actions.length + ' 项列车动作' : ''), 'ok');
       OR.jobPollStart(r.jobId);
       OR.openTaskDrawer();
     }).catch(function (e) { OR.toast('启动失败：' + e.message, 'err'); });

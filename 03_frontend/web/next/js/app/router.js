@@ -110,6 +110,7 @@
         if (p[0] === 'intervene') out.intervene = p[1] === '1' || p[1] === 'true';
         if (p[0] === 'mode') out.mode = p[1] === 'job' ? 'job' : 'replay';
         if (p[0] === 'source') out.source = p[1] === 'projection' ? 'projection' : 'actual';
+        if (p[0] === 'train') out.train = +decodeURIComponent(p[1] || '') || null;
       });
     }
     return out;
@@ -125,6 +126,9 @@
     if (S.ready && S.maxT) q.push('t=' + Math.round(S.t || 0));
     if (!S.playing) q.push('pause=1');
     if (S.resultSource === 'projection') q.push('source=projection');
+    if (r.board === 'simulate' && r.lens === 'scenario' && S.trainActionOpen && S.scenarioTrainFocus != null) {
+      q.push('train=' + S.scenarioTrainFocus);
+    }
     return '#/' + r.board + '/' + r.lens + (q.length ? '?' + q.join('&') : '');
   }
 

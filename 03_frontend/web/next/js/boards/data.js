@@ -213,8 +213,9 @@
   var API_LIST = [
     { g: '元信息', m: 'GET', p: '/api/health', n: '健康状态' },
     { g: '元信息', m: 'GET', p: '/api/capability', n: '能力矩阵' },
+    { g: '场景', m: 'GET', p: '/api/scenario/params', n: '场景参数与执行状态' },
     { g: '数据', m: 'GET', p: '/api/overview', n: '总览切片' },
-    { g: '数据', m: 'GET', p: '/api/dataset', n: '19 键数据集' },
+    { g: '数据', m: 'GET', p: '/api/dataset', n: '数据集 · 列车/交路/折返' },
     { g: '数据', m: 'GET', p: '/api/schedule', n: '需求聚合' },
     { g: '数据', m: 'GET', p: '/api/trace', n: '轨迹索引' },
     { g: '运营', m: 'GET', p: '/api/records', n: '列车运行记录' },
@@ -226,9 +227,17 @@
     { g: '分析', m: 'POST', p: '/api/snapshots', n: '创建快照' },
     { g: '分析', m: 'POST', p: '/api/opt/fitness', n: '适应度评估' },
     { g: '引擎', m: 'GET', p: '/api/engine/info', n: '引擎信息' },
-    { g: '引擎', m: 'POST', p: '/api/engine/job/start', n: '启动作业' },
+    { g: '引擎', m: 'POST', p: '/api/engine/job/start', n: '启动作业 · 含列车动作' },
     { g: '引擎', m: 'GET', p: '/api/engine/job/status', n: '作业进度' },
     { g: '引擎', m: 'POST', p: '/api/engine/job/abort', n: '中止作业' }
+    ,{ g: '扩展契约', m: 'POST', p: 'trainActions', n: '列车动作 · 作业请求体', demo: true,
+      example: '{\n  "simSeconds": 14500,\n  "trainActions": [\n    {"id":"act-001","type":"stop","service":2012,"at":1200},\n    {"id":"act-002","type":"reroute","service":2012,"origin":23,"destination":12,"at":1200},\n    {"id":"act-003","type":"add","referenceService":2012,"position":"after","newService":2104,"origin":23,"destination":1,"at":944}\n  ]\n}' }
+    ,{ g: '扩展契约', m: 'GET', p: 'turnbacks / routes', n: '折返与交路 · dataset 字段', demo: true,
+      example: '{\n  "turnbacks": [\n    {"physicalTrainId":"T-04","fromService":1005,"toService":1012,"station":23,"track":1,\n     "arriveAt":8400,"departAt":8660,"state":"turnback","cleared":true}\n  ],\n  "routes": [\n    {"service":1005,"origin":1,"destination":23,"direction":1,"short":false}\n  ]\n}' }
+    ,{ g: '扩展契约', m: 'GET', p: 'facilities', n: '站台设施 · trace.map 字段', demo: true,
+      example: '{\n  "map": {\n    "facilitySource": "现场调研",\n    "facilities": [\n      {"id":"col-03","kind":"column","x":2250,"y":540},\n      {"id":"esc-left","kind":"escalator","x":160,"y":510,"w":260,"h":180}\n    ]\n  }\n}' }
+    ,{ g: '扩展契约', m: 'GET', p: 'trainMotion', n: '追踪/制动曲线 · dataset 字段', demo: true,
+      example: '{\n  "trainMotion": [\n    {"service":1005,"segments":[\n      {"t0":7200,"t1":7260,"v":14.2,"a":0.8,"mode":"traction","atpLimit":16.0},\n      {"t0":7260,"t1":7320,"v":15.8,"a":0.0,"mode":"cruise","atpLimit":16.0}\n    ]}\n  ]\n}' }
   ];
 
   R.algo = {
@@ -380,6 +389,12 @@
         '<b>选择 GET 接口查看真实响应</b><span>POST 接口展示请求体说明。</span></div>';
       U.on(U.$('#apiList'), 'click', '.api-row', function (e, el) {
         var p = el.getAttribute('data-api'), method = el.getAttribute('data-method');
+        var entry = API_LIST.filter(function (a) { return a.p === p && a.m === method; })[0];
+        if (entry && entry.demo) {
+          U.$('#apiSample').innerHTML = '<div class="code"><div class="code-h">' + method + ' ' +
+            U.esc(p) + ' · 契约示例</div><pre>' + U.esc(entry.example || '{}') + '</pre></div>';
+          return;
+        }
         if (method !== 'GET') {
           U.$('#apiSample').innerHTML = '<div class="code"><div class="code-h">' + method + ' ' +
             U.esc(p) + '</div><pre>' + U.esc(postTemplate(p)) + '</pre></div>';
@@ -426,7 +441,7 @@
   };
   function postTemplate(p) {
     if (p === '/api/snapshots') return '{\n  "name": "方案 A · 基线",\n  "note": "上午高峰参数"\n}';
-    if (p.indexOf('/api/engine/job') === 0) return '{\n  "simSeconds": 14500\n}';
+    if (p.indexOf('/api/engine/job') === 0) return '{\n  "simSeconds": 14500,\n  "headwayPlan": 200,\n  "trainActions": [\n    {"type":"stop","service":2012,"at":1200},\n    {"type":"add","referenceService":2012,"position":"after","newService":2104,"origin":23,"destination":1,"at":944}\n  ]\n}';
     if (p === '/api/opt/fitness') return '{\n  "simSeconds": 14500,\n  "weights": {"wait":1,"travel":0.2,"abandon":1}\n}';
     return '{}';
   }

@@ -683,19 +683,75 @@
   var opsEventCacheSize = 0;
   var opsStationArrivalIndex = {};
   var opsStationArrivalReady = false;
+  var opsBackendCache = null;
+  var opsMotionCache = null;
+  var opsMotionReady = false;
   OR.on('ready', function () {
     opsLinkCache = {};
     opsEventCache = {};
     opsEventCacheSize = 0;
     opsStationArrivalIndex = {};
     opsStationArrivalReady = false;
+    opsBackendCache = null;
+    opsMotionCache = null;
+    opsMotionReady = false;
   });
 
   function opsPlan(tr) {
     return S.actualById[tr.trainID] || S.planById[tr.trainID];
   }
 
+  function opsBackend() {
+    if (opsBackendCache) return opsBackendCache;
+    var ds = S.ds || {};
+    var tRaw = ds.turnbacks != null ? ds.turnbacks : (ds.turnback != null ? ds.turnback : ds.rollingStockTurnbacks);
+    var rRaw = ds.routes != null ? ds.routes : (ds.serviceRoutes != null ? ds.serviceRoutes : ds.routeMeta);
+    var routes = null;
+    if (Array.isArray(rRaw)) routes = rRaw.slice();
+    else if (rRaw && typeof rRaw === 'object') {
+      routes = Object.keys(rRaw).map(function (k) {
+        var row = rRaw[k] || {};
+        return Object.assign({ service: +k }, row);
+      });
+    }
+    opsBackendCache = {
+      turnbacks: Array.isArray(tRaw) ? tRaw : null,
+      routes: routes,
+      source: Array.isArray(tRaw) ? 'backend' : 'inferred'
+    };
+    return opsBackendCache;
+  }
+
+  function opsBackendTurnback(service, side) {
+    var b = opsBackend();
+    if (!b.turnbacks) return null;
+    for (var i = 0; i < b.turnbacks.length; i++) {
+      var t = b.turnbacks[i] || {};
+      if (side === 'to' && +t.toService === +service) return t;
+      if (side !== 'to' && +t.fromService === +service) return t;
+    }
+    return null;
+  }
+
+  function opsBackendRoute(service) {
+    var b = opsBackend();
+    if (!b.routes) return null;
+    for (var i = 0; i < b.routes.length; i++) {
+      if (+b.routes[i].service === +service || +b.routes[i].trainID === +service) return b.routes[i];
+    }
+    return null;
+  }
+
   function opsRoute(tr) {
+    var br = opsBackendRoute(tr.trainID);
+    if (br) {
+      var bStart = br.origin != null ? br.origin : (br.start != null ? br.start : br.from);
+      var bEnd = br.destination != null ? br.destination : (br.end != null ? br.end : br.to);
+      if (bStart != null && bEnd != null) {
+        var bShort = br.short != null ? !!br.short : (String(br.route || br.kind || '').toLowerCase().indexOf('short') >= 0);
+        return { start: +bStart, end: +bEnd, direction: br.direction || (+bEnd >= +bStart ? 1 : -1), short: bShort, source: 'backend', raw: br };
+      }
+    }
     var plan = opsPlan(tr);
     if (!plan || !plan.stops || !plan.stops.length) return null;
     var first = plan.stops[0], last = plan.stops[plan.stops.length - 1];
@@ -704,7 +760,8 @@
       start: start,
       end: end,
       direction: plan.direction || (end >= start ? 1 : -1),
-      short: !((start === 1 && end === S.n) || (start === S.n && end === 1))
+      short: !((start === 1 && end === S.n) || (start === S.n && end === 1)),
+      source: 'inferred'
     };
   }
 
@@ -792,7 +849,8 @@
             trainA: rear.train.trainID,
             trainB: front.train.trainID,
             gap: gap,
-            label: '追踪间隔过近'
+            label: '静态间隔校核',
+            source: 'frontend-check'
           });
         }
       }
@@ -811,7 +869,8 @@
             trainA: pa.train.trainID,
             trainB: pb.train.trainID,
             gap: 0,
-            label: '站台占用重叠'
+            label: '站台占用静态校核',
+            source: 'frontend-check'
           });
         }
       }
@@ -834,7 +893,8 @@
             trainA: row.train.trainID,
             trainB: other.train.trainID,
             gap: Math.abs(other.pos.station - row.pos.station),
-            label: '折返喉区占用'
+            label: '折返喉区静态校核',
+            source: 'frontend-check'
           });
           break;
         }
@@ -849,27 +909,41 @@
 
   function opsTrackContext(item, active, t) {
     if (!item || !item.pos) {
-      return { behavior: '未运行', track: '区间', short: false };
+      return { behavior: '未运行', track: '区间', short: false, source: 'timetable' };
     }
     var model = opsBehaviorModel(active, t);
-    if (item.pos.state === 'turnback') return { behavior: '折返', track: '折返线', short: false };
-    if (item.pos.state === 'turnback-hold') return { behavior: '待折返', track: '折返线', short: false };
+    if (item.pos.state === 'turnback') return { behavior: '折返', track: '折返线', short: false, source: item.pos.source || 'inferred' };
+    if (item.pos.state === 'turnback-hold') return { behavior: '待折返', track: '折返线', short: false, source: item.pos.source || 'inferred' };
     if (item.pos.state === 'dwell') {
       return {
         behavior: model.holding[item.train.trainID] ? '待避停站' : '停站',
         track: model.holding[item.train.trainID] ? '待避线' : '站台正线',
-        short: !!(item.route && item.route.short)
+        short: !!(item.route && item.route.short),
+        source: model.holding[item.train.trainID] ? 'inferred' : 'timetable'
       };
     }
     return {
       behavior: model.overtaking[item.train.trainID] ? '越行' : (model.holding[item.train.trainID] ? '减速待避' : '区间运行'),
       track: model.overtaking[item.train.trainID] ? '越行线' : (model.holding[item.train.trainID] ? '正线跟随' : '正线'),
-      short: !!(item.route && item.route.short)
+      short: !!(item.route && item.route.short),
+      source: (model.overtaking[item.train.trainID] || model.holding[item.train.trainID]) ? 'inferred' : 'timetable'
     };
   }
 
   function opsLinkedRun(tr) {
     if (opsLinkCache[tr.trainID] !== undefined) return opsLinkCache[tr.trainID];
+    var b = opsBackend();
+    if (b.turnbacks) {
+      var bt = opsBackendTurnback(tr.trainID, 'from');
+      if (!bt || bt.toService == null) {
+        opsLinkCache[tr.trainID] = null;
+        return null;
+      }
+      var nextTr = null;
+      S.trains.forEach(function (x) { if (+x.trainID === +bt.toService) nextTr = x; });
+      opsLinkCache[tr.trainID] = nextTr;
+      return nextTr;
+    }
     var route = opsRoute(tr), plan = opsPlan(tr);
     if (!route || !plan || !plan.stops.length) {
       opsLinkCache[tr.trainID] = null;
@@ -892,6 +966,77 @@
     return best;
   }
 
+  function opsChain(id) {
+    id = +id;
+    var tr = null;
+    S.trains.forEach(function (x) { if (+x.trainID === id) tr = x; });
+    if (!tr) return null;
+    var b = opsBackend();
+    var route = opsRoute(tr);
+    var tbOut = opsBackendTurnback(id, 'from');
+    var tbIn = opsBackendTurnback(id, 'to');
+    var nextTrain = null, prevTrain = null;
+    if (b.turnbacks) {
+      if (tbOut && tbOut.toService != null) S.trains.forEach(function (x) { if (+x.trainID === +tbOut.toService) nextTrain = x; });
+      if (tbIn && tbIn.fromService != null) S.trains.forEach(function (x) { if (+x.trainID === +tbIn.fromService) prevTrain = x; });
+    } else {
+      nextTrain = opsLinkedRun(tr);
+      S.trains.forEach(function (x) {
+        if (+x.trainID === id || prevTrain) return;
+        var l = opsLinkedRun(x);
+        if (l && +l.trainID === id) prevTrain = x;
+      });
+    }
+    var tb = tbOut || tbIn || null;
+    var inferred = null;
+    if (!b.turnbacks && route) {
+      var plan = opsPlan(tr);
+      var finalStop = plan && plan.stops && plan.stops.length ? plan.stops[plan.stops.length - 1] : null;
+      inferred = {
+        station: route.end,
+        arriveAt: finalStop ? finalStop.arrive : null,
+        departAt: finalStop ? finalStop.depart : null,
+        track: '折返线',
+        state: 'inferred'
+      };
+    }
+    var physicalTrainId = tb ? (tb.physicalTrainId || tb.physicalTrain || tb.trainsetId || tb.trainSetId || null) : null;
+    return {
+      service: id,
+      route: route,
+      routeSource: route ? route.source : 'inferred',
+      physicalTrainId: physicalTrainId,
+      prev: prevTrain,
+      next: nextTrain,
+      prevService: prevTrain ? +prevTrain.trainID : (tbIn && tbIn.fromService != null ? +tbIn.fromService : null),
+      nextService: nextTrain ? +nextTrain.trainID : (tbOut && tbOut.toService != null ? +tbOut.toService : null),
+      turnback: tb,
+      turnbackInferred: inferred,
+      source: b.turnbacks ? 'backend' : 'inferred'
+    };
+  }
+
+  function opsSourceState() {
+    var b = opsBackend();
+    return {
+      turnbacks: b.turnbacks ? 'backend' : 'inferred',
+      routes: b.routes ? 'backend' : 'inferred',
+      behavior: 'inferred',
+      checks: 'static'
+    };
+  }
+
+  function opsInvalidate() {
+    opsLinkCache = {};
+    opsEventCache = {};
+    opsEventCacheSize = 0;
+    opsStationArrivalIndex = {};
+    opsStationArrivalReady = false;
+    opsBackendCache = null;
+    opsMotionCache = null;
+    opsMotionReady = false;
+  }
+
   function opsState(tr, t) {
     var plan = opsPlan(tr);
     if (!plan || !plan.stops || !plan.stops.length) return null;
@@ -902,6 +1047,9 @@
     if (t > finalStop.depart) {
       var route = opsRoute(tr);
       if (!route) return null;
+      var tbOut = opsBackendTurnback(tr.trainID, 'from');
+      var backendMode = !!opsBackend().turnbacks;
+      if (backendMode && !tbOut) return null;
       var link = opsLinkedRun(tr);
       var holdEnd = finalStop.depart + 180;
       if (link) {
@@ -909,6 +1057,8 @@
         if (linkPlan && linkPlan.stops && linkPlan.stops.length) {
           holdEnd = Math.max(finalStop.depart + 30, linkPlan.stops[0].arrive);
         }
+      } else if (tbOut && tbOut.departAt != null) {
+        holdEnd = Math.max(finalStop.depart + 30, +tbOut.departAt);
       }
       if (t < holdEnd) {
         return {
@@ -919,7 +1069,10 @@
           next: null,
           ratio: 0,
           load: 0,
-          linkedTrainID: link ? link.trainID : null
+          linkedTrainID: link ? link.trainID : (tbOut && tbOut.toService != null ? +tbOut.toService : null),
+          turnback: tbOut,
+          source: backendMode ? 'backend' : 'inferred',
+          cleared: true
         };
       }
       return null;
@@ -928,14 +1081,20 @@
       var a = st[i];
       if (t >= a.arrive && t <= a.depart) {
         var rec = tr.stops && tr.stops[i] ? tr.stops[i] : {};
+        var isLastStop = i === st.length - 1 && lineKind !== 'loop';
+        var tbStop = isLastStop ? opsBackendTurnback(tr.trainID, 'from') : null;
+        var showTurnback = isLastStop && (!opsBackend().turnbacks || tbStop);
         return {
-          state: i === st.length - 1 && lineKind !== 'loop' ? 'turnback' : 'dwell',
+          state: showTurnback ? 'turnback' : 'dwell',
           station: a.station,
           stopIndex: i,
           stop: a,
           next: st[i + 1] || null,
           ratio: U.clamp((t - a.arrive) / Math.max(1, a.depart - a.arrive), 0, 1),
-          load: rec.onboard || 0
+          load: (tbStop && tbStop.cleared) ? 0 : (rec.onboard || 0),
+          cleared: !!(tbStop && tbStop.cleared),
+          turnback: tbStop || null,
+          source: showTurnback ? (opsBackend().turnbacks ? 'backend' : 'inferred') : 'timetable'
         };
       }
       if (i < st.length - 1) {
@@ -960,11 +1119,12 @@
 
   function opsTrainSnapshot(t) {
     var out = [];
+    var turnbackSource = opsBackend().turnbacks ? 'backend' : 'inferred';
     S.trains.forEach(function (tr) {
       var pos = opsState(tr, t);
       if (!pos) return;
       var route = opsRoute(tr);
-      out.push({ train: tr, pos: pos, route: route, link: opsLinkedRun(tr) });
+      out.push({ train: tr, pos: pos, route: route, link: opsLinkedRun(tr), turnbackSource: turnbackSource });
     });
     return out;
   }
@@ -974,6 +1134,7 @@
     if (opsEventCache[cacheKey]) return opsEventCache[cacheKey];
     var rows = [];
     var from = t - 75, to = t + 105;
+    var backendMode = !!opsBackend().turnbacks;
     function add(row) {
       if (!row || row.t < from || row.t > to) return;
       var key = row.t + '|' + row.type + '|' + row.trainID;
@@ -992,22 +1153,38 @@
         if (selectedTrain || isLast || route.short) {
           add({
             t: stop.arrive, type: 'arrive', trainID: tr.trainID, station: stop.station,
-            label: '#' + tr.trainID + ' 到站', priority: priority
+            label: '#' + tr.trainID + ' 到站', priority: priority, source: 'timetable'
           });
         }
         if (selectedTrain || isLast) {
+          var tbLabel = isLast ? (backendMode ? '#' + tr.trainID + ' 终到' : '#' + tr.trainID + ' 折返（按图定）') : '#' + tr.trainID + ' 发车';
           add({
-            t: stop.depart, type: isLast ? 'turnback' : 'depart', trainID: tr.trainID, station: stop.station,
-            label: isLast ? '#' + tr.trainID + ' 折返' : '#' + tr.trainID + ' 发车', priority: selectedTrain ? 0 : 1
+            t: stop.depart, type: (isLast && !backendMode) ? 'turnback' : 'depart', trainID: tr.trainID, station: stop.station,
+            label: tbLabel, priority: selectedTrain ? 0 : 1,
+            source: isLast ? (backendMode ? 'timetable' : 'inferred') : 'timetable'
           });
         }
       });
     });
+    if (backendMode) {
+      opsBackend().turnbacks.forEach(function (tb) {
+        if (!tb || tb.fromService == null) return;
+        var title = '#' + tb.fromService + (tb.toService != null ? '→#' + tb.toService : '') + ' 折返作业';
+        if (tb.arriveAt != null) {
+          add({ t: +tb.arriveAt, type: 'turnback', trainID: +tb.fromService, station: +(tb.station || 0),
+            label: title, priority: (+tb.fromService === +selected ? 0 : 1), source: 'backend' });
+        }
+        if (tb.departAt != null) {
+          add({ t: +tb.departAt, type: 'turnback', trainID: +tb.fromService, station: +(tb.station || 0),
+            label: title + '完成', priority: (+tb.fromService === +selected ? 0 : 2), source: 'backend' });
+        }
+      });
+    }
     var drafts = OR.Interventions && OR.Interventions.list ? OR.Interventions.list() : [];
     drafts.forEach(function (d) {
       add({
         t: d.effectiveAt, type: 'intervention', trainID: 0, station: 0,
-        label: '参数干预 · ' + d.label, priority: 2
+        label: '参数干预 · ' + d.label, priority: 2, source: 'draft'
       });
     });
     rows.sort(function (a, b) {
@@ -1146,11 +1323,61 @@
     return rows;
   }
 
+  function opsMotion() {
+    if (opsMotionReady) return opsMotionCache;
+    opsMotionReady = true;
+    var ds = S.ds || {};
+    var m = ds.trainMotion != null ? ds.trainMotion : ds.motion;
+    if (!m) { opsMotionCache = null; return null; }
+    var rows = [];
+    if (Array.isArray(m)) rows = m;
+    else if (Array.isArray(m.trains)) rows = m.trains;
+    else if (Array.isArray(m.services)) rows = m.services;
+    else if (Array.isArray(m.segments)) rows = m.segments;
+    else if (m.byService && typeof m.byService === 'object') {
+      rows = Object.keys(m.byService).map(function (k) {
+        var row = m.byService[k] || {};
+        return Object.assign({ service: +k }, row);
+      });
+    }
+    opsMotionCache = rows.length ? rows : null;
+    return opsMotionCache;
+  }
+
+  function opsMotionFor(service, t) {
+    var rows = opsMotion();
+    if (!rows) return null;
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i] || {};
+      var sid = row.service != null ? row.service : (row.trainID != null ? row.trainID : row.id);
+      if (+sid !== +service) continue;
+      var segs = Array.isArray(row.segments) ? row.segments : (Array.isArray(row.frames) ? row.frames : (Array.isArray(row.samples) ? row.samples : null));
+      if (segs && segs.length) {
+        for (var j = 0; j < segs.length; j++) {
+          var s = segs[j] || {};
+          var a = s.t0 != null ? +s.t0 : (s.start != null ? +s.start : (s.t != null ? +s.t : null));
+          var b = s.t1 != null ? +s.t1 : (s.end != null ? +s.end : (s.t != null ? +s.t : null));
+          if (a == null || b == null) continue;
+          if (t >= a && t <= b) return Object.assign({ source: 'backend', service: +service }, s);
+        }
+        return null;
+      }
+      return Object.assign({ source: 'backend', service: +service }, row);
+    }
+    return null;
+  }
+
   CH.ops = {
     route: opsRoute,
+    chain: opsChain,
     lineMeta: opsLineMeta,
     state: opsState,
     linkedRun: opsLinkedRun,
+    sourceState: opsSourceState,
+    turnbackSource: function () { return opsBackend().turnbacks ? 'backend' : 'inferred'; },
+    motion: opsMotionFor,
+    hasMotion: function () { return !!(opsMotion() && opsMotion().length); },
+    invalidate: opsInvalidate,
     snapshot: function (t) {
       var active = opsTrainSnapshot(t);
       var behavior = opsBehaviorModel(active, t);
@@ -1166,7 +1393,9 @@
         short: short, holding: Object.keys(behavior.holding).length,
         overtaking: Object.keys(behavior.overtaking).length,
         conflicts: behavior.conflicts.length,
-        conflictRows: behavior.conflicts
+        conflictRows: behavior.conflicts,
+        sourceState: opsSourceState(),
+        motion: !!(opsMotion() && opsMotion().length)
       };
     },
     detail: function (id, t) {
@@ -1179,6 +1408,8 @@
       var active = pos ? opsTrainSnapshot(t) : [];
       var item = active.filter(function (x) { return x.train.trainID === train.trainID; })[0];
       var track = item ? opsTrackContext(item, active, t) : { behavior: '未在运行', track: '区间', short: false };
+      var chain = opsChain(train.trainID);
+      var empty = !!(pos && (pos.state === 'turnback-hold' || (pos.state === 'turnback' && pos.cleared)));
       return {
         train: train,
         plan: plan,
@@ -1188,9 +1419,14 @@
         stopIndex: stopIndex,
         next: plan.stops[stopIndex + 1] || null,
         link: link,
-        load: rec.onboard || 0,
-        lf: train.capacity ? (rec.onboard || 0) / train.capacity : 0,
+        chain: chain,
+        turnback: pos ? pos.turnback : null,
+        turnbackSource: chain ? chain.source : 'inferred',
+        routeSource: route ? route.source : 'inferred',
+        load: empty ? 0 : (rec.onboard || 0),
+        lf: train.capacity ? (empty ? 0 : (rec.onboard || 0)) / train.capacity : 0,
         track: track,
+        motion: opsMotionFor(train.trainID, t),
         eventRows: opsEventRows(t, +id, 4).rows
       };
     },
@@ -1761,7 +1997,7 @@
             trainA: active[a].train.trainID,
             trainB: active[b].train.trainID,
             gap: Math.abs(active[a].pos.station - active[b].pos.station),
-            label: '追踪余量校核',
+            label: '静态间隔校核',
             mechanism: true
           });
         }
@@ -1782,7 +2018,7 @@
         ctx.fillStyle = 'rgba(108,166,151,.72)';
         ctx.font = font(6.8, 500);
         ctx.textAlign = 'left';
-        ctx.fillText('运行间隔校核通过', g.l + 9, y);
+        ctx.fillText('静态间隔校核通过', g.l + 9, y);
         ctx.restore();
         return;
       }
@@ -1808,7 +2044,7 @@
           ctx.lineTo(px - 4, py - 7);
           ctx.closePath();
           ctx.fill();
-          var pLabel = '站台重叠 · #' + row.trainA + ' / #' + row.trainB;
+          var pLabel = '站台占用 · #' + row.trainA + ' / #' + row.trainB;
           ctx.font = font(7, 500);
           var pw = ctx.measureText(pLabel).width;
           var plx = U.clamp(px - pw / 2 - 5, g.l, W - g.r - pw - 10);
@@ -1870,9 +2106,7 @@
         ctx.fillText('!', cx, baseY + 2.4);
         var showLabel = scenarioName === 'conflict' || row.trainA === selected || row.trainB === selected || rows.length === 1;
         if (showLabel) {
-          var label = (row.mechanism ? '追踪余量' :
-            (row.severity === 'danger' ? '冲突风险' : '间隔过近')) +
-            ' · #' + row.trainA + ' / #' + row.trainB;
+          var label = '静态间隔校核 · #' + row.trainA + ' / #' + row.trainB;
           ctx.font = font(7, 500);
           var tw = ctx.measureText(label).width;
           var lx = U.clamp(cx - tw / 2 - 5, g.l, W - g.r - tw - 10);
@@ -2242,14 +2476,15 @@
           var trackContext = opsTrackContext(item, active, animT);
           var behaviorLabel = turning ? '折返' :
             (holdState ? '待折返' :
-            (holding || scenarioName === 'hold' ? '待避' :
-              (pos.state === 'dwell' ? '停站' : (passing ? '越行' : '运行'))));
+            (holding || scenarioName === 'hold' ? '待避·解释' :
+              (pos.state === 'dwell' ? '停站' : (passing ? '越行·解释' : '运行'))));
           ctx.save();
           ctx.strokeStyle = 'rgba(239,252,255,.9)';
           ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.arc(bodyX, bodyY, focusMode ? 13 : 8.5, 0, Math.PI * 2); ctx.stroke();
-          var tagText = turning ? '折返中 #' + tr.trainID :
-            (holdState ? '待折返 #' + tr.trainID + (pos.linkedTrainID ? ' → #' + pos.linkedTrainID : '') :
+          var inferMark = (pos.source === 'backend') ? '' : '·推算';
+          var tagText = turning ? ('折返' + inferMark + ' #' + tr.trainID) :
+            (holdState ? ('待折返' + inferMark + ' #' + tr.trainID + (pos.linkedTrainID ? ' → #' + pos.linkedTrainID : '')) :
               '#' + tr.trainID + ' · ' + behaviorLabel);
           var tagX = turning ? U.clamp(bodyX - geo.side * 43, 58, W - 58) : U.clamp(bodyX, 58, W - 58);
           var tagY = bodyY + (turning ? -14 : (drawDir === 1 ? -10 : 14));
@@ -2349,13 +2584,13 @@
         ctx.beginPath(); ctx.arc(x, y, focusMode ? 17 : 12, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(9,22,33,.94)';
-        var hw = 84, hx = U.clamp(x - hw / 2, g.l, W - g.r - hw);
+        var hw = 122, hx = U.clamp(x - hw / 2, g.l, W - g.r - hw);
         var hy = dir === 1 ? y - 45 : y + 24;
         roundRect(ctx, hx, hy, hw, 14, 3); ctx.fill();
         ctx.fillStyle = warnColor;
         ctx.font = font(7.5, 500);
         ctx.textAlign = 'center';
-        ctx.fillText('待避 / 越行机制', hx + hw / 2, hy + 10);
+        ctx.fillText('待避 / 越行 · 运行解释', hx + hw / 2, hy + 10);
         ctx.fillStyle = warnColor;
         ctx.fillRect(holdX - 1, y - 7, 2, 14);
         if (front) {
@@ -2420,7 +2655,7 @@
           if (state.nextTrainID) tip += '<br/>下一 #' + state.nextTrainID +
             (state.etaSec != null ? ' · ' + state.etaSec + 's 后' : '');
           if (state.short) tip += '<br/>短交路';
-      if (state.alertKind) tip += '<br/>运行视图 · ' + (state.alertKind === 'hold' ? '避让' : '扰动');
+      if (state.alertKind) tip += '<br/>运行解释 · ' + (state.alertKind === 'hold' ? '待避' : '扰动传播');
           OR.tip(tip, xAt(row.station), statusBandBox.top - 6);
           api.cv.style.cursor = 'pointer';
           return;
@@ -2443,7 +2678,7 @@
         var cr = bestConflict.row;
         OR.tip('<b>' + cr.label + '</b><br/>#' + cr.trainA + ' / #' + cr.trainB +
           '<br/>间隔 ' + Math.max(0.1, cr.gap).toFixed(2) + ' 站间' +
-        (cr.mechanism ? '<br/>运营视图' : '<br/>推演投影'), bestConflict.x, bestConflict.y - 10);
+        '<br/>前端静态校核' + (cr.mechanism ? ' · 运行解释' : ''), bestConflict.x, bestConflict.y - 10);
         api.cv.style.cursor = 'pointer';
         return;
       }
@@ -2463,9 +2698,13 @@
       }
       if (hover) {
         var detail = CH.ops.detail(hover, S.t);
-        var status = detail && detail.pos ? (detail.pos.state === 'turnback' ? '折返' : (detail.pos.state === 'dwell' ? '停站' : '区间运行')) : '未在运行';
+        var status = detail && detail.track && detail.track.behavior ? detail.track.behavior :
+          (detail && detail.pos ? (detail.pos.state === 'turnback' ? '折返' : (detail.pos.state === 'dwell' ? '停站' : '区间运行')) : '未在运行');
+        var inferredStatus = detail && detail.track && detail.track.source === 'inferred';
         OR.tip('<b>列车 #' + hover + '</b> · ' + status +
-          (detail && detail.route ? '<br/>' + detail.route.start + '→' + detail.route.end + (detail.route.short ? ' · 短交路' : ' · 全程') : '') +
+          (inferredStatus ? '（运行解释）' : '') +
+          (detail && detail.route ? '<br/>' + detail.route.start + '→' + detail.route.end + (detail.route.short ? ' · 短交路' : ' · 全程') + (detail.route.source === 'backend' ? ' · 后端路线' : ' · 按图定') : '') +
+          (detail && detail.chain ? '<br/>车底链 #' + (detail.chain.prevService != null ? detail.chain.prevService : '—') + ' → #' + hover + ' → #' + (detail.chain.nextService != null ? detail.chain.nextService : '—') + ' · ' + (detail.chain.source === 'backend' ? '后端车底链' : '按图定推断') : '') +
           (detail ? '<br/>负载 ' + U.pct(detail.lf * 100, 0) + ' · ' + U.int(detail.load) + ' 人' : ''), mx, my - 8);
         api.cv.style.cursor = 'pointer';
       } else if (stationHover >= 0) {
@@ -3243,11 +3482,27 @@
   };
 
   /* ------------------------------------------------------------------ 站台微观 */
+  CH.platformFacilityInfo = function (traceOrMap) {
+    var map = (traceOrMap && traceOrMap.map) || traceOrMap || {};
+    var raw = map.facilities || map.props || map.obstacles || [];
+    var real = Array.isArray(raw) && raw.length > 0;
+    var srcRaw = map.facilitySource || map.facilitiesSource || map.facilityOrigin || map.propsSource || map.facilityLabel || '';
+    var source = real ? (String(srcRaw || '').trim() || '后端设施') : '示意几何';
+    return {
+      real: real,
+      count: real ? raw.length : 0,
+      source: source,
+      items: real ? raw.map(function (f, i) {
+        return Object.assign({ id: (f && (f.id || f.name)) || ('fac-' + (i + 1)) }, f || {});
+      }) : []
+    };
+  };
+
   CH.platform = function (el, opts) {
     opts = opts || {};
     var api = setupCanvas(el);
     var ctx = api.ctx, W = 1, H = 1;
-    var trace = null, hover = null, selected = null;
+    var trace = null, hover = null, selected = null, hoverFacility = null;
     var map = null;
     var destroyed = false;
     var scale = 1, ox = 0, oy = 0;
@@ -3363,13 +3618,19 @@
       return (map && map.doorCentersY) || [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000];
     }
 
+    function facilityReality() {
+      return CH.platformFacilityInfo(trace);
+    }
+
     function fixtures() {
       if (fixtureCache) return fixtureCache;
       var raw = (map && (map.facilities || map.props || map.obstacles)) || [];
       if (raw && raw.length) {
-        fixtureCache = raw.map(function (f) {
+        var srcLabel = facilityReality().source;
+        fixtureCache = raw.map(function (f, fi) {
           var kind = String(f.kind || f.type || 'column').toLowerCase();
           return {
+            id: f.id || f.name || ('fac-' + String(fi + 1).padStart(2, '0')),
             kind: kind,
             x: +(f.x != null ? f.x : (f.cx || 0)),
             y: +(f.y != null ? f.y : (f.cy || 0)),
@@ -3377,7 +3638,9 @@
             y1: f.y1 != null ? +f.y1 : null,
             w: +(f.w || f.width || 0),
             h: +(f.h || f.height || 0),
-            synthetic: false
+            synthetic: false,
+            real: true,
+            source: srcLabel
           };
         });
         return fixtureCache;
@@ -3387,22 +3650,22 @@
       if (info.type === 'side') {
         [130, 990].forEach(function (y) {
           [1050, 2250, 3450].forEach(function (x) {
-            out.push({ kind: 'column', x: x, y: y, synthetic: true });
+            out.push({ id: 'syn-col-' + x + '-' + y, kind: 'column', x: x, y: y, synthetic: true, real: false, source: '示意几何' });
           });
-          out.push({ kind: 'escalator', x: 4120, y: y, w: 250, h: 150, synthetic: true });
+          out.push({ id: 'syn-esc-' + y, kind: 'escalator', x: 4120, y: y, w: 250, h: 150, synthetic: true, real: false, source: '示意几何' });
         });
       } else if (info.type === 'mixed') {
         [1100, 2250, 3300].forEach(function (x) {
-          out.push({ kind: 'column', x: x, y: 540, synthetic: true });
+          out.push({ id: 'syn-col-' + x, kind: 'column', x: x, y: 540, synthetic: true, real: false, source: '示意几何' });
         });
-        out.push({ kind: 'escalator', x: 3880, y: 150, w: 260, h: 150, synthetic: true });
-        out.push({ kind: 'escalator', x: 3880, y: 910, w: 260, h: 150, synthetic: true });
+        out.push({ id: 'syn-esc-top', kind: 'escalator', x: 3880, y: 150, w: 260, h: 150, synthetic: true, real: false, source: '示意几何' });
+        out.push({ id: 'syn-esc-bottom', kind: 'escalator', x: 3880, y: 910, w: 260, h: 150, synthetic: true, real: false, source: '示意几何' });
       } else {
         [1050, 2250, 3450].forEach(function (x) {
-          out.push({ kind: 'column', x: x, y: 540, synthetic: true });
+          out.push({ id: 'syn-col-' + x, kind: 'column', x: x, y: 540, synthetic: true, real: false, source: '示意几何' });
         });
-        out.push({ kind: 'escalator', x: 160, y: 510, w: 260, h: 180, synthetic: true });
-        out.push({ kind: 'escalator', x: 4080, y: 510, w: 260, h: 180, synthetic: true });
+        out.push({ id: 'syn-esc-left', kind: 'escalator', x: 160, y: 510, w: 260, h: 180, synthetic: true, real: false, source: '示意几何' });
+        out.push({ id: 'syn-esc-right', kind: 'escalator', x: 4080, y: 510, w: 260, h: 180, synthetic: true, real: false, source: '示意几何' });
       }
       fixtureCache = out;
       return fixtureCache;
@@ -3433,6 +3696,48 @@
       q.length = x;
       q.depth = y;
       return q;
+    }
+
+    function maybeAvoid(q) {
+      return facilityReality().real ? q : avoidFixtures(q);
+    }
+
+    function facilityAt(px, py) {
+      var list = fixtures();
+      for (var i = 0; i < list.length; i++) {
+        var f = list[i];
+        var fx = sx(f.x), fy = sy(f.y);
+        if (f.kind === 'escalator' || f.kind === 'stairs') {
+          var w = Math.max(12, (f.w || 260) * scale) + 10;
+          var h = Math.max(10, (f.h || 150) * scale) + 10;
+          if (Math.abs(px - fx) <= w / 2 && Math.abs(py - fy) <= h / 2) return f;
+        } else {
+          var r = Math.max(8, 82 * scale);
+          if (Math.hypot(px - fx, py - fy) <= r) return f;
+        }
+      }
+      return null;
+    }
+
+    function drawFacilityHighlight() {
+      if (!hoverFacility) return;
+      var f = hoverFacility;
+      var x = sx(f.x), y = sy(f.y);
+      ctx.save();
+      ctx.strokeStyle = f.real ? 'rgba(92,225,255,.9)' : 'rgba(245,182,95,.9)';
+      ctx.fillStyle = f.real ? 'rgba(92,225,255,.08)' : 'rgba(245,182,95,.08)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      if (f.kind === 'escalator' || f.kind === 'stairs') {
+        var w = Math.max(12, (f.w || 260) * scale) + 8;
+        var h = Math.max(10, (f.h || 150) * scale) + 8;
+        roundRect(ctx, x - w / 2, y - h / 2, w, h, 4);
+        ctx.fill(); ctx.stroke();
+      } else {
+        var r = Math.max(8, 82 * scale);
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
     }
 
     function drawFixtures(c) {
@@ -3571,7 +3876,7 @@
 
     function pointFor(p, t, state) {
       var xy = OR.traceXY(p, Math.min(t, p.t1 || t), trace.start);
-      if (state === 2 || state === 3) return avoidFixtures(waitingPlace(p, state));
+      if (state === 2 || state === 3) return maybeAvoid(waitingPlace(p, state));
       if (state === 4) {
         var start = stateStart(p, 4, t);
         var finish = p.t1 || start + 10;
@@ -3587,7 +3892,7 @@
           length: nearestDoorLength(p, t)
         };
         var curve = Math.sin(k * Math.PI) * ((p.id % 2) ? 18 : -18);
-        return avoidFixtures({
+        return maybeAvoid({
           depth: from.depth + (to.depth - from.depth) * k,
           length: from.length + (to.length - from.length) * k + curve,
           synthetic: true,
@@ -3595,7 +3900,7 @@
           progress: k
         });
       }
-      return avoidFixtures({ depth: mapDepth(xy[0], passengerSide(p)), length: xy[1], synthetic: false });
+      return maybeAvoid({ depth: mapDepth(xy[0], passengerSide(p)), length: xy[1], synthetic: false });
     }
 
     function draw() {
@@ -3688,6 +3993,7 @@
       ctx.fillText('候车 ' + waitBottom, sx(waitX0 + 75), sy(bottomY0 + 24));
       if (fixtureDirty) drawFixtureLayer();
       ctx.drawImage(fixtureCanvas, 0, 0, W, H);
+      drawFacilityHighlight();
 
       // 8 个门洞：沿长度方向排布，贴在站台边缘
       var dw = (mg.doorWidth || 200) * scale;
@@ -3882,6 +4188,7 @@
       var r = api.cv.getBoundingClientRect();
       var mx = e.clientX - r.left, my = e.clientY - r.top;
       var best = null, bd = 7;
+      hoverFacility = null;
       var t = U.clamp(S.t, trace.start, trace.end);
       trace.passengers.forEach(function (p) {
         if (t < p.t0 || t > (p.t1 || p.t0)) return;
@@ -3899,10 +4206,28 @@
           '<br/>窗口内已出现 ' + U.sec(Math.max(0, t - best.t0)) +
           '<br/>目标类型 ' + (best.tt === 0 ? '站台目标' : '车门目标'), mx, my - 10);
         api.cv.style.cursor = 'pointer';
-      } else { OR.tipHide(); api.cv.style.cursor = 'default'; }
+      } else {
+        var hitFac = facilityAt(mx, my);
+        if (hitFac) {
+          hoverFacility = hitFac;
+          var kindNames = { column: '立柱', escalator: '扶梯', stairs: '楼梯', stair: '楼梯', wall: '墙段', gate: '闸机', bench: '座椅', barrier: '护栏' };
+          var klabel = kindNames[String(hitFac.kind || '').toLowerCase()] || hitFac.kind || '设施';
+          OR.tip('<b>' + klabel + ' · ' + U.esc(hitFac.id || '') + '</b><br/>' + U.esc(hitFac.source || (hitFac.real ? '后端设施' : '示意几何')) +
+            '<br/>坐标 x ' + Math.round(hitFac.x) + ' · y ' + Math.round(hitFac.y) + ' cm', mx, my - 10);
+          api.cv.style.cursor = 'pointer';
+        } else { OR.tipHide(); api.cv.style.cursor = 'default'; }
+      }
     });
-    api.cv.addEventListener('mouseleave', function () { hover = null; OR.tipHide(); api.cv.style.cursor = 'default'; });
+    api.cv.addEventListener('mouseleave', function () { hover = null; hoverFacility = null; OR.tipHide(); api.cv.style.cursor = 'default'; });
     api.cv.addEventListener('click', function () {
+      if (hoverFacility && !hover) {
+        var f = hoverFacility;
+        OR.inspect && OR.inspect('facility', {
+          id: f.id, kind: f.kind, x: f.x, y: f.y, w: f.w, h: f.h,
+          synthetic: !!f.synthetic, real: !f.synthetic, source: f.source
+        });
+        return;
+      }
       if (!hover) return;
       selected = selected === hover.id ? null : hover.id;
       if (selected) OR.inspect && OR.inspect('passenger', hover, trace);
@@ -3925,7 +4250,14 @@
         draw(performance.now());
       },
       destroy: function () { destroyed = true; },
-      trace: function () { return trace; }
+      trace: function () { return trace; },
+      facilityInfo: function () { return facilityReality(); },
+      facilities: function () {
+        return fixtures().map(function (f) {
+          return { id: f.id, kind: f.kind, x: f.x, y: f.y, w: f.w, h: f.h, synthetic: !!f.synthetic, real: !f.synthetic, source: f.source };
+        });
+      },
+      fixtureAvoidance: function () { return !facilityReality().real; }
     };
   };
 

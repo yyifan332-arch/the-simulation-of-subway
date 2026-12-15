@@ -23,6 +23,9 @@
     lastFrameDt: 0,
     consoleMode: 'replay', // 兼容旧链接；任务已改为全局任务面板，不再切换视图模式
     resultSource: 'actual', // actual = 实测回放，projection = 场景投影
+    capability: null,
+    scenarioTrainFocus: null,
+    trainActionOpen: false,
     jobId: null,
     maxT: 11000,
     ds: null,
@@ -344,7 +347,8 @@
       getJSON('/api/line/topology').catch(function () { return null; }),
       getJSON('/api/report').catch(function () { return null; }),
       getJSON('/api/snapshots').catch(function () { return { snapshots: [] }; }),
-      getJSON('/api/data-state').catch(function () { return null; })
+      getJSON('/api/data-state').catch(function () { return null; }),
+      getJSON('/api/capability').catch(function () { return null; })
     ]).then(function (r) {
       var ds = r[0];
       if (!ds || ds.__error) {
@@ -374,6 +378,7 @@
       S.report = r[7];
       S.snapshots = (r[8] && r[8].snapshots) || [];
       S.dataState = r[9];
+      S.capability = r[10] || null;
       derive();
       S.loadedMs = Date.now() - t0;
       S.ready = true;

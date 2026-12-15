@@ -522,9 +522,15 @@
       });
 
       // 列车读数 + 仪表
-      U.$('#netTrain').innerHTML = '<div style="display:flex;height:100%;gap:10px;padding:8px 10px">' +
-        '<div style="flex:0 0 46%;position:relative"><div id="netGauge" style="position:absolute;inset:0"></div></div>' +
-        '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:7px">' +
+      var selChain = (OR.charts.ops && OR.charts.ops.chain) ? OR.charts.ops.chain(sel.trainID) : null;
+      var chainPrev = selChain ? (selChain.prevService != null ? selChain.prevService : (selChain.prev && selChain.prev.service)) : null;
+      var chainNext = selChain ? (selChain.nextService != null ? selChain.nextService : (selChain.next && selChain.next.service)) : null;
+      var selRoute = (selChain && selChain.route) || null;
+      var chainSrc = selChain && selChain.source === 'backend' ? '后端车底链' : '按图定接续推断';
+      U.$('#netTrain').innerHTML = '<div style="display:flex;height:100%;flex-direction:column;gap:5px;padding:8px 10px">' +
+        '<div style="display:flex;flex:1;min-height:0;gap:10px">' +
+        '<div style="flex:0 0 44%;position:relative"><div id="netGauge" style="position:absolute;inset:0"></div></div>' +
+        '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px">' +
           '<div class="kpi-num" style="margin:0"><b style="font-size:24px">' + U.int(sel.peak) + '</b><span class="u">峰值</span></div>' +
           '<div class="insp-kv" style="gap:4px 8px;font-size:9px">' +
             '<span>方向</span><b>' + (sel.direction === 1 ? '上行' : '下行') + '</b>' +
@@ -532,7 +538,25 @@
             '<span>编组</span><b>' + (sel.cars || 4) + ' 辆</b>' +
             '<span>上车</span><b>' + U.int(sel.loaded) + '</b>' +
           '</div>' +
-        '</div></div>';
+        '</div></div>' +
+        '<div class="net-chain-row">' +
+          '<button type="button" class="net-chain-btn" data-net-chain="' + sel.trainID + '" title="查看折返作业链详情">' +
+            '<span class="ta-src-tag ' + (selChain && selChain.source === 'backend' ? 'ok' : 'infer') + '">' + chainSrc + '</span>' +
+            '<b>' + (chainPrev != null ? '#' + chainPrev : '—') + ' → #' + sel.trainID + ' → ' + (chainNext != null ? '#' + chainNext : '—') + '</b>' +
+            '<em>' + (selRoute ? String(selRoute.start).padStart(2, '0') + '→' + String(selRoute.end).padStart(2, '0') + ' · ' + (selRoute.short ? '短交路' : '全程') : '') + '</em>' +
+          '</button>' +
+          '<button type="button" class="net-ta-btn" data-net-ta-open="' + sel.trainID + '" title="在场景中调整这列车">调整列车</button>' +
+        '</div>' +
+      '</div>';
+      var chainBtn = U.$('#netTrain [data-net-chain]');
+      if (chainBtn) chainBtn.addEventListener('click', function () {
+        var ch = OR.charts.ops && OR.charts.ops.chain ? OR.charts.ops.chain(sel.trainID) : null;
+        if (ch) OR.inspect('chain', ch);
+      });
+      var taBtn = U.$('#netTrain [data-net-ta-open]');
+      if (taBtn) taBtn.addEventListener('click', function () {
+        if (OR.TrainActions) OR.TrainActions.open(sel.trainID);
+      });
       OR.charts.gauge(U.$('#netGauge'), sel.lf * 100, 100, { color: U.loadColor(sel.lf), foot: 'LOAD %', detail: U.pct(sel.lf * 100, 0), detailSub: '负载率' });
 
       // 载客剖面
@@ -712,6 +736,13 @@
   /* ========================================================================
      站台
      ===================================================================== */
+  function facilityLegendHTML(info) {
+    info = info || { real: false, source: '示意几何', count: 0 };
+    return '<span class="fac-src ' + (info.real ? 'real' : 'syn') + '">' +
+      '设施 · ' + U.esc(info.source) + (info.real ? ' · ' + info.count + ' 项' : '') + '</span>' +
+      '<span><i class="fac-col"></i>立柱</span><span><i class="fac-esc"></i>扶梯</span><span><i class="fac-stair"></i>楼梯</span>';
+  }
+
   R.platform = {
     render: function (root) {
       if (OR.ResultSource && !OR.ResultSource.supports('L3')) return projectionCapabilityView(root, 'platform');
@@ -771,6 +802,21 @@
         '</div>';
 
       var plat = OR.charts.platform(U.$('#platCanvasHost'), { station: station, layer: layer });
+      var facLegend = document.createElement('div');
+      facLegend.className = 'plat-fac-legend';
+      facLegend.id = 'platFacLegend';
+      facLegend.innerHTML = '<span class="fac-src">设施 · 读取中</span>' +
+        '<span><i class="fac-col"></i>立柱</span><span><i class="fac-esc"></i>扶梯</span><span><i class="fac-stair"></i>楼梯</span>';
+      U.$('#platCanvasHost').appendChild(facLegend);
+      function renderFacilityMeta(trace) {
+        var host = U.$('#platCanvasHost');
+        var info = (OR.charts.platformFacilityInfo && trace) ? OR.charts.platformFacilityInfo(trace) : { real: false, source: '示意几何', count: 0 };
+        if (host) host.setAttribute('data-fac-source', info.real ? 'backend' : 'schematic');
+        if (host) host.setAttribute('data-fac-avoid', (plat && plat.fixtureAvoidance && plat.fixtureAvoidance()) ? 'schematic' : 'none');
+        if (!facLegend) return;
+        facLegend.innerHTML = facilityLegendHTML(info);
+      }
+      if (S.traces[station]) renderFacilityMeta(S.traces[station]);
       var domainOverlay = document.createElement('div');
       domainOverlay.className = 'plat-domain-overlay';
       domainOverlay.id = 'platDomainOverlay';
@@ -844,6 +890,7 @@
       }
       OR.loadTrace(station).then(function (trace) {
         if (!alive) return;
+        renderFacilityMeta(trace);
         updateLive();
         renderMix(trace);
         plat.draw();
@@ -989,7 +1036,17 @@
 
       fz('plat-canvas', '站台微观回放', 'PLATFORM ' + st2(station) + ' · SOCIAL FORCE', function (el) {
         el.innerHTML = '<div class="plat-canvas-host" style="position:absolute;inset:0"></div>';
-        var p = OR.charts.platform(U.$('.plat-canvas-host', el), { station: station });
+        var fhost = U.$('.plat-canvas-host', el);
+        var p = OR.charts.platform(fhost, { station: station });
+        var fleg = document.createElement('div');
+        fleg.className = 'plat-fac-legend';
+        fleg.id = 'platFacLegendFocus';
+        var curTrace = S.traces[station];
+        fleg.innerHTML = facilityLegendHTML(curTrace && OR.charts.platformFacilityInfo ? OR.charts.platformFacilityInfo(curTrace) : { real: false, source: '示意几何', count: 0 });
+        fhost.appendChild(fleg);
+        OR.loadTrace(station).then(function (tr) {
+          if (tr && OR.charts.platformFacilityInfo) fleg.innerHTML = facilityLegendHTML(OR.charts.platformFacilityInfo(tr));
+        }).catch(function () {});
         var raf = OR.charts.anim(function () { p.draw(); });
       });
       fz('plat-live', '实时读数', 'LIVE COUNTERS', function (el) {
@@ -1522,6 +1579,7 @@
         else if (act === 'overview') OR.go('observe', 'overview');
         else if (act === 'diagnose') OR.go('simulate', 'diagnostics');
         else if (act === 'compare') OR.go('simulate', 'runs');
+        else if (act === 'submit' && OR.ScenarioDeck && OR.ScenarioDeck.submitRun) OR.ScenarioDeck.submitRun();
         else if (act === 'submit' && OR.ScenarioDeck && OR.ScenarioDeck.runParams) OR.confirmRun(OR.ScenarioDeck.runParams());
       });
     });

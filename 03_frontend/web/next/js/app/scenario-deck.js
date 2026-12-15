@@ -15,16 +15,17 @@
   'use strict';
 
   var OR = window.OR, U = OR.U, S = OR.S;
-  var STORAGE = 'orbit:scenario-v2';
+  var STORAGE = 'orbit:scenario-v3';
+  var LEGACY_STORAGE = 'orbit:scenario-v2';
 
   /* ------------------------------------------------------------------ 模块定义 */
   var SECTIONS = [
     { id: 'control', label: '仿真控制', icon: 'clock', color: '#6fe5ff', desc: '时长、阶段与轨迹窗口' },
     { id: 'line', label: '线路与交路', icon: 'network', color: '#9290ff', desc: '线路拓扑、交路与发车节拍' },
     { id: 'express', label: '快慢车', icon: 'bolt', color: '#4fe0a8', desc: '快车比例与停站模式' },
-    { id: 'formation', label: '编组与折返', icon: 'layers', color: '#ffc57a', desc: '编组定员、折返作业与折返线' },
-    { id: 'disturb', label: '扰动与异常', icon: 'alert', color: '#ff8098', desc: '到发扰动、到达分布与事件注入' },
-    { id: 'resolve', label: '冲突疏解', icon: 'check', color: '#79d6ff', desc: '约束识别与自动疏解' }
+    { id: 'formation', label: '编组与折返', icon: 'layers', color: '#ffc57a', desc: '折返作业、列车调整与折返线' },
+    { id: 'disturb', label: '扰动与异常', icon: 'alert', color: '#ff8098', desc: '行车中断、跳站疏散与输入项' },
+    { id: 'resolve', label: '冲突疏解', icon: 'check', color: '#79d6ff', desc: '静态校核与自动疏解设置' }
   ];
 
   /* ------------------------------------------------------------------ 参数元数据 */
@@ -102,12 +103,31 @@
   /* 控制图卡片上直接露出的主控制项 */
   var PRIMARY = {
     control: ['simSeconds', 'stageSeconds'],
-    line: ['stationCount', 'headwayS'],
-    express: ['expressRatio'],
-    formation: ['formation', 'turnback'],
-    disturb: ['deviation', 'sectionCapacityDrop'],
-    resolve: ['conflictCheck', 'autoResolve']
+    line: ['headwayS'],
+    express: [],
+    formation: ['turnback'],
+    disturb: ['interruption'],
+    resolve: []
   };
+
+  /* 四类任务入口：只做定位 / 筛选典型控件，不复制第二套参数 */
+  var TASKS = [
+    { id: 'control', label: '仿真控制', icon: 'clock', modules: ['control'],
+      keys: ['simSeconds', 'stageSeconds', 'traceFrom', 'traceTo'],
+      hint: '推演时长、阶段时长、轨迹窗口', action: 'window', window: 'control',
+      focus: ['simSeconds', 'stageSeconds', 'traceFrom', 'traceTo'] },
+    { id: 'operation', label: '行车组织', icon: 'params', modules: ['line', 'express', 'formation'],
+      keys: ['headwayS', 'headwayPlan', 'routing', 'shortTurnFrom', 'shortTurnTo', 'turnback', 'turnbackTime', 'turnbackTracks', 'expressRatio', 'expressStops', 'formation'],
+      hint: '发车间隔、交路、折返与单一列车调整', action: 'train' },
+    { id: 'conditions', label: '线路与事件条件', icon: 'alert', modules: ['line', 'disturb', 'resolve'],
+      keys: ['stationCount', 'routing', 'sectionCapacityDrop', 'interruption', 'skipAndEvacuate', 'conflictCheck'],
+      hint: '线路条件、区段/事件注入与静态校核', action: 'window', window: 'disturb',
+      focus: ['sectionCapacityDrop', 'interruption', 'skipAndEvacuate'] },
+    { id: 'demand', label: '客流需求', icon: 'demand', modules: ['disturb'],
+      keys: ['demandMode', 'arrivalDist', 'walkDist', 'walkJitter', 'walkSeed', 'walkSlowRatio', 'walkSlowFactor', 'entranceWalkSec', 'entranceWalkSpreadSec', 'walkTimeJitter', 'boardingChoice'],
+      hint: '客流来源、到达分布与走行输入', action: 'window', window: 'disturb',
+      focus: ['arrivalDist', 'demandMode', 'walkJitter', 'walkSeed', 'walkSlowRatio', 'walkSlowFactor', 'entranceWalkSec', 'entranceWalkSpreadSec', 'walkTimeJitter', 'walkDist', 'boardingChoice'] }
+  ];
 
   var BASE_CACHE = null, BASE_CACHE_KEY = '';
 
@@ -259,21 +279,43 @@
     return value;
   }
 
-  function values() {
-    if (!S.scenarioDraft || S.scenarioDraft.__v !== 2) {
-      var base = defaultValues();
-      try {
-        var raw = JSON.parse(localStorage.getItem(STORAGE) || 'null');
-        if (raw && raw.values) {
-          Object.keys(base).forEach(function (k) {
-            if (raw.values[k] !== undefined) base[k] = sanitize(k, raw.values[k]);
-          });
-        }
-      } catch (e) {}
-      S.scenarioDraft = { __v: 2, values: base };
+  function ensureDraft() {
+    if (S.scenarioDraft && S.scenarioDraft.__v === 3) {
+      if (!Array.isArray(S.scenarioDraft.trainActions)) S.scenarioDraft.trainActions = [];
+      if (!Array.isArray(S.scenarioDraft.paramActions)) S.scenarioDraft.paramActions = [];
+      return S.scenarioDraft;
     }
-    return S.scenarioDraft.values;
+    var base = defaultValues();
+    var actions = [], paramActions = [];
+    var raw = null;
+    if (S.scenarioDraft && S.scenarioDraft.values) {
+      raw = S.scenarioDraft;
+    }
+    if (!raw) {
+      try { raw = JSON.parse(localStorage.getItem(STORAGE) || 'null'); } catch (e) {}
+    }
+    if (!raw) {
+      try { raw = JSON.parse(localStorage.getItem(LEGACY_STORAGE) || 'null'); } catch (e) {}
+    }
+    if (raw && raw.values) {
+      Object.keys(base).forEach(function (k) {
+        if (raw.values[k] !== undefined) base[k] = sanitize(k, raw.values[k]);
+      });
+      if (Array.isArray(raw.trainActions)) actions = raw.trainActions.slice();
+      if (Array.isArray(raw.paramActions)) paramActions = raw.paramActions.slice();
+      else if (Array.isArray(raw.interventions)) paramActions = raw.interventions.slice();
+    }
+    S.scenarioDraft = { __v: 3, values: base, trainActions: [], paramActions: paramActions };
+    if (OR.TrainActions && actions.length) {
+      try {
+        var checked = OR.TrainActions.replaceAll(actions);
+        S.scenarioDraft.trainActions = checked.list || [];
+      } catch (e) {}
+    }
+    return S.scenarioDraft;
   }
+
+  function values() { return ensureDraft().values; }
 
   function value(key) { return values()[key]; }
 
@@ -283,6 +325,14 @@
     saveTimer = setTimeout(function () {
       try { localStorage.setItem(STORAGE, JSON.stringify(S.scenarioDraft)); } catch (e) {}
     }, 260);
+  }
+  function persistDraft() {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    try {
+      if (S.scenarioDraft) localStorage.setItem(STORAGE, JSON.stringify(S.scenarioDraft));
+      return true;
+    } catch (e) { return false; }
   }
 
   function normalizeDependents(key) {
@@ -323,6 +373,45 @@
     return out;
   }
 
+  function paramChangeRows() {
+    var d = values(), def = defaultValues();
+    return changedKeys().map(function (k) {
+      var m = META[k];
+      return {
+        key: k,
+        label: m ? m.label : k,
+        value: d[k],
+        defaultValue: def[k],
+        display: m ? fmtValue(m, d[k]) : String(d[k]),
+        defaultDisplay: m ? fmtValue(m, def[k]) : String(def[k]),
+        kind: 'param'
+      };
+    });
+  }
+
+  function trainActionRows() {
+    if (OR.TrainActions && OR.TrainActions.changeRows) {
+      try { return OR.TrainActions.changeRows(); } catch (e) {}
+    }
+    return [];
+  }
+
+  function paramActionRows() {
+    if (OR.Interventions && OR.Interventions.changeRows) {
+      try { return OR.Interventions.changeRows(); } catch (e) {}
+    }
+    return [];
+  }
+
+  function allChangeRows() {
+    return paramChangeRows().concat(trainActionRows(), paramActionRows());
+  }
+
+  function changeCount() { return allChangeRows().length; }
+  function trainActionCount() {
+    try { return OR.TrainActions && OR.TrainActions.actions ? OR.TrainActions.actions().length : 0; } catch (e) { return 0; }
+  }
+
   function fmtValue(m, v) {
     if (v === undefined || v === null || v === '') return '—';
     if (m.type === 'bool') return v ? '开启' : '关闭';
@@ -336,6 +425,15 @@
     if (m.fmt === 'sec') return U.sec(+v);
     var out = m.decimals != null ? U.dec(+v, m.decimals) : String(v);
     return out + (m.unit ? ' ' + m.unit : '');
+  }
+
+  function execTag(key, compact) {
+    if (!OR.Execution || !OR.Execution.resolve) return '';
+    var ex = OR.Execution.resolve(key);
+    if (!ex) return '';
+    var cls = 'sd-exec-tag ' + ex.mode + (ex.subtype ? ' ' + ex.subtype : '');
+    return '<span class="' + cls + (compact ? ' compact' : '') + '" data-tip="' + U.esc(ex.reason || ex.label) + '">' +
+      U.esc(ex.label) + '</span>';
   }
 
   function routeLabel() {
@@ -449,12 +547,24 @@
         '<div class="sd-authoring-body">' +
           '<section class="sd-board sd-board-wide">' +
             '<div class="sd-board-head">' +
-              '<div><h2>场景合成</h2><span class="sd-sub">6 个控制面 · 33 项参数</span></div>' +
+              '<div><h2>场景合成</h2><span class="sd-sub" id="sdBoardSub">6 个控制面 · 33 项参数</span></div>' +
               '<span class="sd-board-stat" id="sdBoardStat">0 项变更</span>' +
+            '</div>' +
+            '<div class="sd-taskbar" id="sdTaskbar">' +
+              '<div class="sd-tasks" role="tablist" aria-label="四类任务入口">' +
+                TASKS.map(function (t) {
+                  return '<button type="button" class="sd-task" role="tab" data-sd-task="' + t.id + '" aria-selected="false" title="' + U.esc(t.hint) + '">' +
+                    OR.icon(t.icon) + '<span>' + U.esc(t.label) + '</span></button>';
+                }).join('') +
+              '</div>' +
+              '<div class="sd-taskbar-right">' +
+                '<div class="sd-actionline" id="sdActionLine" data-tip="动作时间条 · 相对场景时长"></div>' +
+                '<button type="button" class="sd-train-entry" id="sdTrainEntry" data-ta-open>' + OR.icon('params') + '<span>调整列车</span></button>' +
+              '</div>' +
             '</div>' +
             '<div class="sd-mods sd-mods-wide" id="sdMods"></div>' +
             '<div class="sd-board-foot">' +
-              '<span>拖动滑杆实时更新 · 数字可精确输入</span>' +
+              '<span id="sdBoardFootHint">拖动滑杆实时更新 · 数字可精确输入</span>' +
               '<button type="button" class="sd-link" data-sd-open="diff">查看变更</button>' +
             '</div>' +
           '</section>' +
@@ -468,7 +578,7 @@
               '<div class="sd-impact-changes-h"><span>场景变更</span><button type="button" class="sd-link" data-sd-open="diff">全部变更</button></div>' +
               '<div id="sdImpactChanges"></div>' +
             '</div>' +
-            '<div class="sd-impact-note">参数修改会即时更新影响摘要；点击“查看投影”可在总览中查看完整结果。</div>' +
+            '<div class="sd-impact-note">参数与列车动作会即时进入场景变更；点击“查看投影”可在总览中查看完整结果。</div>' +
           '</aside>' +
         '</div>' +
         '<div class="sd-window-mask" id="sdWindowMask">' +
@@ -528,10 +638,10 @@
     var v = value(key);
     if (m.type === 'bool') {
       return '<div class="sd-mini sd-mini-bool" data-sd-row="' + U.esc(key) + '">' +
-        '<span class="sd-mini-label">' + U.esc(m.label) + '</span>' + switchHTML(key, v) + '</div>';
+        '<span class="sd-mini-label">' + U.esc(m.label) + execTag(key, true) + '</span>' + switchHTML(key, v) + '</div>';
     }
     return '<div class="sd-mini" data-sd-row="' + U.esc(key) + '">' +
-      '<div class="sd-mini-top"><span class="sd-mini-label">' + U.esc(m.label) + '</span>' +
+      '<div class="sd-mini-top"><span class="sd-mini-label">' + U.esc(m.label) + execTag(key, true) + '</span>' +
         '<span class="sd-val" data-sd-display="' + U.esc(key) + '">' + U.esc(fmtValue(m, v)) + '</span></div>' +
       rangeField(key, true) + '</div>';
   }
@@ -541,11 +651,11 @@
     if (!m) return '';
     var v = value(key);
     var top = '<div class="sd-param-top">' +
-      '<span class="sd-label" data-tip="' + U.esc(m.desc || '') + '">' + U.esc(m.label) + '</span>' +
+      '<span class="sd-label" data-tip="' + U.esc(m.desc || '') + '">' + U.esc(m.label) + execTag(key, false) + '</span>' +
       '<span class="sd-val" data-sd-display="' + U.esc(key) + '">' + U.esc(fmtValue(m, v)) + '</span></div>';
     if (m.type === 'bool') {
       return '<div class="sd-param sd-param-bool" data-sd-row="' + U.esc(key) + '">' +
-        '<div class="sd-param-top"><span class="sd-label" data-tip="' + U.esc(m.desc || '') + '">' + U.esc(m.label) + '</span>' +
+        '<div class="sd-param-top"><span class="sd-label" data-tip="' + U.esc(m.desc || '') + '">' + U.esc(m.label) + execTag(key, false) + '</span>' +
         '<span class="sd-inline-right"><span class="sd-val" data-sd-display="' + U.esc(key) + '">' + U.esc(fmtValue(m, v)) + '</span>' + switchHTML(key, v) + '</span></div></div>';
     }
     if (m.type === 'range') {
@@ -581,13 +691,13 @@
     }
     if (section === 'line') {
       var routing = d.routing === 'short' ? ('小交路 ' + d.shortTurnFrom + '→' + d.shortTurnTo) : '全程';
-      return routing + ' · 跨线 ' + (d.crossLine ? '开' : '关');
+      return d.stationCount + ' 站 · ' + routing + ' · 跨线 ' + (d.crossLine ? '开' : '关');
     }
     if (section === 'express') {
       return (d.expressRatio ? '快车 ' + d.expressRatio + '%' : '无快车') + ' · ' + d.expressStops;
     }
     if (section === 'formation') {
-      return Math.round((+d.formation || 0) / 150) + ' 辆 · 折返 ' + (d.turnback ? (d.turnbackTime + ' s') : '关');
+      return '定员 ' + d.formation + ' 人（估算） · 折返 ' + (d.turnback ? (d.turnbackTime + ' s') : '关');
     }
     if (section === 'disturb') {
       var events = (d.interruption ? 1 : 0) + (d.skipAndEvacuate ? 1 : 0);
@@ -615,9 +725,10 @@
       if (sum) sum.textContent = sectionSummary(sec.id);
     });
     var stat = U.$('#sdBoardStat', root);
-    if (stat) stat.textContent = changed.length + ' 项变更';
+    var total = changeCount();
+    if (stat) stat.textContent = total + ' 项变更';
     var diff = U.$('#sdDiffCount', root);
-    if (diff) diff.textContent = String(changed.length);
+    if (diff) diff.textContent = String(total);
     var route = U.$('#sdRouteLabel', root);
     if (route) route.textContent = routeLabel();
     U.$$('[data-sd-row]', root).forEach(function (row) {
@@ -627,15 +738,146 @@
     U.$$('[data-sd-mod]', root).forEach(function (mod) {
       var id = mod.getAttribute('data-sd-mod');
       var keys = SECTION_PARAMS[id] || [];
-      mod.classList.toggle('dirty', keys.some(function (k) { return changed.indexOf(k) >= 0; }));
+      var dirty = keys.some(function (k) { return changed.indexOf(k) >= 0; });
+      if (id === 'formation' && trainActionCount() > 0) dirty = true;
+      mod.classList.toggle('dirty', dirty);
     });
+    syncTaskbar(root);
+    syncBoardSub(root);
+  }
+
+  function activeTaskDef() {
+    if (!UI.activeTask) return null;
+    return TASKS.filter(function (x) { return x.id === UI.activeTask; })[0] || null;
+  }
+
+  function syncTaskbar(root) {
+    if (!root) return;
+    var def = activeTaskDef();
+    U.$$('[data-sd-task]', root).forEach(function (btn) {
+      var on = def && btn.getAttribute('data-sd-task') === def.id;
+      btn.classList.toggle('on', !!on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    U.$$('[data-sd-mod]', root).forEach(function (mod) {
+      var id = mod.getAttribute('data-sd-mod');
+      mod.classList.toggle('task-hit', !!def && def.modules.indexOf(id) >= 0);
+      mod.classList.toggle('task-dim', !!def && def.modules.indexOf(id) < 0);
+    });
+    var hint = U.$('#sdBoardFootHint', root);
+    if (hint) hint.textContent = def ? ('任务 · ' + def.hint) : '拖动滑杆实时更新 · 数字可精确输入';
+  }
+
+  function syncBoardSub(root) {
+    var el = U.$('#sdBoardSub', root);
+    if (!el) return;
+    if (OR.Execution && OR.Execution.summaryText) {
+      el.textContent = '6 个控制面 · ' + OR.Execution.summaryText();
+    } else {
+      el.textContent = '6 个控制面 · 33 项参数';
+    }
+  }
+
+  function renderActionLine(root) {
+    var host = U.$('#sdActionLine', root);
+    if (!host) return;
+    var events = [];
+    if (OR.TrainActions && OR.TrainActions.timelineEvents) {
+      try { events = OR.TrainActions.timelineEvents(); } catch (e) {}
+    }
+    if (!events.length) {
+      host.classList.remove('has');
+      host.innerHTML = '<span class="sd-actionline-cap">动作时间条</span><em class="sd-actionline-empty">暂无动作</em>';
+      return;
+    }
+    var h = Math.max(60, Math.round(+values().simSeconds || S.maxT || 14500));
+    host.classList.add('has');
+    var shown = events.slice(0, 16);
+    host.innerHTML = '<span class="sd-actionline-cap">动作时间条</span>' +
+      '<div class="sd-actionline-track">' + shown.map(function (e) {
+        var pct = Math.max(0, Math.min(100, (e.t / h) * 100));
+        return '<i class="' + (e.kind === 'train' ? 'train' : 'param') + '" style="left:' + pct.toFixed(1) + '%" data-tip="' +
+          U.esc('T+' + OR.Time.clock(e.t).slice(0, 8) + ' · ' + e.label) + '"></i>';
+      }).join('') + '</div>' +
+      '<em class="sd-actionline-count">' + events.length + ' 项</em>';
+    if (U.attachTips) U.attachTips(host);
+  }
+
+  function toggleTask(taskId) {
+    var root = UI.root;
+    var task = TASKS.filter(function (x) { return x.id === taskId; })[0];
+    if (!root || !task) return;
+    var off = UI.activeTask === taskId;
+    if (off) {
+      UI.activeTask = null;
+      if (S.scenarioWindow) closeWindow();
+      if (OR.TrainActions && S.trainActionOpen) {
+        try { OR.TrainActions.close(); } catch (e) {}
+      }
+      syncTaskbar(root);
+      return;
+    }
+    if (task.action === 'train') {
+      UI.activeTask = null;
+      if (S.scenarioWindow) closeWindow();
+      UI.activeTask = taskId;
+      if (OR.TrainActions) OR.TrainActions.open();
+    } else if (task.window) {
+      if (OR.TrainActions && S.trainActionOpen) {
+        UI.activeTask = null;
+        try { OR.TrainActions.close(); } catch (e) {}
+      }
+      UI.activeTask = taskId;
+      openWindow(task.window, { task: task.id });
+    }
+    syncTaskbar(root);
+  }
+
+  function clearTask(matchId) {
+    if (!UI.activeTask) return;
+    if (matchId && UI.activeTask !== matchId) return;
+    UI.activeTask = null;
+    if (UI.root) syncTaskbar(UI.root);
+  }
+
+  function readoutHTML(label, text, key) {
+    return '<div class="sd-readout"><span>' + U.esc(label) + '</span><b>' + U.esc(text) + '</b>' + (key ? execTag(key, true) : '') + '</div>';
+  }
+
+  function cardBody(sec) {
+    var parts = (PRIMARY[sec.id] || []).map(miniRow);
+    var d = values();
+    if (sec.id === 'formation') {
+      parts.push('<button type="button" class="sd-train-action" id="sdTrainEntryCard" data-ta-open>' +
+        OR.icon('params') + '<span><b>调整列车</b><em>停运 / 改起终点 / 前后加开</em></span>' +
+        '<i class="ta-arrow">›</i></button>');
+    } else if (sec.id === 'express') {
+      parts.push('<div class="sd-readout-grid">' +
+        readoutHTML('快车比例', fmtValue(META.expressRatio, d.expressRatio), 'expressRatio') +
+        readoutHTML('停站模式', fmtValue(META.expressStops, d.expressStops), 'expressStops') +
+      '</div><div class="sd-card-note">快车参数位于高级层，可在橱窗内调整</div>');
+    } else if (sec.id === 'disturb') {
+      parts.push('<div class="sd-readout-grid">' +
+        readoutHTML('到发扰动', fmtValue(META.deviation, d.deviation), 'deviation') +
+        readoutHTML('区间能力削减', fmtValue(META.sectionCapacityDrop, d.sectionCapacityDrop), 'sectionCapacityDrop') +
+      '</div>');
+    } else if (sec.id === 'resolve') {
+      var items = (S.conflicts && S.conflicts.items) || [];
+      var codes = {};
+      items.forEach(function (it) { if (it && it.code) codes[it.code] = true; });
+      parts.push('<div class="sd-readout-grid">' +
+        readoutHTML('约束校核', Object.keys(codes).length + ' 类', 'conflictCheck') +
+        readoutHTML('自动疏解', d.autoResolve ? '开启' : '关闭', 'autoResolve') +
+      '</div><button type="button" class="sd-action-link" data-sd-goto="diagnostics">' +
+        OR.icon('check') + '<span>查看约束诊断</span><i class="ta-arrow">›</i></button>');
+    }
+    return parts.join('');
   }
 
   function renderBoard(root) {
     var host = U.$('#sdMods', root);
     if (!host) return;
     host.innerHTML = SECTIONS.map(function (sec) {
-      var prim = PRIMARY[sec.id] || [];
       return '<section class="sd-mod" data-sd-mod="' + sec.id + '" style="--mc:' + sec.color + '">' +
         '<div class="sd-mod-head">' +
           '<span class="sd-mod-ico">' + OR.icon(sec.icon) + '</span>' +
@@ -643,7 +885,7 @@
           '<span class="sd-mod-count" data-sd-count="' + sec.id + '">0</span>' +
           '<button type="button" class="sd-icon-btn" data-sd-open="' + sec.id + '" title="打开' + U.esc(sec.label) + '参数橱窗" aria-label="打开' + U.esc(sec.label) + '参数橱窗">' + OR.icon('expand') + '</button>' +
         '</div>' +
-        '<div class="sd-mod-body">' + prim.map(miniRow).join('') + '</div>' +
+        '<div class="sd-mod-body">' + cardBody(sec) + '</div>' +
         '<div class="sd-mod-foot"><span class="sd-mod-sum" data-sd-summary="' + sec.id + '"></span>' +
           '<button type="button" class="sd-link" data-sd-open="' + sec.id + '">全部参数</button></div>' +
       '</section>';
@@ -681,11 +923,9 @@
 
     var changesHost = U.$('#sdImpactChanges', root);
     if (changesHost) {
-      var ch = changedKeys();
+      var ch = allChangeRows();
       changesHost.innerHTML = ch.length ? ch.slice(0, 6).map(function (k) {
-        var m = META[k];
-        if (!m) return '';
-        return '<div class="sd-change-line"><span>' + U.esc(m.label) + '</span><b>' + U.esc(fmtValue(m, value(k))) + '</b></div>';
+        return '<div class="sd-change-line"><span>' + U.esc(k.label || '') + '</span><b>' + U.esc(k.display || '') + '</b></div>';
       }).join('') + (ch.length > 6 ? '<div class="sd-change-more">另有 ' + (ch.length - 6) + ' 项变更</div>' : '') :
         '<div class="sd-change-empty">当前场景与基线一致。</div>';
     }
@@ -697,7 +937,7 @@
     if (kind === 'diff') {
       return '<div class="sd-window-h" data-sd-drag>' +
         '<span class="sd-mod-ico" style="--mc:#ffc57a">' + OR.icon('compare') + '</span>' +
-        '<div class="sd-window-title"><h2>场景差异</h2><span>与当前数据集的默认场景逐项对比</span></div>' +
+        '<div class="sd-window-title"><h2>场景差异</h2><span>参数 · 列车动作 · 时间点动作</span></div>' +
         '<button type="button" class="sd-icon-btn" data-sd-close aria-label="关闭橱窗">' + OR.icon('close') + '</button></div>';
     }
     return '<div class="sd-window-h" data-sd-drag>' +
@@ -714,19 +954,28 @@
     var secDef = SECTIONS.filter(function (x) { return x.id === kind; })[0];
     win.style.setProperty('--mc', kind === 'diff' ? '#ffc57a' : (secDef ? secDef.color : '#69e6ff'));
     if (kind === 'diff') {
-      var changed = changedKeys();
-      var def = defaultValues();
-      var rows = changed.map(function (key) {
+      var changed = allChangeRows();
+      var rows = changed.map(function (row) {
+        if (row.kind === 'trainAction' || row.kind === 'paramAction') {
+          var removeAttr = row.kind === 'trainAction' ? 'data-sd-remove-train-action' : 'data-sd-remove-param-action';
+          return '<div class="sd-diff-row sd-diff-action">' +
+            '<span class="sd-diff-label">' + U.esc(row.label || '') + '</span>' +
+            '<em>—</em><i>→</i>' +
+            '<b>' + U.esc(row.display || '') + '</b>' +
+            '<button type="button" class="sd-link" ' + removeAttr + '="' + U.esc(row.value && row.value.id || '') + '">移除</button>' +
+          '</div>';
+        }
+        var key = row.key;
         var m = META[key] || { label: key, type: 'info' };
         return '<div class="sd-diff-row">' +
           '<span class="sd-diff-label">' + U.esc(m.label || key) + '</span>' +
-          '<em>' + U.esc(fmtValue(m, def[key])) + '</em><i>→</i>' +
+          '<em>' + U.esc(fmtValue(m, row.defaultValue)) + '</em><i>→</i>' +
           '<b>' + U.esc(fmtValue(m, values()[key])) + '</b>' +
           '<button type="button" class="sd-link" data-sd-reset-key="' + U.esc(key) + '">还原</button>' +
         '</div>';
       }).join('');
       win.innerHTML = windowHeader('diff') +
-        '<div class="sd-window-b sd-diff-b">' + (rows || '<div class="sd-window-empty"><b>当前场景与基线一致</b><span>所有参数都保持默认值。</span></div>') + '</div>' +
+        '<div class="sd-window-b sd-diff-b">' + (rows || '<div class="sd-window-empty"><b>当前场景与基线一致</b><span>所有参数与动作都保持默认值。</span></div>') + '</div>' +
         '<div class="sd-window-f"><span id="sdWindowCount">已修改 ' + changed.length + ' 项</span><div>' +
           (changed.length ? '<button type="button" class="sd-btn ghost" data-sd-reset-all>全部还原</button>' : '') +
           '<button type="button" class="sd-btn" data-sd-close>关闭</button></div></div>';
@@ -734,18 +983,31 @@
       return;
     }
     var keys = visibilityKeys(kind);
+    var task = UI.windowTask ? TASKS.filter(function (x) { return x.id === UI.windowTask; })[0] : null;
+    var focusKeys = task && task.focus ? task.focus : [];
     var changedForSec = changedKeys().filter(function (k) { return META[k] && META[k].sec === kind; }).length;
+    var execCounts = OR.Execution ? OR.Execution.summary(keys) : null;
     win.innerHTML = windowHeader(kind) +
-      '<div class="sd-window-b' + (keys.length > 12 ? ' dense' : '') + '">' + keys.map(paramRow).join('') + '</div>' +
-      '<div class="sd-window-f"><span id="sdWindowCount">本组已修改 ' + changedForSec + ' 项</span><div>' +
+      (task ? '<div class="sd-window-task"><span>任务定位</span><b>' + U.esc(task.label) + '</b><em>' + U.esc(task.hint) + '</em></div>' : '') +
+      '<div class="sd-window-b' + (keys.length > 12 ? ' dense' : '') + '">' + keys.map(function (k) {
+        var h = paramRow(k);
+        return focusKeys.indexOf(k) >= 0 ? h.replace('class="sd-param', 'class="sd-param task-focus') : h;
+      }).join('') + '</div>' +
+      '<div class="sd-window-f"><span id="sdWindowCount">本组已修改 ' + changedForSec + ' 项' +
+        (execCounts ? ' · ' + execCounts.simulation + ' 实跑 / ' + execCounts.estimate + ' 估算' : '') +
+        '</span><div>' +
         '<button type="button" class="sd-btn ghost" data-sd-reset-section="' + kind + '">恢复本组</button>' +
         '<button type="button" class="sd-btn" data-sd-close>完成</button></div></div>';
     U.attachTips(win);
   }
 
-  function openWindow(kind) {
+  function openWindow(kind, opts) {
     var mask = U.$('#sdWindowMask'), win = U.$('#sdWindow');
     if (!mask || !win) return;
+    if (OR.TrainActions && S.trainActionOpen) {
+      try { OR.TrainActions.close(); } catch (e) {}
+    }
+    UI.windowTask = (opts && opts.task) || null;
     S.scenarioWindow = kind;
     renderWindow(U.$('#sdDeck'), kind);
     mask.classList.add('open');
@@ -764,7 +1026,9 @@
       win.innerHTML = '';
       win.style.transform = '';
     }
+    UI.windowTask = null;
     UI.windowBuiltFor = null;
+    clearTask();
   }
 
   /* ------------------------------------------------------------------ 控件同步 / 刷新 */
@@ -811,7 +1075,7 @@
     var el = U.$('#sdWindowCount', root);
     if (!el) return;
     if (S.scenarioWindow === 'diff') {
-      el.textContent = '已修改 ' + changedKeys().length + ' 项';
+      el.textContent = '已修改 ' + changeCount() + ' 项';
     } else if (S.scenarioWindow) {
       var cnt = changedKeys().filter(function (k) { return META[k] && META[k].sec === S.scenarioWindow; }).length;
       el.textContent = '本组已修改 ' + cnt + ' 项';
@@ -821,7 +1085,8 @@
   /* ------------------------------------------------------------------ 页面状态 */
   var UI = {
     root: null, version: 0, dead: false, scheduled: false, pendingEl: null,
-    drag: null, keydown: null, windowBuiltFor: null
+    drag: null, keydown: null, windowBuiltFor: null,
+    activeTask: null, windowTask: null
   };
 
   /* ------------------------------------------------------------------ 事件处理 */
@@ -832,6 +1097,7 @@
     syncAllControls(exceptEl);
     syncBoard(root);
     renderImpact(root);
+    renderActionLine(root);
     if (rebuildWindow && S.scenarioWindow) {
       renderWindow(root, S.scenarioWindow);
     } else if (S.scenarioWindow) {
@@ -862,13 +1128,22 @@
   }
 
   function resetAll() {
-    S.scenarioDraft = { __v: 2, values: defaultValues() };
-    saveDraft();
+    S.scenarioDraft = { __v: 3, values: defaultValues(), trainActions: [], paramActions: [] };
+    persistDraft();
+    if (OR.TrainActions && OR.TrainActions.resetCache) OR.TrainActions.resetCache();
+    if (OR.Interventions && OR.Interventions.syncFromDraft) {
+      try { OR.Interventions.syncFromDraft(); } catch (e) {}
+    }
+    if (OR.Time && OR.Time.rebuildEvents) OR.Time.rebuildEvents();
     UI.version++;
     syncAllControls(null);
     syncBoard(UI.root);
     renderImpact(UI.root);
+    renderActionLine(UI.root);
     if (S.scenarioWindow) renderWindow(UI.root, S.scenarioWindow);
+    if (OR.TrainActions && S.trainActionOpen) {
+      try { OR.TrainActions.showFromState(); } catch (e) {}
+    }
     OR.toast('场景已恢复基线', 'ok');
   }
 
@@ -898,13 +1173,17 @@
     var changed = changedKeys().map(function (k) {
       return { key: k, value: d[k], default: (defaultValues())[k] };
     });
+    var trainActions = OR.TrainActions && OR.TrainActions.runActions ? OR.TrainActions.runActions() : [];
+    var paramActions = OR.Interventions && OR.Interventions.exportRows ? OR.Interventions.exportRows() : [];
     var payload = {
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       dataset: S.ds && S.ds.meta ? S.ds.meta.generatedAt : null,
       resultSource: S.resultSource || 'actual',
       changed: changed,
-      values: d
+      values: d,
+      trainActions: trainActions,
+      paramActions: paramActions
     };
     OR.download('orbit-scenario.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
   }
@@ -925,11 +1204,33 @@
         Object.keys(base).forEach(function (k) {
           if (incoming[k] !== undefined) base[k] = sanitize(k, incoming[k]);
         });
-        S.scenarioDraft = { __v: 2, values: base };
-        saveDraft();
+        S.scenarioDraft = { __v: 3, values: base, trainActions: [], paramActions: [] };
+        var warnings = [];
+        if (OR.TrainActions && OR.TrainActions.replaceAll) {
+          try {
+            var ta = OR.TrainActions.replaceAll(data.trainActions || []);
+            if (ta.errors && ta.errors.length) warnings = warnings.concat(ta.errors);
+          } catch (e) { warnings.push(e.message || '动作导入失败'); }
+        }
+        var pa = data.paramActions || data.interventions || [];
+        if (OR.Interventions && OR.Interventions.replaceAll) {
+          try {
+            var ir = OR.Interventions.replaceAll(pa, { silent: true });
+            if (ir && ir.errors && ir.errors.length) warnings = warnings.concat(ir.errors);
+          } catch (e2) { warnings.push(e2.message || '时间点参数导入失败'); }
+        } else {
+          S.scenarioDraft.paramActions = Array.isArray(pa) ? pa.slice() : [];
+        }
+        persistDraft();
+        if (OR.Interventions && OR.Interventions.syncFromDraft) {
+          try { OR.Interventions.syncFromDraft(); } catch (e3) {}
+        }
+        if (OR.Time && OR.Time.rebuildEvents) OR.Time.rebuildEvents();
         UI.version++;
+        syncAllControls(null);
         refresh(null, true);
-        OR.toast('场景已导入', 'ok');
+        renderActionLine(UI.root);
+        OR.toast(warnings.length ? ('场景已导入，' + warnings.length + ' 条动作/条目被跳过') : '场景已导入', warnings.length ? 'warn' : 'ok');
       } catch (ex) {
         OR.toast('导入失败：' + ex.message, 'err');
       }
@@ -952,44 +1253,42 @@
 
   function runParams() {
     var d = values(), def = defaultValues(), api = apiKeySet();
+    function canExec(k) { return !OR.Execution || OR.Execution.canSubmit(k); }
     var out = { simSeconds: +d.simSeconds || S.maxT };
     Object.keys(META).forEach(function (k) {
       if (k === 'simSeconds' || k === 'routing' || k === 'formation' || !api[k]) return;
       if (sameValue(d[k], def[k])) return;
+      if (!canExec(k)) return;
       out[k] = d[k];
     });
-    if (!sameValue(d.formation, def.formation)) out.trainCapacity = +d.formation;
-    if (!sameValue(d.headwayS, def.headwayS) && out.headwayPlan == null) out.headwayPlan = d.headwayPlan;
-    if (d.interruption) out.interruption = 'offline:' + Math.round(+d.interruptionTime || 0) + ':' + (+d.interruptionTrainId || 0);
-    if (d.skipAndEvacuate) {
+    if (!sameValue(d.formation, def.formation) && canExec('formation')) out.trainCapacity = +d.formation;
+    if (!sameValue(d.headwayS, def.headwayS) && out.headwayPlan == null && canExec('headwayPlan')) out.headwayPlan = d.headwayPlan;
+    if (d.interruption && canExec('interruption')) out.interruption = 'offline:' + Math.round(+d.interruptionTime || 0) + ':' + (+d.interruptionTrainId || 0);
+    if (d.skipAndEvacuate && canExec('skipAndEvacuate')) {
       out.skipAndEvacuate = (d.skipKind === 'evacuate' ? 'evacuate' : 'skip') + ':' +
         Math.round(+d.skipTime || 0) + ':' + (+d.skipTrainId || 0) +
         (d.skipKind === 'evacuate' ? '' : ':' + (+d.skipStation || 0));
     }
-    if (d.routing === 'short') {
+    if (d.routing === 'short' && canExec('routing')) {
       out.shortTurnFrom = +d.shortTurnFrom;
       out.shortTurnTo = +d.shortTurnTo;
     }
     return out;
   }
 
+  function runActions() {
+    return OR.TrainActions && OR.TrainActions.runActions ? OR.TrainActions.runActions() : [];
+  }
+
   function submitRun() {
-    if (OR.confirmRun) OR.confirmRun(runParams());
+    if (OR.confirmRun) OR.confirmRun(runParams(), {
+      trainActions: runActions(),
+      actionSupport: OR.TrainActions && OR.TrainActions.backendSupport ? OR.TrainActions.backendSupport() : false
+    });
   }
 
   function changes() {
-    var d = values(), def = defaultValues();
-    return changedKeys().map(function (k) {
-      var m = META[k];
-      return {
-        key: k,
-        label: m ? m.label : k,
-        value: d[k],
-        defaultValue: def[k],
-        display: m ? fmtValue(m, d[k]) : String(d[k]),
-        defaultDisplay: m ? fmtValue(m, def[k]) : String(def[k])
-      };
-    });
+    return allChangeRows();
   }
 
   function onRootClick(e) {
@@ -998,8 +1297,43 @@
     var target = e.target;
     if (!target || !target.closest) return;
     if (target.id === 'sdWindowMask') { closeWindow(); return; }
+    var taskBtn = target.closest('[data-sd-task]');
+    if (taskBtn) { toggleTask(taskBtn.getAttribute('data-sd-task')); return; }
+    var taBtn = target.closest('[data-ta-open]');
+    if (taBtn) {
+      if (S.scenarioWindow) closeWindow();
+      if (OR.TrainActions) OR.TrainActions.open();
+      return;
+    }
+    var gotoBtn = target.closest('[data-sd-goto]');
+    if (gotoBtn) {
+      if (S.scenarioWindow) closeWindow();
+      if (gotoBtn.getAttribute('data-sd-goto') === 'diagnostics') OR.go('simulate', 'diagnostics');
+      return;
+    }
+    var rmTrain = target.closest('[data-sd-remove-train-action]');
+    if (rmTrain) {
+      if (OR.TrainActions && OR.TrainActions.remove(rmTrain.getAttribute('data-sd-remove-train-action'))) {
+        refresh(null, true);
+        renderActionLine(root);
+      }
+      return;
+    }
+    var rmParam = target.closest('[data-sd-remove-param-action]');
+    if (rmParam) {
+      if (OR.Interventions && OR.Interventions.remove) {
+        try { OR.Interventions.remove(rmParam.getAttribute('data-sd-remove-param-action')); } catch (e) {}
+        refresh(null, true);
+        renderActionLine(root);
+      }
+      return;
+    }
     var openBtn = target.closest('[data-sd-open]');
-    if (openBtn) { openWindow(openBtn.getAttribute('data-sd-open')); return; }
+    if (openBtn) {
+      if (UI.activeTask) { UI.activeTask = null; syncTaskbar(root); }
+      openWindow(openBtn.getAttribute('data-sd-open'));
+      return;
+    }
     var closeBtn = target.closest('[data-sd-close]');
     if (closeBtn) { closeWindow(); return; }
     var setBtn = target.closest('[data-sd-set]');
@@ -1118,20 +1452,38 @@
     }
   }
 
+  function draftChanged() {
+    var root = UI.root;
+    if (!root || UI.dead) return;
+    UI.version++;
+    syncAllControls(null);
+    syncBoard(root);
+    renderImpact(root);
+    renderActionLine(root);
+    if (S.scenarioWindow) {
+      if (S.scenarioWindow === 'diff' || UI.windowTask) renderWindow(root, S.scenarioWindow);
+      else updateWindowCount(root);
+    }
+  }
+
   /* ------------------------------------------------------------------ 渲染入口 */
   OR.ScenarioDeck = {
     render: function (root) {
-      values();
+      ensureDraft();
       UI.root = root;
       UI.dead = false;
       UI.version++;
       UI.scheduled = false;
       UI.pendingEl = null;
       UI.drag = null;
+      UI.activeTask = null;
+      UI.windowTask = null;
 
       root.innerHTML = shellHTML();
       renderBoard(root);
       renderImpact(root);
+      renderActionLine(root);
+      syncTaskbar(root);
       U.attachTips(root);
 
       root.addEventListener('click', onRootClick);
@@ -1155,6 +1507,13 @@
           if (!UI.dead && UI.root === root) openWindow(S.scenarioWindow);
         });
       }
+      if (S.trainActionOpen && OR.TrainActions && OR.TrainActions.showFromState) {
+        requestAnimationFrame(function () {
+          if (!UI.dead && UI.root === root) {
+            try { OR.TrainActions.showFromState(); } catch (e) {}
+          }
+        });
+      }
 
       return {
         destroy: function () {
@@ -1165,7 +1524,12 @@
             UI.keydown = null;
           }
           OR.tipHide();
+          if (OR.TrainActions && S.trainActionOpen) {
+            try { OR.TrainActions.close({ sync: false, clearFocus: true }); } catch (e) {}
+          }
           S.scenarioWindow = null;
+          UI.activeTask = null;
+          UI.windowTask = null;
           UI.root = null;
           UI.drag = null;
         }
@@ -1176,6 +1540,16 @@
     defaults: defaultValues,
     changes: changes,
     runParams: runParams,
-    reset: resetAll
+    runActions: runActions,
+    submitRun: submitRun,
+    reset: resetAll,
+    ensureDraft: ensureDraft,
+    persistDraft: persistDraft,
+    draftChanged: draftChanged,
+    openWindow: openWindow,
+    closeWindow: closeWindow,
+    clearTask: clearTask,
+    isMounted: function () { return !!(UI.root && !UI.dead); },
+    openTrainDrawer: function (id) { if (OR.TrainActions) OR.TrainActions.open(id); }
   };
 })();
